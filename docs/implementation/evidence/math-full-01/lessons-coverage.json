@@ -7,10 +7,10 @@
   "static": 6,
   "browserScenarios": 210,
   "execution": {
-    "head": "c158185a6d91d4cb530570624f267889f37069ec",
+    "head": "bd7656c182c944c5a33182a17359264038b3f9fe",
     "dirty": true,
     "files": {
-      "tests/math-full-01/browser.mjs": "ae4d1c5bc7334a596edff1e2a0d953c78cd60f69ce6c843d97ede49f89a837a7",
+      "tests/math-full-01/browser.mjs": "690e5e56ffefc66c31788cf0f361074dbd2162b5dae1f4d9ffb636e4ce620c24",
       "tests/math-full-01/exercise.mjs": "ff780924c3ff7cec35d46e6b0d91059ebaf1a158336e69c27f271f6e0239ed5e",
       "apps/preview/main.tsx": "5028b3a9356cad5e4330387458b1077cfed85bdaa3365feedd4e299f9bf64a5f",
       "apps/preview/practice/Practice.tsx": "ec6caa7c59f142543c7eeda344a46e4099c89ffb89f253206d6aee2cd064dcad",

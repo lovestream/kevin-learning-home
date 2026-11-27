@@ -1,12 +1,12 @@
 {
   "status": "PASS",
-  "origin": "http://127.0.0.1:61061",
+  "origin": "http://127.0.0.1:55127",
   "nas": false,
   "execution": {
-    "head": "c158185a6d91d4cb530570624f267889f37069ec",
+    "head": "bd7656c182c944c5a33182a17359264038b3f9fe",
     "dirty": true,
     "files": {
-      "apps/preview/DesignShell.tsx": "5d690c437bd921b1a08ff31d8e2cb787bd2a946799d72e467a450bf76fb24b16",
+      "apps/preview/DesignShell.tsx": "b8d5cddf7472aaec1a925041b986767b3df21d24aab8b85feb410c054a5017b0",
       "apps/preview/DetectiveTraining.tsx": "1040786519ab3a04936554e21b5939fcfebb0b8c363a31e0b60a3ece524029ab",
       "apps/preview/HomeSketch.tsx": "19ac52f1fe0fd0e51b1e86d1fc87412badee73222dc5ab9351d337f895edaa6a",
       "apps/preview/MapNavigation.tsx": "14906533dcfbed202a139f20ffa2d44015b44c5389ecd21ce487763060b20019",
@@ -162,18 +162,19 @@
       "apps/preview/content/lessons/numbers.quantity.intro.json": "9c61f5aac61a8e6fe7e9f8f923fb8244bae88ce0f4f29cc976d9499afa8a5828",
       "apps/preview/content/lessons/numbers.subtraction.meaning.json": "54a16da4aee36e20f169979394697cdb3b4da482ff9e88d1d06931224ea18c0f",
       "apps/preview/contract.ts": "bdbf0af562ca4401eddf2afd0427a22e229c9c62897878f20d9e14fd168df1f7",
-      "apps/preview/design-system.css": "173fc36e4939a9f4a0699d0ea3e58282d06df3e0e1a658106e0976ae8c78d665",
-      "apps/preview/english/English.tsx": "169c6cfe9a500e574af2c2dc5ce330a1318e16340d622d95fd6e8128cbec4192",
+      "apps/preview/design-system.css": "0f4c9063457b4af20bd3bd37b0369ef3fc0d46e79dad098bc090edea7954c929",
+      "apps/preview/english/English.tsx": "e144e40e78b3db95c40a8576541c7367cab65095b9e593673946ee85df136c78",
       "apps/preview/english/Pk.tsx": "7fdf42467505ceeab1c0e9e92e4e466fd6e5c097b18173c33d93c527c7193cd7",
       "apps/preview/english/english.css": "2f1302091e29cbb2a44828dd0b1b28cbf20a5b525207dc489b040985b69a7078",
-      "apps/preview/english/main.tsx": "47f505145330ce333fc8c6f2e420c5fb617795b2c1819381be673661a2bf3aee",
+      "apps/preview/english/main.tsx": "d50d9619d8d463018a1f333321f279c1ee510fa99536301bbd14b1aeaf8c15c6",
+      "apps/preview/english/word-quest.css": "25375264657bff472171609fd5f4a45204bd47413fcc00b82752bbd31800a1ea",
       "apps/preview/event-id.ts": "d52b01cc8dbd07bae87eb6e78cf70500d5b1bfa1a91a2b54e9bd8def1a420c99",
       "apps/preview/explore/Explore.tsx": "14961b2b5b5c43baa406ec5656920514f607d074bb029c4517a0991c9509458c",
       "apps/preview/explore/explore.css": "782b454d7cb46b64dd4d07bc1288f9ae3c1b56001c111a22e79066d7c384c49f",
       "apps/preview/explore/memory.tsx": "ccba36a5dfdae03f30ca3306884651b00516fcceea0251647d0478e246f41b4d",
       "apps/preview/home/Home.tsx": "354418118fcc68174223508f112766385c649c1c4dfc6f372a7c1e9f0fcc5ed3",
       "apps/preview/home/home.css": "c5d113d4ed95472b780beefaf63cff5b9b925fbef95db22e35eda135125be863",
-      "apps/preview/home/navigation.css": "81ffadc9d2efae84d1eb1f4a39a7488435c29aa193e74f8261529bbbc2355345",
+      "apps/preview/home/navigation.css": "c92ea7830a7266138876de9fc299e398ed51dca232f023708d578764fe6a511b",
       "apps/preview/home/spaces.ts": "a14f070be7d6d3dde26f0667ee8950480623a011dd6ea29ea5856954d99bc32b",
       "apps/preview/integrity.ts": "758441b686ecb550c9048b05cc705004563af0999b63c06491ed4a48490c0eb8",
       "apps/preview/learning-map.ts": "1a232e67502ae9e3db48b1d9a9adb7193ab62e39c4b727dc4a8bea465d2aa07f",
@@ -301,7 +302,7 @@
       "tests/math-full-02/browser.mjs": "59ee0606c4de271d43bcb5f07f7a3b9e7b37dc6755bc17261a9eb8ad875e7727"
     }
   },
-  "elapsedMs": 76397,
+  "elapsedMs": 155889,
   "results": [
     {
       "width": 390,

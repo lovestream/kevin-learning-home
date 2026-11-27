@@ -57,7 +57,7 @@ jobs:
         run: python3 tests/nas-gate/check-probes.py
       - name: Local launcher ownership and readiness (no host service installation)
         run: |
-          node --test tests/local/service.test.mjs
+          node --test tests/local/service.test.mjs tests/local/mac-bootstrap.test.mjs
           node --check tests/local/lifecycle.mjs
           node --check tests/local/browser.mjs
           node --check tests/local/layout-browser.mjs
@@ -102,16 +102,22 @@ jobs:
       - run: node scripts/verify.ts
       - name: MATH-FULL-01 content-only preview and all 70 classrooms (no NAS access)
         run: |
+          set -euo pipefail
           npm run build:math-preview
-          python3 scripts/math-full-01/check.py
           node --test --test-concurrency=1 tests/math-full-01/*.test.*
           node tests/math-full-01/navigation.mjs
           node tests/math-full-01/browser.mjs --checkpoint
           node tests/math-full-01/browser.mjs
-          node --test tests/math-full-02/practice.test.mjs
+          node scripts/math-full-01/archive.mjs
+          python3 scripts/math-full-01/check.py
+          node --test --test-name-pattern='all 849 authored golden answers' tests/math-full-02/practice.test.mjs
           node tests/math-full-02/browser.mjs
-          node --test tests/math-full-remainder/library.test.mjs
+          node scripts/math-full-02/archive.mjs
+          node --test tests/math-full-02/practice.test.mjs
+          node --test --test-name-pattern='all 432 legacy questions' tests/math-full-remainder/library.test.mjs
           node tests/math-full-remainder/browser.mjs
+          node scripts/math-full-03/archive.mjs
+          node --test tests/math-full-remainder/library.test.mjs
       - name: Explore contracts and real browser privacy/flow checks
         run: |
           node --test tests/explore/*.test.ts

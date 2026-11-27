@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-27",
+  "measuredAt": "2026-11-27T14:04:40.954220+00:00",
+  "executionParentHead": "bd7656c182c944c5a33182a17359264038b3f9fe",
+  "dirty": true,
+  "applicationRuntimeChanged": false,
+  "initialFailures": [
+    {
+      "job": 134853206171,
+      "run": 44319163734,
+      "reason": "Archived pre-navigation harness fingerprint checked before current browser measurement."
+    },
+    {
+      "job": 134853250973,
+      "run": 44319177351,
+      "reason": "15-minute job expired during apt dependency installation, before records tests."
+    },
+    {
+      "local": "macOS synthetic image upload",
+      "reason": "Inherited --import loaded Playwright in 48MiB image worker; now main-thread-only."
+    },
+    {
+      "local": "late-parent-expiry-response",
+      "reason": "Browser clock ran while server fixture clock was fixed; synchronize and pause both in controlled expiry cases."
+    }
+  ],
+  "changes": [
+    "Measure/archive before strict current-source checks in primary CI, including practice and library.",
+    "Keep all stale-evidence guards and add two rejection fixtures.",
+    "Bound apt download stalls/retries; private job 30m and installer step 20m.",
+    "Keep image worker 48MiB bound and add an inherited-preload regression.",
+    "Use shared controlled time in two expiry tests; keep real wall-clock continuity tests."
+  ],
+  "localResults": {
+    "baselineTests": 60,
+    "baselineBrowserViewports": 3,
+    "shellBrowserScenarios": 18,
+    "mathNodeTests": 12,
+    "mathBrowserScenarios": 9,
+    "classroomUnitTests": 23,
+    "classroomCheckpoint": 30,
+    "classroomFlows": 210,
+    "formalTasks": 849,
+    "formalFlows": 84,
+    "formalUnitTests": 6,
+    "libraryFlows": 255,
+    "libraryUnitTests": 8,
+    "recordsUnitTests": 27,
+    "recordsBrowserWidths": 5,
+    "targetedTests": 6,
+    "englishNodeTests": 25,
+    "strictArchivedSourceCheck": "PASS",
+    "typecheck": "PASS"
+  },
+  "finalCi": "See PR38 current head checks; these pre-commit local results do not claim future CI success.",
+  "inputs": [
+    {
+      "path": ".github/workflows/foundation.yml",
+      "sha256": "89abc333c31f263c41e35bf023883a730a1a97475e1742c34f9073ef862eddf8"
+    },
+    {
+      "path": ".github/workflows/private-records.yml",
+      "sha256": "ad935b3e7bd3911490942f39a65222dc6a9d1565dddeb6d66b2ef1359afaa30e"
+    },
+    {
+      "path": "tests/math-full-01/evidence.test.mjs",
+      "sha256": "2894ec667bc6efa023f3dbbd3b9a4d7f958ad4cdb9de08260d122ea4188f17e7"
+    },
+    {
+      "path": "tests/local/mac-bootstrap.test.mjs",
+      "sha256": "4384715e34d862e5768d4c67cdfe6f2f7e9bf2bbeb7c5324e936847cd4fbeea9"
+    },
+    {
+      "path": "tests/english/mac-browser.mjs",
+      "sha256": "f43f6b583efc4010a650222063cfbdf07e74a24f7e208cd4c6931a5eadefaf54"
+    },
+    {
+      "path": "tests/auth/helpers.ts",
+      "sha256": "bbdeea0704b819f8d072176862cd78095af46893aa432f4d69a3e8be0b0bc8c8"
+    },
+    {
+      "path": "tests/shell/browser.ts",
+      "sha256": "6143e6d213506bb0eb212c7fe143c0b620c7b1f7325ce931ceaa9e75eeb240e2"
+    }
+  ],
+  "realLearningDataRead": false,
+  "realLearningDataModified": false,
+  "nasAccessed": false,
+  "recordsMode": "synthetic tests only; live entry remains anonymous RAM"
+}
