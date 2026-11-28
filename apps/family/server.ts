@@ -11,6 +11,8 @@ import { PrivateMedia } from "../../packages/records/media.ts";
 import { snapshotArchive } from "../../packages/records/checkpoint.ts";
 import { verifyPassword } from "../../packages/auth/password.ts";
 import { PrivateMath } from "../../packages/records/math.ts";
+import { PrivateEnglish } from "../../packages/records/english.ts";
+import { loadEnglish,type EnglishContent } from "../../packages/english/content.ts";
 import { recordsSummary } from "../../packages/records/summary.ts";
 import { rebuildAllReviewIndexes } from "../../packages/records/review.ts";
 import { startPreview } from "../preview/server.ts";
@@ -31,15 +33,18 @@ async function body(req:IncomingMessage,max=16384,json=true):Promise<unknown> {
   try{return JSON.parse(data.toString());}catch{throw new AppError("JSON_INVALID",400);}
 }
 function cookie(req:IncomingMessage,name:string){const rows=(req.headers.cookie??"").split(";").map(s=>s.trim()).filter(s=>s.startsWith(name+"="));if(rows.length!==1)throw new AppError("SESSION_REQUIRED",401);return rows[0].slice(name.length+1);}
-export async function startFamily(options:{root?:string;directory:string;synthetic:boolean;port?:number;origin?:string;mode?:AuthConfig["mode"];deploymentAuthorized?:boolean;trustedLocalTLSProxy?:boolean}) {
+export async function startFamily(options:{root?:string;directory:string;synthetic:boolean;port?:number;origin?:string;mode?:AuthConfig["mode"];deploymentAuthorized?:boolean;trustedLocalTLSProxy?:boolean;englishContent?:EnglishContent;englishNow?:()=>number}) {
   if(!options.synthetic&&!options.deploymentAuthorized)throw new AppError("PRIVATE_DEPLOYMENT_REVIEW_REQUIRED",403);
+  if((options.englishContent||options.englishNow)&&!options.synthetic)throw new AppError("SYNTHETIC_CONTENT_ONLY",403);
   const mode=options.mode??"loopback-development";
   if(mode==="production"&&(!options.origin||!options.trustedLocalTLSProxy))throw new AppError("EXPLICIT_TRUSTED_TLS_PROXY_REQUIRED",503);
   let config:AuthConfig|undefined=options.origin?authConfig(options.origin,mode):undefined;
   if(!config&&mode!=="loopback-development")throw new AppError("AUTH_ORIGIN_CONFIG",503);
-  const root=options.root??ROOT,store=new RecordsDatabase(options.directory,options.synthetic),records=new PrivateRecords(store),media=new PrivateMedia(records),math=new PrivateMath(records);
+  const root=options.root??ROOT,englishContent=options.englishContent??loadEnglish(root);
+  const store=new RecordsDatabase(options.directory,options.synthetic),records=new PrivateRecords(store),media=new PrivateMedia(records),math=new PrivateMath(records);
+  const english=englishContent?new PrivateEnglish(records,englishContent,options.englishNow):null;
   let preview:Awaited<ReturnType<typeof startPreview>>;
-  try {rebuildAllReviewIndexes(store);preview=await startPreview({root,enabled:true,port:0});}catch(e){store.close();throw e;}
+  try {rebuildAllReviewIndexes(store);preview=await startPreview({root,enabled:true,port:0,...(options.englishContent?{englishContent:options.englishContent}:{})});}catch(e){store.close();throw e;}
   const previewPort=(preview.address() as {port:number}).port;
   const server=http.createServer(async(req,res)=>{
     const cfg=config!;
@@ -97,6 +102,12 @@ export async function startFamily(options:{root?:string;directory:string;synthet
         const mathMatch=/^\/learners\/([a-f0-9-]{36})\/math\/(state|commands)$/.exec(api);
         if(mathMatch&&req.method==="GET"&&mathMatch[2]==="state"){send(200,math.view(p,mathMatch[1]));return;}
         if(mathMatch&&req.method==="POST"&&mathMatch[2]==="commands"){send(200,math.dispatch(p,mathMatch[1],await body(req,65536)));return;}
+        const englishMatch=/^\/learners\/([a-f0-9-]{36})\/english\/(state|commands)$/.exec(api);
+        if(englishMatch){
+          if(!english)throw new AppError("ENGLISH_CONTENT_UNAVAILABLE",503);
+          if(req.method==="GET"&&englishMatch[2]==="state"){send(200,english.view(p,englishMatch[1]));return;}
+          if(req.method==="POST"&&englishMatch[2]==="commands"){send(200,english.dispatch(p,englishMatch[1],await body(req,65536)));return;}
+        }
         const match=/^\/learners\/([a-f0-9-]{36})\/(projects|subjects|media)(?:\/([A-Za-z0-9._-]{1,96}))?(?:\/(events|visibility|assets|thumbnail))?$/.exec(api.replace(/^\/parent(?=\/learners\/)/,""));
         if(!match)throw new AppError("NOT_FOUND",404);
         const [,learner,kind,id,action]=match;
@@ -122,7 +133,7 @@ export async function startFamily(options:{root?:string;directory:string;synthet
         if(kind==="subjects"&&!id&&req.method==="POST")throw new AppError("SUBJECT_DOMAIN_COMMAND_REQUIRED",403);
         throw new AppError("NOT_FOUND",404);
       }
-      if(["GET","HEAD"].includes(req.method??"")&&(path==="/parent"||path.startsWith("/explore")||path.startsWith("/family-assets/"))) {
+      if(["GET","HEAD"].includes(req.method??"")&&(path==="/parent"||path==="/subjects/english"||path.startsWith("/explore")||path.startsWith("/family-assets/"))) {
         const dist=join(root,"apps/family/dist"),key=path.startsWith("/family-assets/")?path:"/index.html";
         if(key!=="/index.html"&&!/^\/family-assets\/[A-Za-z0-9._-]+$/.test(key))throw new AppError("NOT_FOUND",404);
         const file=join(dist,key);if(!existsSync(file)||!realpathSync(file).startsWith(dist+"/"))throw new AppError("NOT_FOUND",404);

@@ -95,6 +95,11 @@ type Session = {
     history: { responses: string[]; at: number }[];
   };
 };
+// Server-only checkpoint: cards are resolved from the sealed content bundle on
+// restore. Never send this object to the learner (it contains answer evidence).
+export type TrainingCheckpoint = Omit<Session, "tasks" | "receipts"> & {
+  tasks: (Omit<Task, "card"> & { wordId: string })[];
+};
 const startSchema = z
   .object({
     action: z.literal("start"),
@@ -155,6 +160,48 @@ export class EnglishTraining {
   }
   clear() {
     this.sessions.clear();
+  }
+  checkpoint(id: string): TrainingCheckpoint {
+    const s = this.sessions.get(id);
+    if (!s || s.pk) throw Error("DURABLE_SESSION_UNAVAILABLE");
+    const { tasks, receipts: _receipts, ...rest } = s;
+    return structuredClone({
+      ...rest,
+      tasks: tasks.map(({ card, ...t }) => ({ ...t, wordId: card.id })),
+    });
+  }
+  restore(checkpoint: TrainingCheckpoint) {
+    if (
+      checkpoint.pk ||
+      !Number.isInteger(checkpoint.index) ||
+      checkpoint.tasks.length > 150 ||
+      checkpoint.index < 0 ||
+      checkpoint.index > checkpoint.tasks.length
+    )
+      throw Error("DURABLE_SESSION_INVALID");
+    for (const t of checkpoint.tasks) {
+      const card = this.content.card(t.wordId);
+      if (
+        t.passed !== Boolean(t.answers.at(-1)?.correct) ||
+        t.answers.some(
+          (a) =>
+            a.correct !==
+            spellingAnswersFor(card).includes(normalizeAnswer(a.answer)),
+        )
+      )
+        throw Error("DURABLE_EVIDENCE_INVALID");
+    }
+    const s: Session = {
+      ...structuredClone(checkpoint),
+      tasks: checkpoint.tasks.map(({ wordId, ...t }) => ({
+        ...structuredClone(t),
+        card: this.content.card(wordId),
+      })),
+      receipts: new Map(),
+      expires: this.now() + 60 * 60 * 1000,
+    };
+    this.sessions.set(s.id, s);
+    return this.view(s);
   }
   sweep() {
     for (const [id, s] of this.sessions)

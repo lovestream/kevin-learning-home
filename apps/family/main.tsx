@@ -11,7 +11,10 @@ import "../web/src/style.css";
 import "../preview/design-system.css";
 import "../preview/explore/explore.css";
 import "./private.css";
+import "../preview/english/english.css";
+import "../preview/english/word-quest.css";
 import RecordsSummary from "./RecordsSummary.tsx";
+import EnglishRecords from "./EnglishRecords.tsx";
 function ParentLogin({onLogin}:{onLogin:()=>Promise<void>}) {
   const [login,setLogin]=useState(""),[password,setPassword]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
   return <section className="family-access"><h1>家长查看</h1><p>孩子学习不需要账号密码。家长登录后，可以查看过程或允许这台设备继续使用。</p><form onSubmit={async e=>{e.preventDefault();setBusy(true);setError("");try{await request("/access/login",{method:"POST",body:{login,password}});setPassword("");await onLogin();}catch{setError("暂时没有登录成功，请检查账号、密码和连接。多次尝试后需要稍等。");}finally{setBusy(false);}}}><label>家长账号<input autoComplete="username" value={login} onChange={e=>setLogin(e.target.value)} maxLength={64} required/></label><label>家长密码<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} maxLength={128} required/></label><button disabled={busy}>家长登录</button>{error&&<p role="alert">{error}</p>}</form><p>密码由家长亲自设置；没有预设密码或第二个 PIN。首次设置通过本机管理工具完成，密码不会写入 GitHub。</p></section>;
@@ -44,6 +47,6 @@ function App() {
     const timer=setInterval(()=>void verify(),5000);return()=>{active=false;clearInterval(timer);};
   },[!!child,!!parent,route.startsWith("/parent"),denied]);
   const mode=(child??parent)?.synthetic===false?"private":"synthetic-private";
-  return <DesignShell recordMode={mode}><main id="main-content" tabIndex={-1}><div className="family-toolbar"><a href="/explore">探索与创造</a><a href="/parent">家长查看</a>{child&&<span>这台设备已获家长允许</span>}</div>{error&&<p role="alert">{error}</p>}{!loaded?<p role="status">正在确认这台设备…</p>:!configured?<section className="family-access"><h1>先由家长设置一次</h1><p>本环境尚未设置家长密码。请使用本机管理工具亲自设置；孩子不需要注册。</p></section>:route.startsWith("/parent")?parent?<ParentDashboard session={parent} refresh={refresh} onDenied={denied}/>:<ParentLogin onLogin={refresh}/>:child&&catalog?<PrivateExploreProvider session={child} onDenied={denied}><Explore catalog={catalog}/></PrivateExploreProvider>:<section className="family-access"><h1>请家长允许这台设备</h1><p>只需家长在这台设备上登录一次并允许使用，孩子以后可以直接打开。</p><a className="explore-primary" href="/parent">请家长来设置</a><p>这不会给孩子新建账号或密码。</p></section>}</main></DesignShell>;
+  return <DesignShell recordMode={mode}><main id="main-content" className={route.startsWith("/subjects/english")?"reading-area english-area":undefined} tabIndex={-1}>{!route.startsWith("/subjects/english")&&<div className="family-toolbar"><a href="/subjects/english">英语天地</a><a href="/explore">探索与创造</a><a href="/parent">家长查看</a>{child&&<span>这台设备已获家长允许</span>}</div>}{error&&<p role="alert">{error}</p>}{!loaded?<p role="status">正在确认这台设备…</p>:!configured?<section className="family-access"><h1>先由家长设置一次</h1><p>本环境尚未设置家长密码。请使用本机管理工具亲自设置；孩子不需要注册。</p></section>:route.startsWith("/parent")?parent?<ParentDashboard session={parent} refresh={refresh} onDenied={denied}/>:<ParentLogin onLogin={refresh}/>:route.startsWith("/subjects/english")&&child?<EnglishRecords session={child} onDenied={denied}/>:child&&catalog?<PrivateExploreProvider session={child} onDenied={denied}><Explore catalog={catalog}/></PrivateExploreProvider>:<section className="family-access"><h1>请家长允许这台设备</h1><p>只需家长在这台设备上登录一次并允许使用，孩子以后可以直接打开。</p><a className="explore-primary" href="/parent">请家长来设置</a><p>这不会给孩子新建账号或密码。</p></section>}</main></DesignShell>;
 }
 createRoot(document.getElementById("root")!).render(<App/>);

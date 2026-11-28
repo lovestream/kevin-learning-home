@@ -191,7 +191,13 @@ const englishLinks = [
   ["?view=pk", "机器人PK", "bolt"],
   ["?view=source", "内容与声音", "sound"],
 ];
-function EnglishNavigation({ search }: { search: string }) {
+function EnglishNavigation({
+  search,
+  persistent = false,
+}: {
+  search: string;
+  persistent?: boolean;
+}) {
   const view = new URLSearchParams(search).get("view") ?? "";
   return (
     <nav className="pathways english-pathways" aria-label="英语活动">
@@ -206,7 +212,9 @@ function EnglishNavigation({ search }: { search: string }) {
           }
         >
           <MathIcon name={icon} size={21} />
-          <span>{title}</span>
+          <span>
+            {persistent && suffix === "?view=review" ? "到期复习" : title}
+          </span>
         </a>
       ))}
     </nav>
@@ -306,7 +314,10 @@ export default function DesignShell({
             再找到你想学的那一课。
           </p>
         ) : english ? (
-          <EnglishNavigation search={search} />
+          <EnglishNavigation
+            search={search}
+            persistent={recordMode !== "preview"}
+          />
         ) : explore ? (
           <nav className="pathways" aria-label="探索路径">
             {[
@@ -432,7 +443,10 @@ export default function DesignShell({
                 ))}
               </nav>
               <p className="panel-label">英语学习</p>
-              <EnglishNavigation search={search} />
+              <EnglishNavigation
+                search={search}
+                persistent={recordMode !== "preview"}
+              />
             </>
           ) : (
             !explore && (

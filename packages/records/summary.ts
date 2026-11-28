@@ -14,11 +14,11 @@ export function recordsSummary(records: PrivateRecords, p: Principal, learner: s
     const current = records.subject(p, learner, subjectId);
     if (current.payload === null) return {subjectId, revision: 0, available: false} as const;
     const audit = migrationSummary(current.payload), state = sourceState(subjectId, current.payload);
-    const studio = object(state?.studio), self = object(object(studio?.detective)?.selfTraining);
+    const studio = object(state?.studio), self = object(object(studio?.detective)?.selfTraining),native=object(object(JSON.parse(current.payload))?.klhEnglishV1);
     const quarantined = audit.quarantined > 0 || !state;
     const counts = quarantined ? null : subjectId === "math"
       ? {reading: count(studio?.reading), sessions: count(studio?.sessions), thinking: count(studio?.thinking), detectiveAttempts: count(self?.attempts)}
-      : {words: count(state?.progress), unresolvedWords: count(state?.orphanProgress), attemptEvents: count(state?.attemptEvents), recognitionEvents: count(state?.recognitionEvents)};
+      : {words: count(state?.progress), unresolvedWords: count(state?.orphanProgress), attemptEvents: count(state?.attemptEvents), recognitionEvents: count(state?.recognitionEvents),nativeWords:count(native?.progress),nativeAttemptEvents:count(native?.events)};
     return {subjectId, revision: current.revision, available: true, schemaVersion: current.schemaVersion,
       contentVersion: current.contentVersion, archiveOnly: quarantined, counts,
       snapshotCount: Number(records.store.db.prepare("SELECT count(*) n FROM source_snapshots WHERE learner_id=? AND subject_id=?").get(learner, subjectId)!.n),

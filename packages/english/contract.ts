@@ -164,6 +164,6 @@ export type AttemptEvidence = {
   usedAudio: boolean;
   cueType: string;
   selfCheck: boolean[];
-  storage: "page-memory-only";
+  storage: "page-memory-only" | "private-durable";
   rewardEligible: false;
 };

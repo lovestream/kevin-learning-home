@@ -1,12 +1,12 @@
 {
   "status": "PASS",
-  "origin": "http://127.0.0.1:55127",
+  "origin": "http://127.0.0.1:56785",
   "nas": false,
   "execution": {
-    "head": "bd7656c182c944c5a33182a17359264038b3f9fe",
+    "head": "ed018d58b3bb80d2706fd75c4711ecc2826c30f7",
     "dirty": true,
     "files": {
-      "apps/preview/DesignShell.tsx": "b8d5cddf7472aaec1a925041b986767b3df21d24aab8b85feb410c054a5017b0",
+      "apps/preview/DesignShell.tsx": "537514c0427c05466744f70b6bd2dccea73ac9476a2dbd7af42665859aa75f52",
       "apps/preview/DetectiveTraining.tsx": "1040786519ab3a04936554e21b5939fcfebb0b8c363a31e0b60a3ece524029ab",
       "apps/preview/HomeSketch.tsx": "19ac52f1fe0fd0e51b1e86d1fc87412badee73222dc5ab9351d337f895edaa6a",
       "apps/preview/MapNavigation.tsx": "14906533dcfbed202a139f20ffa2d44015b44c5389ecd21ce487763060b20019",
@@ -163,11 +163,12 @@
       "apps/preview/content/lessons/numbers.subtraction.meaning.json": "54a16da4aee36e20f169979394697cdb3b4da482ff9e88d1d06931224ea18c0f",
       "apps/preview/contract.ts": "bdbf0af562ca4401eddf2afd0427a22e229c9c62897878f20d9e14fd168df1f7",
       "apps/preview/design-system.css": "0f4c9063457b4af20bd3bd37b0369ef3fc0d46e79dad098bc090edea7954c929",
-      "apps/preview/english/English.tsx": "e144e40e78b3db95c40a8576541c7367cab65095b9e593673946ee85df136c78",
+      "apps/preview/english/English.tsx": "3a6c431a1cdb98b539147a758ac94306ec89cb7c6e851caddd1d118eaa376470",
       "apps/preview/english/Pk.tsx": "7fdf42467505ceeab1c0e9e92e4e466fd6e5c097b18173c33d93c527c7193cd7",
       "apps/preview/english/english.css": "2f1302091e29cbb2a44828dd0b1b28cbf20a5b525207dc489b040985b69a7078",
       "apps/preview/english/main.tsx": "d50d9619d8d463018a1f333321f279c1ee510fa99536301bbd14b1aeaf8c15c6",
-      "apps/preview/english/word-quest.css": "25375264657bff472171609fd5f4a45204bd47413fcc00b82752bbd31800a1ea",
+      "apps/preview/english/persistence.tsx": "20550444ff3e2afe3c0b30687ac6e647d7bc724a47d7bda9680f4e7f179eb155",
+      "apps/preview/english/word-quest.css": "468d2d424e8cced30b37aa55fc5f101b5e5b3cdeda497f15c1b084a4c5fe03a8",
       "apps/preview/event-id.ts": "d52b01cc8dbd07bae87eb6e78cf70500d5b1bfa1a91a2b54e9bd8def1a420c99",
       "apps/preview/explore/Explore.tsx": "14961b2b5b5c43baa406ec5656920514f607d074bb029c4517a0991c9509458c",
       "apps/preview/explore/explore.css": "782b454d7cb46b64dd4d07bc1288f9ae3c1b56001c111a22e79066d7c384c49f",
@@ -241,7 +242,7 @@
       "docs/implementation/evidence/math-onepass/study-source.json": "e12426c6496574486efab90d2a075c05160e16f7e4625e208d841646da475c10",
       "infra/math-preview/Dockerfile": "250fb54f952887090e6c18521cf8519975aee57b6920bf337569410e1707ee2c",
       "package-lock.json": "866d3e63c439508fe6531c215743da16107c285cbb1dcc4401d5ea6a9cc51866",
-      "package.json": "15321478184db5e38b5ae6ec4a6e2e47a1621b165ce2cd8cdf429acb26408584",
+      "package.json": "d1a7dfe795a391a97500c170d7f276c91d51f47deb41883548ae496bba3beb2f",
       "packages/contracts/auth.ts": "f0cec332be75d9644d5c7c59083ca209c72799505da0e2272070dc93f7deb430",
       "packages/contracts/index.ts": "694f9fb1b8f47b6ed129eb379171139a697df2257d3735c2b51b179943654028",
       "packages/contracts/math-readonly.ts": "14e37e42d326e63dabdbd79fe38ed83a9f3909f176c8602f5eca0ea365c44597",
@@ -302,7 +303,7 @@
       "tests/math-full-02/browser.mjs": "59ee0606c4de271d43bcb5f07f7a3b9e7b37dc6755bc17261a9eb8ad875e7727"
     }
   },
-  "elapsedMs": 155889,
+  "elapsedMs": 84587,
   "results": [
     {
       "width": 390,

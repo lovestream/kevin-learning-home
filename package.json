@@ -12,6 +12,8 @@
     "packages/*"
   ],
   "scripts": {
+    "family:setup": "node scripts/local/family.ts setup",
+    "family:serve": "node scripts/local/family.ts serve",
     "build:family": "vite build --config apps/family/vite.config.ts",
     "test:records": "node --test --test-concurrency=1 tests/records/*.test.ts",
     "test:records:browser": "node tests/records/browser.mjs",

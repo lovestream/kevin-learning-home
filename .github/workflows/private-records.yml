@@ -52,6 +52,10 @@ jobs:
         run: |
           set -o pipefail
           npm run test:records:browser 2>&1 | tee .evidence/records/browser.log
+      - name: English durable first answer, retry, due review and stale tabs
+        run: |
+          set -o pipefail
+          node tests/records/english-browser.mjs 2>&1 | tee .evidence/records/english-browser.log
       - name: Synthetic evidence only (no private database or backup)
         if: always()
         uses: actions/upload-artifact@v4
@@ -62,5 +66,9 @@ jobs:
             .evidence/records/browser/*.png
             .evidence/records/browser/*.json
             .evidence/records/browser/*.txt
+            .evidence/records/english-browser/*.png
+            .evidence/records/english-browser/*.json
+            .evidence/records/english-browser/*.txt
+            .evidence/records/english-browser/*.zip
           include-hidden-files: true
           retention-days: 14

@@ -4,6 +4,8 @@ import { englishUUID } from "../../../packages/english/id.ts";
 import { MyWords as MyWordsStore } from "../../../packages/english/my-words.ts";
 const myWords = new MyWordsStore();
 import { EnglishTraining } from "../../../packages/english/training.ts";
+import { useEnglishPersistence } from "./persistence.tsx";
+export { Quiz as EnglishQuiz };
 import {
   inspectPack,
   localPackCards,
@@ -38,6 +40,7 @@ async function command(body: unknown) {
   if (!r.ok) throw Error(x.message || "操作未完成，请重试。");
   return x;
 }
+const anonymousCommand = command;
 const path = (params: Record<string, string>) =>
   "/subjects/english?" + new URLSearchParams(params).toString();
 const memory = {
@@ -93,6 +96,7 @@ function useSpeech() {
   };
 }
 export default function English() {
+  const persistence = useEnglishPersistence();
   const [catalog, setCatalog] = useState<EnglishCatalog | null>(null),
     [error, setError] = useState(""),
     [route, setRoute] = useState(location.search),
@@ -169,6 +173,7 @@ export default function English() {
       data-english-page
       data-english-version={catalog.contentVersion}
     >
+      {persistence?.notice}
       <nav className="english-crumb" aria-label="英语位置">
         <a href="/">家园</a>
         <span>/</span>
@@ -200,9 +205,14 @@ export default function English() {
             教材来源图片仅用于此家庭内容包。公开分发许可尚未完成核对；Wikimedia图片的作者和许可在词卡下单独显示，缺项仍标记待核对。
           </p>
           <p>
-            本次页面无账号、无数据库、无真实金币。不能把一次订正或本次回顾当作隔日独立掌握。
+            {persistence
+              ? "家庭模式会保存练习和到期复习；金币尚未启用。"
+              : "本次页面无账号、无数据库、无真实金币。"}
+            不能把一次订正当作隔日独立掌握。
           </p>
         </section>
+      ) : view === "resume" && persistence ? (
+        persistence.resume
       ) : view === "pk" ? (
         <Pk
           catalog={catalog}
@@ -232,7 +242,11 @@ export default function English() {
           />
         </section>
       ) : view === "review" ? (
-        <Review catalog={catalog} refresh={refresh} />
+        persistence ? (
+          persistence.review
+        ) : (
+          <Review catalog={catalog} refresh={refresh} />
+        )
       ) : view === "pack" ? (
         <WordPack />
       ) : group && selected ? (
@@ -379,6 +393,7 @@ function Group({
   practice: string | null;
   refresh: () => void;
 }) {
+  const command = useEnglishPersistence()?.command ?? anonymousCommand;
   const [data, setData] = useState<PageGroup | null>(null),
     [index, setIndex] = useState(0),
     [error, setError] = useState(""),
@@ -605,20 +620,71 @@ function Quiz({
   group,
   onBack,
   refresh,
-  transport = command,
+  transport,
+  initialDraft = "",
 }: {
   initial: QuizView;
   group: EnglishGroup;
   onBack: () => void;
   refresh: () => void;
   transport?: (body: unknown) => Promise<any>;
+  initialDraft?: string;
 }) {
+  const persistence = useEnglishPersistence(),
+    durable = !!persistence && !transport,
+    run = transport ?? persistence?.command ?? command;
   const [q, setQ] = useState(initial),
-    [answer, setAnswer] = useState(""),
+    [answer, setAnswer] = useState(initialDraft),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [reference, setReference] = useState<any>(null),
     [summary, setSummary] = useState<AttemptEvidence[]>([]);
+  const [savedDraft, setSavedDraft] = useState(initialDraft),
+    [draftMessage, setDraftMessage] = useState("");
+  const departing = useRef({ durable, q, answer, savedDraft, persistence });
+  departing.current = { durable, q, answer, savedDraft, persistence };
+  useEffect(
+    () => () => {
+      const d = departing.current;
+      if (d.durable && !d.q.done && d.answer !== d.savedDraft)
+        void d.persistence!.saveDraft(d.q, d.answer).catch(() => {});
+    },
+    [],
+  );
+  useEffect(() => {
+    if (!durable || busy || q.done || savedDraft === answer) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      setDraftMessage("正在保存草稿…");
+      void persistence!
+        .saveDraft(q, answer)
+        .then(() => {
+          if (active) {
+            setSavedDraft(answer);
+            setDraftMessage("草稿已保存");
+          }
+        })
+        .catch(() => {
+          if (active)
+            setDraftMessage(
+              "草稿还没保存，请保持页面打开，连接恢复后继续输入或重试提交。",
+            );
+        });
+    }, 500);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [answer, q.taskId, busy, durable, savedDraft]);
+  useEffect(() => {
+    if (!durable || (!busy && savedDraft === answer)) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [busy, answer, savedDraft, durable]);
   const speech = useSpeech(),
     input = useRef<HTMLInputElement>(null),
     pending = useRef<{ body: any; action: string } | null>(null);
@@ -639,7 +705,7 @@ function Quiz({
           };
     pending.current = { action, body };
     try {
-      const x = await transport(body);
+      const x = await run(body);
       pending.current = null;
       if (action === "summary") {
         setSummary(x.evidence);
@@ -665,6 +731,7 @@ function Quiz({
       if (x.reference) setReference(x.reference);
       if (action === "next" || action === "sprint-advance") {
         setAnswer("");
+        setSavedDraft("");
         setReference(null);
         requestAnimationFrame(() => input.current?.focus());
       }
@@ -771,6 +838,7 @@ function Quiz({
         <p>根据词义写出这个学习组中的目标词；也可以主动听读音。</p>
       </header>
       <div className="english-quiz-body">
+        {durable && draftMessage && <p role="status">{draftMessage}</p>}
         {q.image && (
           <figure>
             <img src={q.image} alt="这道题的配图" />
@@ -910,6 +978,7 @@ function Quiz({
   );
 }
 function Workbook({ data }: { data: PageGroup }) {
+  const command = useEnglishPersistence()?.command ?? anonymousCommand;
   const exercise = data.group.exercise!,
     [answers, setAnswers] = useState<string[]>(
       Array(exercise.answerSlots).fill(""),
@@ -1063,6 +1132,7 @@ function WordCollection({
   title: string;
   refresh: () => void;
 }) {
+  const command = useEnglishPersistence()?.command ?? anonymousCommand;
   const [selected, setSelected] = useState<Set<string>>(
       new Set(cards.map((c) => c.id)),
     ),
@@ -1349,6 +1419,7 @@ function Sprint({
   catalog: EnglishCatalog;
   refresh: () => void;
 }) {
+  const command = useEnglishPersistence()?.command ?? anonymousCommand;
   const [bank, setBank] = useState("ket"),
     [batches, setBatches] = useState<
       { day: number; count: number; title: string }[]
