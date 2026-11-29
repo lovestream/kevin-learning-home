@@ -16,6 +16,15 @@ import type { Principal } from "./contracts.ts";
 import type { PrivateRecords } from "./service.ts";
 import { editJSON } from "./lossless.ts";
 import { rebuildReviewIndex } from "./review.ts";
+import {
+  hasArchivedWeek,
+  hasWeeklyCandidates,
+  monday,
+  runWeekly,
+  weeklyView,
+  type WeeklyPlans,
+  type WeeklyView,
+} from "./english-weekly.ts";
 
 const KEY = "klhEnglishV1";
 const command = z.strictObject({
@@ -47,6 +56,7 @@ type State = {
   events: Record<string, AttemptEvidence>;
   scheduled: string[];
   tokens: Record<string, number>;
+  weekly?: WeeklyPlans;
 };
 type Content = Pick<EnglishContent, "cards" | "card" | "group" | "bundle">;
 export type EnglishRecordView = {
@@ -69,6 +79,7 @@ export type EnglishRecordView = {
   assistedFull: number;
   unresolvedWords: number;
   nextDueAt: number | null;
+  weekly: WeeklyView;
 };
 /** Native evidence is namespaced beside the untouched imported envelope. No
  * aggregate legacy score is promoted into a first answer or a new schedule. */
@@ -133,8 +144,13 @@ export class PrivateEnglish {
     if (s.active) e.restore(s.active);
     return e;
   }
-  projection(s: State, revision: number): EnglishRecordView {
-    const now = Math.max(this.now(), s.lastNow),
+  projection(
+    s: State,
+    revision: number,
+    payload: string | null,
+    at = this.now(),
+  ): EnglishRecordView {
+    const now = Math.max(at, s.lastNow),
       known = Object.fromEntries(
         Object.entries(s.progress).filter(([id]) => this.content.cards.has(id)),
       ),
@@ -144,11 +160,14 @@ export class PrivateEnglish {
       ),
       engine = this.engine(s, now),
       active = s.active ? engine.view(engine.sessions.get(s.active.id)!) : null;
+    const day = localDay(now, s.timeZone),
+      week = monday(day),
+      weekly = s.weekly?.[week];
     return {
       sourceRevision: revision,
       storage: "private-durable",
       coinsIssued: 0,
-      day: localDay(now, s.timeZone),
+      day,
       timeZone: s.timeZone,
       active,
       groupId: s.active?.groupId ?? null,
@@ -173,12 +192,19 @@ export class PrivateEnglish {
       nextDueAt: Object.keys(known).length
         ? Math.min(...Object.values(known).map((p) => p.dueAt))
         : null,
+      weekly: weeklyView(
+        week,
+        weekly,
+        !weekly && hasArchivedWeek(payload, week),
+        !weekly &&
+          hasWeeklyCandidates(this.content.cards, known, day, s.timeZone),
+      ),
     };
   }
   view(p: Principal, learner: string) {
     this.records.access.authorize(p, learner);
     const c = this.records.subject(p, learner, "english");
-    return this.projection(this.read(c.payload), c.revision);
+    return this.projection(this.read(c.payload), c.revision, c.payload);
   }
   dispatch(p: Principal, learner: string, raw: unknown) {
     this.records.access.authorize(p, learner, "child");
@@ -200,7 +226,23 @@ export class PrivateEnglish {
           result: any;
         if (input.action === "pk-start" || input.action === "pk-tick")
           throw new AppError("ENGLISH_PK_TEMPORARY_ONLY", 422);
-        if (input.action === "draft") {
+        if (
+          typeof input.action === "string" &&
+          input.action.startsWith("weekly-")
+        ) {
+          result = runWeekly(
+            input,
+            (s.weekly ??= {}),
+            this.content.cards,
+            s.progress,
+            {
+              now,
+              timeZone: s.timeZone,
+              payload: current.payload,
+              requestId: c.requestId,
+            },
+          );
+        } else if (input.action === "draft") {
           const d = z
             .strictObject({
               action: z.literal("draft"),
@@ -396,6 +438,12 @@ export class PrivateEnglish {
             reviewTrial: s.reviewTrial,
             sessionId: s.active?.id ?? null,
             attemptId: result.latestEvidence?.attemptId ?? null,
+            ...(result.week
+              ? {
+                  week: result.week,
+                  recognitionEventId: result.recognitionEventId,
+                }
+              : {}),
             sourceRevision: revision,
             coinsIssued: 0,
           },
@@ -404,7 +452,10 @@ export class PrivateEnglish {
         // Receipts are JSON too: the original and an acknowledged replay must
         // have the same shape, including omission of optional undefined fields.
         return JSON.parse(
-          JSON.stringify({ result, state: this.projection(s, revision) }),
+          JSON.stringify({
+            result,
+            state: this.projection(s, revision, current.payload, now),
+          }),
         ) as { result: any; state: EnglishRecordView };
       },
     );

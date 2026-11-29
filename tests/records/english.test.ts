@@ -6,6 +6,7 @@ import { fixture, PASSWORD } from "./helpers.ts";
 import { fixture as words } from "../english/fixture.ts";
 import { EnglishTraining } from "../../packages/english/training.ts";
 import { PrivateEnglish } from "../../packages/records/english.ts";
+import { recordsSummary } from "../../packages/records/summary.ts";
 import { RecordsDatabase } from "../../packages/records/database.ts";
 import { PrivateRecords } from "../../packages/records/service.ts";
 import { englishEnvelope } from "../../packages/records/migration.ts";
@@ -21,7 +22,17 @@ import {
 } from "../../packages/english/review.ts";
 async function setup() {
   const f = await fixture(),
-    w = await words();
+    w = await words({
+      additionalWords: [
+        { word: "color", zh: "颜色" },
+        { word: "sweet", zh: "甜食" },
+        { word: "confection", zh: "糖果" },
+        { word: "river", zh: "河流" },
+        { word: "chair", zh: "椅子" },
+        { word: "window", zh: "窗户" },
+        { word: "garden", zh: "花园" },
+      ],
+    });
   let now = Date.parse("2026-11-28T04:00:00Z");
   const engine = new PrivateEnglish(f.records, w.content, () => now),
     view = () => engine.view(f.child, f.learnerId);
@@ -484,6 +495,177 @@ test("cloze warmup and familiar group practice cannot impersonate a delayed inde
     q = f.call({ action: "review-start", bankId: "core2000" }).result;
     f.answer(q);
     assert.equal(f.state().progress["synthetic-candy"].step, 1);
+  } finally {
+    f.cleanup();
+  }
+});
+
+test("weekly review freezes older unique words and cannot overwrite a first choice or change spelling schedules", async () => {
+  const f = await setup();
+  try {
+    for (const id of [
+      "candy",
+      "colour",
+      "color",
+      "pencil",
+      "chair",
+      "garden",
+      "window",
+      "river",
+    ])
+      f.answer(f.start({ wordIds: ["synthetic-" + id] }), id);
+    f.w.content.cards.get("synthetic-color")!.bankId = "ket";
+    assert.equal(f.view().weekly.status, "empty");
+    f.advance(86400000);
+    f.answer(f.start({ wordIds: ["synthetic-sweet"] }), "sweet");
+    const { week, status } = f.view().weekly;
+    assert.equal(status, "ready");
+    assert.equal(week, "2026-11-23");
+    f.call({ action: "weekly-start", week });
+    const plan = f.state().weekly[week];
+    const ids = plan.questions.map((q: { cardId: string }) => q.cardId);
+    assert.equal(ids.length, 5);
+    assert(
+      ids.filter((id: string) =>
+        ["synthetic-color", "synthetic-colour"].includes(id),
+      ).length <= 1,
+    );
+    assert(!ids.includes("synthetic-sweet"));
+    const spelling = JSON.stringify(f.state().progress),
+      active = f.view().active;
+    const first = f.view().weekly.question!;
+    assert(!JSON.stringify(first).includes("synthetic-"));
+    assert.equal(f.view().weekly.feedback, undefined);
+    assert.equal(Object.hasOwn(first, "answerId"), false);
+    assert.deepEqual(
+      new PrivateEnglish(f.records, f.w.content, f.clock).view(
+        f.child,
+        f.learnerId,
+      ).weekly,
+      f.view().weekly,
+    );
+    f.call({ action: "weekly-start", week });
+    assert.deepEqual(f.view().weekly.question, first);
+    assert.throws(
+      () => f.call({ action: "weekly-next", week, questionId: first.id }),
+      /ENGLISH_WEEK_UNANSWERED/,
+    );
+    assert.throws(
+      () =>
+        f.call({
+          action: "weekly-answer",
+          week,
+          questionId: first.id,
+          optionId: randomUUID(),
+        }),
+      /ENGLISH_WEEK_OPTION_UNKNOWN/,
+    );
+    const wrong = first.options.find(
+      (o) => o.id !== plan.questions[0].answerId,
+    )!;
+    const input = {
+      action: "weekly-answer",
+      week,
+      questionId: first.id,
+      optionId: wrong.id,
+    };
+    const requestId = randomUUID(),
+      expectedRevision = f.view().sourceRevision;
+    const result = f.call(input, { requestId, expectedRevision });
+    assert.deepEqual(f.call(input, { requestId, expectedRevision }), result);
+    assert.equal(result.state.weekly.feedback?.selectedId, wrong.id);
+    assert.equal(result.state.weekly.correct, 0);
+    const summary = recordsSummary(
+      f.records,
+      f.parent,
+      f.learnerId,
+    ).subjects.find((row) => row.subjectId === "english");
+    assert.equal(summary?.counts?.nativeRecognitionEvents, 1);
+    assert.throws(
+      () => f.call({ ...input, optionId: plan.questions[0].answerId }),
+      /ENGLISH_WEEK_FIRST_SAVED/,
+    );
+    f.call({ action: "weekly-next", week, questionId: first.id });
+    assert.equal(f.view().weekly.answered, 1);
+    assert.equal(JSON.stringify(f.state().progress), spelling);
+    assert.deepEqual(f.view().active, active);
+    f.advance(86400000);
+    assert.equal(f.view().weekly.week, "2026-11-30");
+    assert.equal(f.view().weekly.status, "ready");
+    assert.throws(
+      () => f.call({ action: "weekly-next", week, questionId: first.id }),
+      /ENGLISH_WEEK_CHANGED/,
+    );
+    assert.equal(f.state().weekly[week].questions[0].first.optionId, wrong.id);
+  } finally {
+    f.cleanup();
+  }
+});
+
+test("weekly options exclude semantic alternatives and matching clues, preserving an imported week", async () => {
+  const f = await setup();
+  try {
+    f.answer(f.start());
+    f.advance(86400000);
+    const week = f.view().weekly.week;
+    f.call({ action: "weekly-start", week });
+    const q = f.view().weekly.question!;
+    assert.equal(q.clue, "糖果");
+    assert.equal(q.options.length, 4);
+    assert(q.options.some((o) => o.label === "candy"));
+    assert(!q.options.some((o) => ["sweet", "confection"].includes(o.label)));
+    const raw = JSON.stringify({
+      format: "kevin-word-quest-portable-record",
+      formatVersion: 2,
+      state: {
+        schemaVersion: 2,
+        settings: {},
+        stats: {},
+        progress: {},
+        unresolvedData: {
+          recognitionPlans: { [week]: { cardIds: ["missing"] } },
+        },
+      },
+    });
+    const revision = f.view().sourceRevision;
+    f.records.importSnapshot(
+      f.learnerId,
+      "english",
+      Buffer.from(raw),
+      "synthetic",
+      "wordquest",
+      revision,
+      randomUUID(),
+    );
+    assert.equal(f.view().weekly.status, "archived");
+    assert.throws(
+      () => f.call({ action: "weekly-start", week }),
+      /ENGLISH_WEEK_ARCHIVED/,
+    );
+    assert.equal(
+      f.records.subject(f.child, f.learnerId, "english").payload,
+      raw,
+    );
+  } finally {
+    f.cleanup();
+  }
+});
+
+test("weekly review can use a masked Core definition without revealing the spelling", async () => {
+  const f = await setup();
+  try {
+    const card = f.w.content.cards.get("synthetic-candy")!;
+    card.zh = "";
+    card.en = "Candy is a sweet food made with sugar.";
+    f.answer(f.start());
+    f.advance(86400000);
+    const { week } = f.view().weekly;
+    f.call({ action: "weekly-start", week });
+    assert.equal(
+      f.view().weekly.question?.clue,
+      "____ is a sweet food made with sugar.",
+    );
+    assert.equal(f.view().weekly.feedback, undefined);
   } finally {
     f.cleanup();
   }

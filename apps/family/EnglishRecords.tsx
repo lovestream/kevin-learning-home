@@ -7,6 +7,7 @@ import type {
 } from "../../packages/english/contract.ts";
 import type { EnglishRecordView } from "../../packages/records/english.ts";
 import { request, PrivateAPIError, type FamilySession } from "./client.ts";
+import EnglishWeekly from "./EnglishWeekly.tsx";
 const group = (id: string): EnglishGroup => ({
   id,
   bankId: "",
@@ -37,7 +38,13 @@ export default function EnglishRecords({
   live.current = state;
   const path = "/learners/" + session.learners[0].id + "/english";
   const receive = (s: EnglishRecordView) => {
-    if (live.current && s.sourceRevision < live.current.sourceRevision) return;
+    if (
+      live.current &&
+      (s.sourceRevision < live.current.sourceRevision ||
+        (s.sourceRevision === live.current.sourceRevision &&
+          s.day < live.current.day))
+    )
+      return;
     live.current = s;
     if (mounted.current) setState(s);
   };
@@ -121,10 +128,22 @@ export default function EnglishRecords({
           receive(
             await request<EnglishRecordView>(path + "/state", { session }),
           );
+          if (String(c.input.action).startsWith("weekly-"))
+            throw new PrivateAPIError("本周题目已更新，请查看当前进度。", 409);
           throw Error(
             "另一个页面更新了进度。你的输入还在；请打开“继续上次练习”核对最新题目后再提交。",
           );
         }
+        if (e.message === "ENGLISH_WEEK_NO_QUESTIONS")
+          throw new PrivateAPIError(
+            "暂时没有适合出选择题的词，可以先继续学词卡。",
+            422,
+          );
+        if (String(c.input.action).startsWith("weekly-"))
+          throw new PrivateAPIError(
+            "这次词义回顾没有保存，请查看当前题目。",
+            e.status,
+          );
         throw Error("这次操作没有保存，请核对题目后重试。");
       }
       unresolved.current = c;
@@ -269,6 +288,7 @@ export default function EnglishRecords({
           （北京时间）
         </p>
       )}
+      <EnglishWeekly view={state.weekly} command={command} />
       <details>
         <summary>这些记录说明什么？</summary>
         <p>

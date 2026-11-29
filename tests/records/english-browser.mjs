@@ -201,6 +201,27 @@ try {
         path: out + `/conflict-${width}.png`,
         fullPage: true,
       });
+      await other.close();
+      await page.goto(app.origin + "/subjects/english?view=review");
+      const weekly = page.getByRole("region", { name: "每周词义回顾" });
+      await expect(weekly).toContainText("今天新学的词");
+      now += 86400000;
+      await page.reload();
+      await weekly.getByRole("button", { name: "开始本周回顾" }).click();
+      await expect(weekly).toContainText("第 1 / 1 题");
+      await expect(weekly).toContainText("糖果");
+      await weekly.getByRole("button", { name: "pencil", exact: true }).click();
+      await expect(weekly).toContainText("正确答案是 candy");
+      await page.reload();
+      await expect(weekly).toContainText("第一次选择已保存");
+      await expect(
+        weekly.getByRole("button", { name: "candy", exact: true }),
+      ).toBeDisabled();
+      await weekly.screenshot({ path: out + `/weekly-${width}.png` });
+      await weekly.getByRole("button", { name: "查看本周结果" }).click();
+      await expect(weekly).toContainText("第一次选对 0 / 1 题");
+      await page.reload();
+      await expect(weekly).toContainText("第一次选对 0 / 1 题");
       assert(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -219,9 +240,9 @@ try {
         committedResponseRetryExactlyOnce: true,
         dueIndependentReview: true,
         staleTabRejected: true,
+        weeklyFirstChoiceRestored: true,
         realData: false,
       });
-      await other.close();
       await context.tracing.stop({ path: out + `/trace-${width}.zip` });
     } catch (e) {
       await page
@@ -242,6 +263,9 @@ try {
   }
   const files = [
     "packages/records/english.ts",
+    "packages/records/english-weekly.ts",
+    "apps/family/EnglishWeekly.tsx",
+    "apps/family/english-weekly.css",
     "packages/english/review.ts",
     "packages/english/training.ts",
     "apps/family/EnglishRecords.tsx",

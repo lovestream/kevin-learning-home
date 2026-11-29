@@ -18,7 +18,10 @@ export function recordsSummary(records: PrivateRecords, p: Principal, learner: s
     const quarantined = audit.quarantined > 0 || !state;
     const counts = quarantined ? null : subjectId === "math"
       ? {reading: count(studio?.reading), sessions: count(studio?.sessions), thinking: count(studio?.thinking), detectiveAttempts: count(self?.attempts)}
-      : {words: count(state?.progress), unresolvedWords: count(state?.orphanProgress), attemptEvents: count(state?.attemptEvents), recognitionEvents: count(state?.recognitionEvents),nativeWords:count(native?.progress),nativeAttemptEvents:count(native?.events)};
+      : {words: count(state?.progress), unresolvedWords: count(state?.orphanProgress), attemptEvents: count(state?.attemptEvents), recognitionEvents: count(state?.recognitionEvents),nativeWords:count(native?.progress),nativeAttemptEvents:count(native?.events),nativeRecognitionEvents:Object.values(object(native?.weekly) ?? {}).reduce<number>((total, plan) => {
+        const questions = object(plan)?.questions;
+        return total + (Array.isArray(questions) ? questions.filter(q => object(q)?.first).length : 0);
+      }, 0)};
     return {subjectId, revision: current.revision, available: true, schemaVersion: current.schemaVersion,
       contentVersion: current.contentVersion, archiveOnly: quarantined, counts,
       snapshotCount: Number(records.store.db.prepare("SELECT count(*) n FROM source_snapshots WHERE learner_id=? AND subject_id=?").get(learner, subjectId)!.n),
