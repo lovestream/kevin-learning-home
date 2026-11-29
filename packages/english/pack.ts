@@ -114,7 +114,7 @@ export async function localPackCards(p: ReturnType<typeof inspectPack>) {
   const cards: EnglishCard[] = [];
   const urls: string[] = [];
   try {
-    for (const [i, w] of p.words.entries()) {
+    for (const w of p.words) {
       const mime = w.image.slice(5, w.image.indexOf(";"));
       const raw = atob(w.image.slice(w.image.indexOf(",") + 1));
       const b = new Blob([Uint8Array.from(raw, (c) => c.charCodeAt(0))], {
@@ -133,36 +133,42 @@ export async function localPackCards(p: ReturnType<typeof inspectPack>) {
       }
       const url = URL.createObjectURL(b);
       urls.push(url);
-      const digest = Array.from(
-        sha256(new TextEncoder().encode(w.word + "\n" + w.en)),
-      )
-        .map((x) => x.toString(16).padStart(2, "0"))
-        .join("");
-      cards.push({
-        id: "custom:" + digest,
-        bankId: "custom",
-        word: w.word,
-        en: w.en,
-        zh: "",
-        ipa: w.ipa,
-        pos: w.pos,
-        example: w.example,
-        exampleZh: "",
-        tip: w.tip,
-        chunks: w.chunks,
-        image: url,
-        imageStatus: "user-selected-local-only",
-        contentVersion: digest,
-        spellingVariants: [],
-        semanticAlternatives: [],
-        quizClue: "",
-      });
+      cards.push(packCard(w, url, "user-selected-local-only"));
     }
     return { cards, urls };
   } catch (e) {
     for (const url of urls) URL.revokeObjectURL(url);
     throw e;
   }
+}
+export function packCard(
+  w: ReturnType<typeof inspectPack>["words"][number],
+  image: string,
+  imageStatus: string,
+): EnglishCard {
+  const digest = Array.from(
+    sha256(new TextEncoder().encode(w.word + "\n" + w.en)),
+    (x) => x.toString(16).padStart(2, "0"),
+  ).join("");
+  return {
+    id: "custom:" + digest,
+    bankId: "custom",
+    word: w.word,
+    en: w.en,
+    zh: "",
+    ipa: w.ipa,
+    pos: w.pos,
+    example: w.example,
+    exampleZh: "",
+    tip: w.tip,
+    chunks: w.chunks,
+    image,
+    imageStatus,
+    contentVersion: digest,
+    spellingVariants: [],
+    semanticAlternatives: [],
+    quizClue: "",
+  };
 }
 export function packContent(cards: EnglishCard[]) {
   const group: EnglishGroup = {

@@ -102,10 +102,16 @@ export async function startFamily(options:{root?:string;directory:string;synthet
         const mathMatch=/^\/learners\/([a-f0-9-]{36})\/math\/(state|commands)$/.exec(api);
         if(mathMatch&&req.method==="GET"&&mathMatch[2]==="state"){send(200,math.view(p,mathMatch[1]));return;}
         if(mathMatch&&req.method==="POST"&&mathMatch[2]==="commands"){send(200,math.dispatch(p,mathMatch[1],await body(req,65536)));return;}
-        const englishMatch=/^\/learners\/([a-f0-9-]{36})\/english\/(state|commands)$/.exec(api);
+        const englishMatch=/^\/learners\/([a-f0-9-]{36})\/english\/(state|commands|library|word-pack|images\/([a-f0-9]{64}))$/.exec(api);
         if(englishMatch){
           if(!english)throw new AppError("ENGLISH_CONTENT_UNAVAILABLE",503);
           if(req.method==="GET"&&englishMatch[2]==="state"){send(200,english.view(p,englishMatch[1]));return;}
+          if(req.method==="GET"&&englishMatch[2]==="library"){send(200,english.library(p,englishMatch[1]));return;}
+          if(req.method==="GET"&&englishMatch[3]){
+            const image=english.image(p,englishMatch[1],englishMatch[3]);
+            res.writeHead(200,{"Content-Type":"image/webp","Content-Length":image.length,"Content-Disposition":"inline"});res.end(image);return;
+          }
+          if(req.method==="POST"&&englishMatch[2]==="word-pack"){send(200,await english.importPack(p,englishMatch[1],await body(req,1_500_000)));return;}
           if(req.method==="POST"&&englishMatch[2]==="commands"){send(200,english.dispatch(p,englishMatch[1],await body(req,65536)));return;}
         }
         const match=/^\/learners\/([a-f0-9-]{36})\/(projects|subjects|media)(?:\/([A-Za-z0-9._-]{1,96}))?(?:\/(events|visibility|assets|thumbnail))?$/.exec(api.replace(/^\/parent(?=\/learners\/)/,""));

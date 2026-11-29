@@ -1,10 +1,11 @@
 import { Pk } from "./Pk.tsx";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { englishUUID } from "../../../packages/english/id.ts";
 import { MyWords as MyWordsStore } from "../../../packages/english/my-words.ts";
 const myWords = new MyWordsStore();
 import { EnglishTraining } from "../../../packages/english/training.ts";
 import { useEnglishPersistence } from "./persistence.tsx";
+import type { EnglishLibraryView } from "../../../packages/records/english-library.ts";
 export { Quiz as EnglishQuiz };
 import {
   inspectPack,
@@ -49,6 +50,60 @@ const memory = {
   seen: new Set<string>(),
   localEvents: new Map<string, AttemptEvidence>(),
 };
+function useFamilyLibrary() {
+  const persistence = useEnglishPersistence();
+  const [library, setLibrary] = useState<EnglishLibraryView | null>(null);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!persistence) return;
+    let active = true;
+    void persistence
+      .loadLibrary()
+      .then((result) => {
+        if (active) {
+          setLibrary(result);
+          setError("");
+        }
+      })
+      .catch(() => {
+        if (active) setError("本机档案暂时没有读出来。");
+      });
+    return () => {
+      active = false;
+    };
+  }, [persistence?.libraryRevision, retry]);
+  return { persistence, library, error, reload: () => setRetry((v) => v + 1) };
+}
+
+function Favorites({ refresh }: { refresh: () => void }) {
+  const { persistence, library, error, reload } = useFamilyLibrary();
+  const cards = persistence
+    ? (library?.favorites ?? [])
+    : [...memory.saved.values()];
+  return (
+    <section>
+      <h1>{persistence ? "我的收藏" : "本次收藏"}</h1>
+      <p>
+        {persistence
+          ? "从词卡上加入收藏，下次可以接着看或练习。"
+          : "收藏只在这次英语页面中保留。"}
+        {!persistence &&
+          !cards.length &&
+          "在词卡上点击“加入本次收藏”，单词就会出现在这里。"}
+      </p>
+      {error && (
+        <p role="alert">
+          {error} <button onClick={reload}>重新读取</button>
+        </p>
+      )}
+      {persistence && !library && !error && <p role="status">正在读收藏…</p>}
+      {cards.length > 0 && (
+        <WordCollection cards={cards} title="所选收藏" refresh={refresh} />
+      )}
+    </section>
+  );
+}
 function useSpeech() {
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -227,20 +282,7 @@ export default function English() {
       ) : view === "mywords" ? (
         <MyWords />
       ) : view === "notebook" ? (
-        <section>
-          <h1>本次收藏</h1>
-          <p>
-            收藏只在这次英语页面中保留。
-            {memory.saved.size
-              ? "可以选一张继续看。"
-              : "在词卡上点击“加入本次收藏”，单词就会出现在这里。"}
-          </p>
-          <WordCollection
-            cards={[...memory.saved.values()]}
-            title="所选收藏"
-            refresh={refresh}
-          />
-        </section>
+        <Favorites refresh={refresh} />
       ) : view === "review" ? (
         persistence ? (
           persistence.review
@@ -393,7 +435,9 @@ function Group({
   practice: string | null;
   refresh: () => void;
 }) {
-  const command = useEnglishPersistence()?.command ?? anonymousCommand;
+  const persistence = useEnglishPersistence();
+  const command = persistence?.command ?? anonymousCommand;
+  const [savingFavorite, setSavingFavorite] = useState(false);
   const [data, setData] = useState<PageGroup | null>(null),
     [index, setIndex] = useState(0),
     [error, setError] = useState(""),
@@ -561,14 +605,41 @@ function Group({
               )}
               <button
                 className="english-save"
-                aria-pressed={memory.saved.has(c.id)}
-                onClick={() => {
-                  if (memory.saved.has(c.id)) memory.saved.delete(c.id);
-                  else memory.saved.set(c.id, c);
-                  refresh();
+                aria-pressed={
+                  persistence
+                    ? persistence.favoriteIds.includes(c.id)
+                    : memory.saved.has(c.id)
+                }
+                disabled={savingFavorite}
+                onClick={async () => {
+                  if (!persistence) {
+                    if (memory.saved.has(c.id)) memory.saved.delete(c.id);
+                    else memory.saved.set(c.id, c);
+                    refresh();
+                    return;
+                  }
+                  setSavingFavorite(true);
+                  setError("");
+                  try {
+                    await command({
+                      action: "library-favorite",
+                      wordId: c.id,
+                      saved: !persistence.favoriteIds.includes(c.id),
+                    });
+                  } catch (e) {
+                    setError((e as Error).message);
+                  } finally {
+                    setSavingFavorite(false);
+                  }
                 }}
               >
-                {memory.saved.has(c.id) ? "移出本次收藏" : "加入本次收藏"}
+                {persistence
+                  ? persistence.favoriteIds.includes(c.id)
+                    ? "移出收藏"
+                    : "加入收藏"
+                  : memory.saved.has(c.id)
+                    ? "移出本次收藏"
+                    : "加入本次收藏"}
               </button>
               {c.attribution && (
                 <details className="english-attribution">
@@ -1227,6 +1298,7 @@ function WordCollection({
   );
 }
 function WordPack() {
+  const persistence = useEnglishPersistence();
   const [status, setStatus] = useState(""),
     [preview, setPreview] = useState<ReturnType<typeof inspectPack> | null>(
       null,
@@ -1277,10 +1349,50 @@ function WordPack() {
       setBusy(false);
     }
   }
-  function begin() {
+  async function saveToLibrary() {
+    if (!preview || !selected.size || !persistence)
+      throw Error("请先选择要保存的词。");
+    return persistence.command({
+      action: "library-pack",
+      pack: {
+        format: "kevin-word-quest-ai-pack",
+        version: 1,
+        title: preview.title,
+        words: preview.words
+          .filter((_, index) => selected.has(index))
+          .map(({ chunks, ...word }) => ({ ...word, spellingChunks: chunks })),
+      },
+    }) as Promise<{ added: number; wordIds: string[] }>;
+  }
+  async function begin() {
     const chosen = cards.filter((_, i) => selected.has(i));
     if (!chosen.length) {
       setStatus("先选至少一个词，再开始训练。");
+      return;
+    }
+    if (persistence) {
+      setBusy(true);
+      setStatus("");
+      try {
+        const result = await saveToLibrary();
+        if (!result.wordIds.length)
+          throw Error("所选词已归档。请在生词本恢复后再练习。");
+        if (result.wordIds.length < chosen.length)
+          throw Error(
+            "已保存可用词。所选词里还有已归档的词，请到生词本核对后再练。",
+          );
+        setQuiz(
+          await persistence.command({
+            action: "custom-start",
+            wordIds: result.wordIds,
+          }),
+        );
+        speech.stop();
+      } catch (e) {
+        setStatus((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
       return;
     }
     const e = new EnglishTraining(packContent(chosen));
@@ -1293,9 +1405,11 @@ function WordPack() {
   const content = engine.current;
   return (
     <section>
-      <h1>导入本次生词包</h1>
+      <h1>{persistence ? "导入生词包" : "导入本次生词包"}</h1>
       <p>
-        只读取你主动选择的文件，图片、预览和练习都留在本页内存，不上传服务器。刷新清空，不调用AI。
+        {persistence
+          ? "先在本页预览文件。确认后，所选词和图片会保存到这台电脑的家庭存档。"
+          : "只读取你主动选择的文件，图片、预览和练习都留在本页内存，不上传服务器。刷新清空，不调用AI。"}
       </p>
       <label className="english-file">
         选择生词包
@@ -1311,14 +1425,17 @@ function WordPack() {
       </label>
       {busy && <p role="status">正在核对词形和图片…</p>}
       {status && <p role="alert">{status}</p>}
-      {quiz && content ? (
+      {quiz && (content || persistence) ? (
         <Quiz
           initial={quiz}
-          group={content.content.group("local-pack").group}
+          group={
+            content?.content.group("local-pack").group ??
+            packContent([]).group("local-pack").group
+          }
           key={quiz.sessionId}
           refresh={() => {}}
           onBack={() => setQuiz(null)}
-          transport={async (body) => content.act(body)}
+          transport={content ? async (body) => content.act(body) : undefined}
         />
       ) : (
         preview && (
@@ -1376,8 +1493,23 @@ function WordPack() {
                   </button>
                 </div>
                 <button
-                  disabled={!selected.size}
-                  onClick={() => {
+                  disabled={!selected.size || busy}
+                  onClick={async () => {
+                    if (persistence) {
+                      setBusy(true);
+                      setStatus("");
+                      try {
+                        const result = await saveToLibrary();
+                        setStatus(
+                          `已保存 ${result.added} 个新词。重复词保留原内容。`,
+                        );
+                      } catch (e) {
+                        setStatus((e as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
+                      return;
+                    }
                     try {
                       const ids = myWords.addPack(
                         cards.filter((_, i) => selected.has(i)),
@@ -1399,8 +1531,14 @@ function WordPack() {
                   把所选词加入我的生词
                 </button>
                 <a href={path({ view: "mywords" })}>打开我的生词</a>
-                <button className="english-primary" onClick={begin}>
-                  确认所选词，开始本次训练
+                <button
+                  className="english-primary"
+                  disabled={busy}
+                  onClick={() => void begin()}
+                >
+                  {persistence
+                    ? "保存所选词并开始练习"
+                    : "确认所选词，开始本次训练"}
                 </button>
               </div>
             </div>
@@ -1555,6 +1693,19 @@ const emptyDraft = {
   train: true,
 };
 function MyWords() {
+  const {
+    persistence,
+    library,
+    error: libraryError,
+    reload,
+  } = useFamilyLibrary();
+  const store = useMemo(() => {
+    if (!persistence) return myWords;
+    const view = new MyWordsStore();
+    for (const word of library?.words ?? [])
+      view.entries.set(word.card.id, word);
+    return view;
+  }, [!!persistence, library]);
   const [, rerender] = useState(0),
     [query, setQuery] = useState(""),
     [source, setSource] = useState(""),
@@ -1567,18 +1718,37 @@ function MyWords() {
     [form, setForm] = useState(false),
     [preview, setPreview] = useState(false),
     [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
     [quiz, setQuiz] = useState<QuizView | null>(null);
   const engine = useRef<EnglishTraining | null>(null),
     speech = useSpeech();
-  const rows = myWords.filter(query, source, status),
+  const rows = store.filter(query, source, status),
     visible = new Set(rows.map((e) => e.card.id));
   const chosen = [...selected].filter((id) => visible.has(id));
   const refresh = () => rerender((n) => n + 1);
+  async function change(
+    action: Record<string, unknown>,
+    local: () => void,
+    done?: () => void,
+  ) {
+    setBusy(true);
+    setError("");
+    try {
+      if (persistence) await persistence.command(action);
+      else local();
+      done?.();
+      refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   useEffect(() => {
     setSelected(new Set());
   }, [query, source, status]);
   const edit = (id?: string) => {
-    const e = id ? myWords.entries.get(id)! : null;
+    const e = id ? store.entries.get(id)! : null;
     setEditing(id || null);
     setDraft(
       e
@@ -1598,13 +1768,18 @@ function MyWords() {
     setError("");
     setForm(true);
   };
-  if (quiz && engine.current)
+  if (quiz && (engine.current || persistence))
     return (
       <Quiz
         key={quiz.sessionId}
         initial={quiz}
-        group={engine.current.content.group("local-pack").group}
-        transport={async (body) => engine.current!.act(body)}
+        group={
+          engine.current?.content.group("local-pack").group ??
+          packContent([]).group("local-pack").group
+        }
+        transport={
+          engine.current ? async (body) => engine.current!.act(body) : undefined
+        }
         refresh={refresh}
         onBack={() => {
           engine.current?.clear();
@@ -1618,13 +1793,23 @@ function MyWords() {
         <div>
           <h1>我的生词本</h1>
           <p>
-            把阅读中遇到的词留在这里。可以只收藏，也可以选进训练；编辑、归档都保留本次旧答题记录。刷新后清空。
+            {persistence
+              ? "把阅读中遇到的词留在这里。词卡、归档状态和拼写记录会保存在这台电脑上。"
+              : "把阅读中遇到的词留在这里。可以只收藏，也可以选进训练；编辑、归档都保留本次旧答题记录。刷新后清空。"}
           </p>
         </div>
         <button className="english-primary" onClick={() => edit()}>
           手动加一个词
         </button>
       </header>
+      {libraryError && (
+        <p role="alert">
+          {libraryError} <button onClick={reload}>重新读取</button>
+        </p>
+      )}
+      {persistence && !library && !libraryError && (
+        <p role="status">正在读生词本…</p>
+      )}
       {form && (
         <form
           className="english-custom-form"
@@ -1697,19 +1882,25 @@ function MyWords() {
               <button
                 type="button"
                 className="english-primary"
+                disabled={busy}
                 onClick={() => {
-                  try {
-                    myWords.save(draft, editing || undefined);
-                    setForm(false);
-                    setSelected(new Set());
-                    refresh();
-                    setError("");
-                  } catch (e) {
-                    setError((e as Error).message);
-                  }
+                  void change(
+                    {
+                      action: "library-save",
+                      ...(editing ? { wordId: editing } : {}),
+                      draft,
+                    },
+                    () => {
+                      myWords.save(draft, editing || undefined);
+                    },
+                    () => {
+                      setForm(false);
+                      setSelected(new Set());
+                    },
+                  );
                 }}
               >
-                确认保存到本次生词本
+                {persistence ? "保存到生词本" : "确认保存到本次生词本"}
               </button>
             </aside>
           ) : (
@@ -1741,7 +1932,7 @@ function MyWords() {
           <select value={source} onChange={(e) => setSource(e.target.value)}>
             <option value="">全部来源</option>
             {[
-              ...new Set([...myWords.entries.values()].map((e) => e.sourceTag)),
+              ...new Set([...store.entries.values()].map((e) => e.sourceTag)),
             ].map((s) => (
               <option key={s}>{s}</option>
             ))}
@@ -1795,13 +1986,14 @@ function MyWords() {
             <p>{e.card.en}</p>
             <blockquote>{e.card.example}</blockquote>
             <small>
-              {e.sourceTag} · {e.train ? "训练候选" : "只收藏"} · 本次旧版本{" "}
-              {e.revisions.length} 个 · 本次作答{" "}
-              {
-                [...memory.localEvents.values()].filter(
-                  (a) => a.wordId === e.card.id,
-                ).length
-              }{" "}
+              {e.sourceTag} · {e.train ? "训练候选" : "只收藏"} ·{" "}
+              {persistence ? "旧版本" : "本次旧版本"} {e.revisions.length} 个 ·{" "}
+              {persistence ? "已存作答" : "本次作答"}{" "}
+              {persistence
+                ? (library?.attempts[e.card.id] ?? 0)
+                : [...memory.localEvents.values()].filter(
+                    (a) => a.wordId === e.card.id,
+                  ).length}{" "}
               次
             </small>
             <div className="english-custom-actions">
@@ -1812,11 +2004,18 @@ function MyWords() {
                 <button onClick={() => edit(e.card.id)}>编辑</button>
               )}
               <button
-                onClick={() => {
-                  myWords.archive(e.card.id, !e.archived);
-                  setSelected(new Set());
-                  refresh();
-                }}
+                disabled={busy}
+                onClick={() =>
+                  void change(
+                    {
+                      action: "library-archive",
+                      wordId: e.card.id,
+                      archived: !e.archived,
+                    },
+                    () => myWords.archive(e.card.id, !e.archived),
+                    () => setSelected(new Set()),
+                  )
+                }
               >
                 {e.archived ? "恢复这个词" : "归档这个词"}
               </button>
@@ -1827,28 +2026,44 @@ function MyWords() {
       {status !== "archived" && (
         <div className="english-custom-actions">
           <button
-            disabled={!chosen.length}
-            onClick={() => {
-              myWords.setTraining(chosen, true);
-              refresh();
-            }}
+            disabled={!chosen.length || busy}
+            onClick={() =>
+              void change(
+                { action: "library-training", wordIds: chosen, train: true },
+                () => myWords.setTraining(chosen, true),
+              )
+            }
           >
             所选设为训练候选
           </button>
           <button
-            disabled={!chosen.length}
-            onClick={() => {
-              myWords.setTraining(chosen, false);
-              refresh();
-            }}
+            disabled={!chosen.length || busy}
+            onClick={() =>
+              void change(
+                { action: "library-training", wordIds: chosen, train: false },
+                () => myWords.setTraining(chosen, false),
+              )
+            }
           >
             所选只收藏
           </button>
           <button
             className="english-primary"
-            disabled={!chosen.length || chosen.length > 30}
-            onClick={() => {
+            disabled={!chosen.length || chosen.length > 30 || busy}
+            onClick={async () => {
+              setBusy(true);
+              setError("");
               try {
+                if (persistence) {
+                  setQuiz(
+                    await persistence.command({
+                      action: "custom-start",
+                      wordIds: chosen,
+                    }),
+                  );
+                  speech.stop();
+                  return;
+                }
                 const cards = chosen.map((id) =>
                   structuredClone(myWords.entries.get(id)!.card),
                 );
@@ -1864,6 +2079,8 @@ function MyWords() {
                 speech.stop();
               } catch (e) {
                 setError((e as Error).message);
+              } finally {
+                setBusy(false);
               }
             }}
           >

@@ -127,7 +127,7 @@ export class MyWords {
     this.entries.set(card.id, entry);
     return entry;
   }
-  addPack(cards: EnglishCard[], title: string, train: boolean) {
+  addPack(cards: EnglishCard[], title: string, train: boolean, now = Date.now()) {
     // Atomic preflight: duplicates are retained as-is, never overwrite an edited card.
     const fresh = cards.filter(
       (c) =>
@@ -141,7 +141,6 @@ export class MyWords {
     if (fresh.length + this.entries.size > 200)
       throw Error("加入后会超过本次200词上限，请减少选择。");
     for (const c of fresh) {
-      const now = Date.now();
       this.entries.set(c.id, {
         card: structuredClone(c),
         sourceTag: title.slice(0, 80),
@@ -156,11 +155,11 @@ export class MyWords {
     }
     return fresh.map((c) => c.id);
   }
-  archive(id: string, archived: boolean) {
+  archive(id: string, archived: boolean, now = Date.now()) {
     const e = this.entries.get(id);
     if (!e) throw Error("词条不存在。");
     e.archived = archived;
-    e.updatedAt = Date.now();
+    e.updatedAt = now;
   }
   setTraining(ids: string[], train: boolean) {
     for (const id of ids) {

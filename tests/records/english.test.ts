@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
+import sharp from "sharp";
 import { fixture, PASSWORD } from "./helpers.ts";
 import { fixture as words } from "../english/fixture.ts";
 import { EnglishTraining } from "../../packages/english/training.ts";
@@ -666,6 +667,172 @@ test("weekly review can use a masked Core definition without revealing the spell
       "____ is a sweet food made with sugar.",
     );
     assert.equal(f.view().weekly.feedback, undefined);
+  } finally {
+    f.cleanup();
+  }
+});
+
+test("family favorites, edited custom words and original quiz snapshots survive a service reopen", async () => {
+  const f = await setup();
+  try {
+    const draft = {
+      word: "lantern",
+      en: "A lamp you can carry.",
+      example: "I carry a lantern.",
+      sourceTag: "Book",
+    };
+    f.call({
+      action: "library-favorite",
+      wordId: "synthetic-candy",
+      saved: true,
+    });
+    f.call({ action: "library-save", draft });
+    const library = () => f.engine.library(f.child, f.learnerId);
+    const word = library().words[0],
+      wordId = word.card.id;
+    assert.equal(library().favorites[0].word, "candy");
+    const q = f.call({ action: "custom-start", wordIds: [wordId] }).result;
+    assert.equal(q.mode, "cloze");
+    assert(!JSON.stringify(q).includes("custom:"));
+    f.call({
+      action: "library-save",
+      wordId,
+      draft: {
+        ...draft,
+        word: "lamp",
+        en: "A thing that gives light.",
+        example: "Turn on the lamp.",
+      },
+    });
+    f.call({ action: "library-archive", wordId, archived: true });
+    const reopened = new PrivateEnglish(f.records, f.w.content, f.clock);
+    assert.equal(reopened.view(f.child, f.learnerId).active?.taskId, q.taskId);
+    assert.equal(
+      f.answer(q, "lamp").result.latestEvidence.answerCorrect,
+      false,
+    );
+    assert.equal(
+      f.answer(q, "lantern").result.latestEvidence.answerCorrect,
+      true,
+    );
+    assert.throws(
+      () => f.call({ action: "custom-start", wordIds: [wordId] }),
+      /ENGLISH_WORD_NOT_FOUND/,
+    );
+    assert.equal(library().attempts[wordId], 2);
+    assert.equal(library().words[0].revisions[0].card.word, "lantern");
+    assert.equal(Object.keys(f.state().progress).length, 0);
+    f.start();
+    assert.equal(
+      f.state().archived[q.sessionId].customCards[0].word,
+      "lantern",
+    );
+    assert.equal(
+      reopened.library(f.child, f.learnerId).words[0].archived,
+      true,
+    );
+    f.call({ action: "library-archive", wordId, archived: false });
+    f.call({ action: "library-training", wordIds: [wordId], train: false });
+    assert.equal(library().words[0].train, false);
+    f.call({
+      action: "library-favorite",
+      wordId: "synthetic-candy",
+      saved: false,
+    });
+    assert.equal(library().favorites.length, 0);
+    f.store.close();
+    const db = new RecordsDatabase(join(f.root, "records"), true);
+    try {
+      const replay = new PrivateEnglish(
+        new PrivateRecords(db),
+        f.w.content,
+        f.clock,
+      );
+      const persisted = replay.library(f.child, f.learnerId);
+      assert.equal(persisted.words[0].card.word, "lamp");
+      assert.equal(persisted.attempts[wordId], 2);
+    } finally {
+      db.close();
+    }
+  } finally {
+    f.cleanup();
+  }
+});
+
+test("family word pack validates every selected image atomically, deduplicates and scopes images", async () => {
+  const f = await setup();
+  try {
+    const image = await sharp({
+      create: { width: 500, height: 400, channels: 3, background: "orange" },
+    })
+      .withMetadata()
+      .png()
+      .toBuffer();
+    const draft = {
+      word: "lantern",
+      ipa: "/synthetic/",
+      lemma: "lantern",
+      pos: "n.",
+      en: "A lamp you can carry.",
+      example: "I carry a lantern.",
+      tip: "Light up a path.",
+      spellingChunks: ["lan", "tern"],
+      image: "data:image/png;base64," + image.toString("base64"),
+      train: false,
+    };
+    const make = (words: unknown[]) => ({
+      requestId: randomUUID(),
+      expectedRevision: f.view().sourceRevision,
+      input: {
+        action: "library-pack",
+        pack: {
+          format: "kevin-word-quest-ai-pack",
+          version: 1,
+          title: "Household test",
+          words,
+        },
+      },
+    });
+    const bad = {
+      ...draft,
+      word: "pencil",
+      lemma: "pencil",
+      example: "I use a pencil.",
+      spellingChunks: ["pen", "cil"],
+      image: draft.image.replace("image/png", "image/webp"),
+    };
+    await assert.rejects(
+      f.engine.importPack(f.child, f.learnerId, make([draft, bad])),
+      /IMAGE_INVALID/,
+    );
+    assert.equal(f.view().sourceRevision, 0);
+    const raw = make([draft]),
+      first = await f.engine.importPack(f.child, f.learnerId, raw);
+    assert.equal(first.result.added, 1);
+    assert.deepEqual(
+      await f.engine.importPack(f.child, f.learnerId, raw),
+      first,
+    );
+    assert.equal(
+      (await f.engine.importPack(f.child, f.learnerId, make([draft]))).result
+        .added,
+      0,
+    );
+    const entry = f.engine.library(f.child, f.learnerId).words[0];
+    assert.equal(entry.train, false);
+    const id = entry.card.image!.split("/").at(-1)!;
+    const bytes = f.engine.image(f.child, f.learnerId, id),
+      metadata = await sharp(bytes).metadata();
+    assert.equal(metadata.format, "webp");
+    assert.equal(metadata.width, 320);
+    assert.equal(metadata.exif, undefined);
+    assert.throws(() => f.engine.image(f.child, randomUUID(), id));
+    assert(!JSON.stringify(f.view()).includes(id));
+    const quiz = f.call({
+      action: "custom-start",
+      wordIds: [entry.card.id],
+    }).result;
+    assert.equal(quiz.image, null);
   } finally {
     f.cleanup();
   }

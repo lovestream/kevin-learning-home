@@ -24,7 +24,7 @@ export default function RecordsSummary({session, learner, onDenied}: {session: F
           {s.subjectId === "math" ? <p>阅读 {s.counts?.reading ?? 0} 项，练习会话 {s.counts?.sessions ?? 0} 组，思维卡 {s.counts?.thinking ?? 0} 张，侦探自主解题 {s.counts?.detectiveAttempts ?? 0} 次。</p> : <p>词条记录 {s.counts?.words ?? 0} 条，待匹配旧词 {s.counts?.unresolvedWords ?? 0} 条，逐题作答事件 {s.counts?.attemptEvents ?? 0} 条。</p>}
           <p>不可变来源快照 {s.snapshotCount} 份，原科目复习日期线索 {s.reviewReferenceCount} 条；复习是否可开始仍由各科学习规则决定。</p>
           {s.historicalSummaryOnly && <p>这是英语 V1 历史汇总，不能还原成不存在的逐题首答。</p>}
-          {s.subjectId==="english"&&<p>新英语存档：{s.counts?.nativeWords??0} 张复习词卡，{s.counts?.nativeAttemptEvents??0} 条拼写作答，{s.counts?.nativeRecognitionEvents??0} 条每周词义首选。</p>}
+          {s.subjectId==="english"&&<p>新英语存档：{s.counts?.nativeWords??0} 张复习词卡，{s.counts?.nativeAttemptEvents??0} 条拼写作答，{s.counts?.nativeRecognitionEvents??0} 条每周词义首选。收藏 {s.counts?.nativeFavorites??0} 张，自建及导入词 {s.counts?.nativeCustomWords??0} 个。</p>}
         </>}
       </article>)}
       <p>探索与创造：{summary.exploration.projects} 个项目，{summary.exploration.events} 条过程记录。</p>

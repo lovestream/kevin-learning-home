@@ -222,6 +222,112 @@ try {
       await expect(weekly).toContainText("第一次选对 0 / 1 题");
       await page.reload();
       await expect(weekly).toContainText("第一次选对 0 / 1 题");
+      const english = app.origin + "/subjects/english";
+      await page.goto(english + "?bank=core2000&group=synthetic-group");
+      await page.getByRole("button", { name: "加入收藏", exact: true }).click();
+      await expect(
+        page.getByRole("button", { name: "移出收藏", exact: true }),
+      ).toBeVisible();
+      await page.goto(english + "?view=notebook");
+      await expect(
+        page.getByRole("heading", { name: "我的收藏", exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("checkbox", { name: "选择 candy", exact: true }),
+      ).toBeVisible();
+      await page.reload();
+      await expect(
+        page.getByRole("checkbox", { name: "选择 candy", exact: true }),
+      ).toBeVisible();
+
+      await page.goto(english + "?view=mywords");
+      await page.getByRole("button", { name: "手动加一个词" }).click();
+      await page.getByLabel("英文单词或短语", { exact: true }).fill("lantern");
+      await page
+        .getByLabel("英文释义", { exact: true })
+        .fill("A lamp you can carry.");
+      await page
+        .getByLabel("英文例句", { exact: true })
+        .fill("I carry a lantern.");
+      await page.getByLabel("来自哪本书或哪篇文章").fill("Synthetic book");
+      await page.getByRole("button", { name: "先看词卡预览" }).click();
+      await page
+        .getByRole("button", { name: "保存到生词本", exact: true })
+        .click();
+      const lantern = page
+        .locator(".english-custom-list article")
+        .filter({ hasText: "lantern" });
+      await lantern.getByRole("checkbox").check();
+      await page
+        .getByRole("button", { name: "练习所选词（最多30词）" })
+        .click();
+      await answer.fill("wrong");
+      await page
+        .getByRole("button", { name: "确认这次答案", exact: true })
+        .click();
+      await expect(page.locator(".english-first")).toContainText("wrong");
+      await page.goto(english + "?view=resume");
+      await expect(page.locator(".english-first")).toContainText("wrong");
+
+      await page.goto(english + "?view=pack");
+      const imagePath = Object.values(words.content.bundle.media)[0].path;
+      const image =
+        "data:image/webp;base64," +
+        fs
+          .readFileSync(path.join(words.directory, imagePath))
+          .toString("base64");
+      const packWord = (word, spellingChunks, train) => ({
+        word,
+        ipa: "/test/",
+        lemma: word,
+        pos: "n.",
+        en: "A small object.",
+        example: "I see a " + word + ".",
+        tip: "Look at its shape.",
+        spellingChunks,
+        train,
+        image,
+      });
+      await page.getByLabel("选择生词包").setInputFiles({
+        name: "synthetic.wordpack.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(
+          JSON.stringify({
+            format: "kevin-word-quest-ai-pack",
+            version: 1,
+            title: "Synthetic picture pack",
+            words: [
+              packWord("marble", ["mar", "ble"], true),
+              packWord("button", ["but", "ton"], false),
+            ],
+          }),
+        ),
+      });
+      await page.getByRole("button", { name: "把所选词加入我的生词" }).click();
+      await expect(page.getByRole("alert")).toContainText("已保存 1 个新词");
+      await page.goto(english + "?view=mywords");
+      await expect(lantern).toContainText(/已存作答\s*1\s*次/);
+      const marble = page
+        .locator(".english-custom-list article")
+        .filter({ hasText: "marble" });
+      await expect(marble.getByRole("img")).toBeVisible();
+      await expect
+        .poll(() => marble.getByRole("img").evaluate((img) => img.naturalWidth))
+        .toBeGreaterThan(0);
+      await expect(
+        page
+          .locator(".english-custom-list article")
+          .filter({ hasText: "button" }),
+      ).toHaveCount(0);
+      await page.screenshot({
+        path: out + `/library-${width}.png`,
+        fullPage: true,
+      });
+      await lantern.getByRole("button", { name: "归档这个词" }).click();
+      await expect(lantern).toHaveCount(0);
+      await page.reload();
+      await expect(lantern).toHaveCount(0);
+      await expect(marble.getByRole("img")).toBeVisible();
       assert(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -241,6 +347,7 @@ try {
         dueIndependentReview: true,
         staleTabRejected: true,
         weeklyFirstChoiceRestored: true,
+        familyLibraryRestored: true,
         realData: false,
       });
       await context.tracing.stop({ path: out + `/trace-${width}.zip` });
@@ -263,6 +370,11 @@ try {
   }
   const files = [
     "packages/records/english.ts",
+    "packages/records/english-library.ts",
+    "packages/english/pack.ts",
+    "packages/english/my-words.ts",
+    "packages/records/image-worker.ts",
+    "packages/records/media.ts",
     "packages/records/english-weekly.ts",
     "apps/family/EnglishWeekly.tsx",
     "apps/family/english-weekly.css",
@@ -271,6 +383,8 @@ try {
     "apps/family/EnglishRecords.tsx",
     "apps/family/server.ts",
     "apps/preview/english/English.tsx",
+    "apps/preview/english/persistence.tsx",
+    "apps/preview/DesignShell.tsx",
     "tests/records/english-browser.mjs",
   ];
   fs.writeFileSync(
@@ -299,7 +413,7 @@ try {
     ) + "\n",
   );
   console.log(
-    "PASS: private English draft/first/help reload, lost committed reply, due review and 409 at 390/768/1440; no browser storage or real learner data",
+    "PASS: private English resume, 409, due and weekly review, favorites, custom practice and selected pack images at 390/768/1440; synthetic only",
   );
 } finally {
   await browser.close();

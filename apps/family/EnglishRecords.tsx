@@ -6,6 +6,7 @@ import type {
   QuizView,
 } from "../../packages/english/contract.ts";
 import type { EnglishRecordView } from "../../packages/records/english.ts";
+import type { EnglishLibraryView } from "../../packages/records/english-library.ts";
 import { request, PrivateAPIError, type FamilySession } from "./client.ts";
 import EnglishWeekly from "./EnglishWeekly.tsx";
 const group = (id: string): EnglishGroup => ({
@@ -112,7 +113,7 @@ export default function EnglishRecords({
   async function send(c: any) {
     try {
       const r = await request<{ result: any; state: EnglishRecordView }>(
-        path + "/commands",
+        path + (c.input.action === "library-pack" ? "/word-pack" : "/commands"),
         { method: "POST", session, body: c },
       );
       receive(r.state);
@@ -130,6 +131,11 @@ export default function EnglishRecords({
           );
           if (String(c.input.action).startsWith("weekly-"))
             throw new PrivateAPIError("本周题目已更新，请查看当前进度。", 409);
+          if (
+            String(c.input.action).startsWith("library-") ||
+            c.input.action === "custom-start"
+          )
+            throw Error("生词本在另一个页面更新了。请核对最新词卡后再保存。");
           throw Error(
             "另一个页面更新了进度。你的输入还在；请打开“继续上次练习”核对最新题目后再提交。",
           );
@@ -144,6 +150,26 @@ export default function EnglishRecords({
             "这次词义回顾没有保存，请查看当前题目。",
             e.status,
           );
+        if (
+          String(c.input.action).startsWith("library-") ||
+          c.input.action === "custom-start"
+        ) {
+          const friendly: Record<string, string> = {
+            ENGLISH_PACK_INVALID: "词包格式有误，请核对文件。",
+            ENGLISH_WORD_FIELDS_INVALID: "请检查单词、释义、例句和来源。",
+            IMAGE_INVALID: "词包图片无法读取，请检查图片格式和尺寸。",
+            IMAGE_TIMEOUT: "图片核对超时，请重试。",
+            MEDIA_BUSY: "正在核对其他图片，请稍后重试。",
+            ENGLISH_PACK_IMAGE_QUOTA: "生词本配图已达到存档上限，请减少配图。",
+            ENGLISH_WORD_NOT_FOUND: "这个词已经归档或不可用，请重新选择。",
+          };
+          throw Error(
+            friendly[e.message] ??
+              (/^[A-Z_]+$/.test(e.message)
+                ? "这次保存没有完成，请重试。"
+                : e.message),
+          );
+        }
         throw Error("这次操作没有保存，请核对题目后重试。");
       }
       unresolved.current = c;
@@ -160,7 +186,12 @@ export default function EnglishRecords({
         if (unresolved.current) {
           const c = unresolved.current,
             r = await send(c);
-          if (c.requestId === input.requestId) return r;
+          if (
+            c.requestId === input.requestId ||
+            (!input.requestId &&
+              JSON.stringify(c.input) === JSON.stringify(input))
+          )
+            return r;
         }
         const { requestId, ...body } = input,
           id = requestId ?? crypto.randomUUID();
@@ -297,7 +328,7 @@ export default function EnglishRecords({
         </p>
         <p>
           另保留 {state.archivedSessions}{" "}
-          段以前的练习过程。旧版导入记录、未知字段和积分保留原样，本页只统计新系统产生的证据。收藏、我的单词、本地词包与机器人比赛仍是临时活动，不计入跨天复习或真实金币。
+          段以前的练习过程。收藏、确认导入的词包和自建词保存在家庭档案。自建词目前可手动练习，机器人比赛为临时活动。
         </p>
       </details>
       {error && <p role="alert">{error}</p>}
@@ -307,6 +338,10 @@ export default function EnglishRecords({
     <EnglishPersistenceContext
       value={{
         command,
+        favoriteIds: state.favoriteIds,
+        libraryRevision: state.sourceRevision,
+        loadLibrary: () =>
+          request<EnglishLibraryView>(path + "/library", { session }),
         saveDraft: async (q, answer) => {
           await command({
             action: "draft",

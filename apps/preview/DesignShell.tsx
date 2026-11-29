@@ -213,7 +213,11 @@ function EnglishNavigation({
         >
           <MathIcon name={icon} size={21} />
           <span>
-            {persistent && suffix === "?view=review" ? "到期复习" : title}
+            {persistent && suffix === "?view=review"
+              ? "到期复习"
+              : persistent && suffix === "?view=notebook"
+                ? "我的收藏"
+                : title}
           </span>
         </a>
       ))}

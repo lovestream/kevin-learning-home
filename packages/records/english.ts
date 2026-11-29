@@ -1,11 +1,16 @@
 import { z } from "zod";
-import { AppError } from "../contracts/index.ts";
+import { AppError, sha256 } from "../contracts/index.ts";
 import {
   EnglishTraining,
   type TrainingCheckpoint,
 } from "../english/training.ts";
 import type { EnglishContent } from "../english/content.ts";
-import type { AttemptEvidence, QuizView } from "../english/contract.ts";
+import type {
+  AttemptEvidence,
+  EnglishCard,
+  QuizView,
+} from "../english/contract.ts";
+import { packContent } from "../english/pack.ts";
 import {
   dailyReview,
   localDay,
@@ -25,6 +30,14 @@ import {
   type WeeklyPlans,
   type WeeklyView,
 } from "./english-weekly.ts";
+import {
+  customCards,
+  emptyLibrary,
+  preparePack,
+  runLibrary,
+  type EnglishLibraryView,
+  type LibraryState,
+} from "./english-library.ts";
 
 const KEY = "klhEnglishV1";
 const command = z.strictObject({
@@ -40,6 +53,7 @@ type State = {
   startedAt: number;
   reviewTrial: boolean;
   active: TrainingCheckpoint | null;
+  activeCustomCards?: EnglishCard[];
   archived: Record<
     string,
     {
@@ -49,6 +63,7 @@ type State = {
       reviewTrial: boolean;
       endedAt: number;
       reason: "replaced" | "closed";
+      customCards?: EnglishCard[];
     }
   >;
   draft: string;
@@ -57,8 +72,12 @@ type State = {
   scheduled: string[];
   tokens: Record<string, number>;
   weekly?: WeeklyPlans;
+  library?: LibraryState;
 };
-type Content = Pick<EnglishContent, "cards" | "card" | "group" | "bundle">;
+type Content = Pick<
+  EnglishContent,
+  "cards" | "card" | "group" | "bundle" | "publicCard"
+>;
 export type EnglishRecordView = {
   sourceRevision: number;
   day: string;
@@ -80,6 +99,7 @@ export type EnglishRecordView = {
   unresolvedWords: number;
   nextDueAt: number | null;
   weekly: WeeklyView;
+  favoriteIds: string[];
 };
 /** Native evidence is namespaced beside the untouched imported envelope. No
  * aggregate legacy score is promoted into a first answer or a new schedule. */
@@ -140,7 +160,10 @@ export class PrivateEnglish {
     };
   }
   engine(s: State, now: number) {
-    const e = new EnglishTraining(this.content, () => now);
+    const model = s.activeCustomCards
+      ? packContent(s.activeCustomCards)
+      : this.content;
+    const e = new EnglishTraining(model, () => now);
     if (s.active) e.restore(s.active);
     return e;
   }
@@ -156,7 +179,7 @@ export class PrivateEnglish {
       ),
       plan = dailyReview(known, now);
     const full = Object.values(s.events).filter(
-        (e) => e.mode === "full" && e.firstAttempt,
+        (e) => e.bankId !== "custom" && e.mode === "full" && e.firstAttempt,
       ),
       engine = this.engine(s, now),
       active = s.active ? engine.view(engine.sessions.get(s.active.id)!) : null;
@@ -167,6 +190,7 @@ export class PrivateEnglish {
       sourceRevision: revision,
       storage: "private-durable",
       coinsIssued: 0,
+      favoriteIds: s.library?.favorites ?? [],
       day,
       timeZone: s.timeZone,
       active,
@@ -206,7 +230,60 @@ export class PrivateEnglish {
     const c = this.records.subject(p, learner, "english");
     return this.projection(this.read(c.payload), c.revision, c.payload);
   }
-  dispatch(p: Principal, learner: string, raw: unknown) {
+  library(p: Principal, learner: string): EnglishLibraryView {
+    const state = this.read(
+      this.records.subject(p, learner, "english").payload,
+    );
+    const library = state.library ?? emptyLibrary();
+    const attempts: Record<string, number> = {};
+    for (const event of Object.values(state.events))
+      if (event.bankId === "custom")
+        attempts[event.wordId] = (attempts[event.wordId] ?? 0) + 1;
+    return {
+      favorites: library.favorites
+        .filter((id) => this.content.cards.has(id))
+        .map((id) => this.content.publicCard(id)),
+      words: library.words.map((word) => ({
+        ...word,
+        card: {
+          ...word.card,
+          image: word.card.image
+            ? "/private-api/v1/learners/" +
+              learner +
+              "/english/images/" +
+              word.card.image
+            : null,
+        },
+        revisions: word.revisions.map((revision) => ({
+          ...revision,
+          card: { ...revision.card, image: null },
+        })),
+      })),
+      attempts,
+    };
+  }
+  image(p: Principal, learner: string, id: string) {
+    const images =
+      this.read(this.records.subject(p, learner, "english").payload).library
+        ?.images ?? {};
+    if (!Object.hasOwn(images, id)) throw new AppError("NOT_FOUND", 404);
+    const bytes = Buffer.from(images[id], "base64");
+    if (sha256(bytes) !== id)
+      throw new AppError("ENGLISH_IMAGE_INTEGRITY", 503);
+    return bytes;
+  }
+  async importPack(p: Principal, learner: string, raw: unknown) {
+    this.records.access.authorize(p, learner, "child");
+    const c = command.safeParse(raw);
+    if (!c.success) throw new AppError("ENGLISH_COMMAND_SCHEMA", 422);
+    return this.dispatch(p, learner, raw, await preparePack(c.data.input));
+  }
+  dispatch(
+    p: Principal,
+    learner: string,
+    raw: unknown,
+    pack?: Awaited<ReturnType<typeof preparePack>>,
+  ) {
     this.records.access.authorize(p, learner, "child");
     const parsed = command.safeParse(raw);
     if (!parsed.success) throw new AppError("ENGLISH_COMMAND_SCHEMA", 422);
@@ -220,13 +297,23 @@ export class PrivateEnglish {
         if (current.revision !== c.expectedRevision)
           throw new AppError("STALE_REVISION", 409, current.revision);
         const s = this.read(current.payload),
-          now = Math.max(this.now(), s.lastNow),
-          e = this.engine(s, now);
+          now = Math.max(this.now(), s.lastNow);
         let input = { ...c.input },
           result: any;
         if (input.action === "pk-start" || input.action === "pk-tick")
           throw new AppError("ENGLISH_PK_TEMPORARY_ONLY", 422);
         if (
+          typeof input.action === "string" &&
+          input.action.startsWith("library-")
+        ) {
+          result = runLibrary(
+            input,
+            (s.library ??= emptyLibrary()),
+            this.content.cards,
+            now,
+            pack,
+          );
+        } else if (
           typeof input.action === "string" &&
           input.action.startsWith("weekly-")
         ) {
@@ -261,6 +348,15 @@ export class PrivateEnglish {
           s.draft = d.data.answer;
           result = { saved: true };
         } else {
+          let custom: EnglishCard[] | undefined;
+          if (input.action === "custom-start") {
+            custom = customCards(input, s.library);
+            input = {
+              action: "start",
+              groupId: "local-pack",
+              mode: "sequence",
+            };
+          }
           if (input.action === "review-start") {
             const d = z
               .strictObject({
@@ -290,7 +386,10 @@ export class PrivateEnglish {
               source: "review",
             };
           }
-          if (["start", "sprint-start"].includes(String(input.action))) {
+          const starting = ["start", "sprint-start"].includes(
+            String(input.action),
+          );
+          if (starting) {
             if (s.active)
               s.archived[s.active.id] = {
                 checkpoint: s.active,
@@ -299,8 +398,9 @@ export class PrivateEnglish {
                 reviewTrial: s.reviewTrial,
                 endedAt: now,
                 reason: "replaced",
+                customCards: s.activeCustomCards,
               };
-            e.clear();
+            s.activeCustomCards = custom;
             s.startedAt = now;
             s.reviewTrial = c.input.action === "review-start";
             s.scheduled = [];
@@ -312,6 +412,12 @@ export class PrivateEnglish {
             );
           } else if (input.sessionId !== s.active?.id)
             throw new AppError("ENGLISH_SESSION_CHANGED", 409);
+          const e = starting
+            ? new EnglishTraining(
+                custom ? packContent(custom) : this.content,
+                () => now,
+              )
+            : this.engine(s, now);
           try {
             result = e.act({
               ...input,
@@ -342,8 +448,10 @@ export class PrivateEnglish {
                 reviewTrial: s.reviewTrial,
                 endedAt: now,
                 reason: "closed",
+                customCards: s.activeCustomCards,
               };
             s.active = null;
+            delete s.activeCustomCards;
           } else {
             const id = result.sessionId ?? s.active?.id;
             s.active = e.checkpoint(id);
@@ -357,6 +465,7 @@ export class PrivateEnglish {
               // One schedule decision per word/session. A corrected answer,
               // cloze, sprint drill or repeated familiar success cannot advance it.
               if (
+                latest.bankId !== "custom" &&
                 latest.mode === "full" &&
                 latest.firstAttempt &&
                 !s.scheduled.includes(latest.wordId)
