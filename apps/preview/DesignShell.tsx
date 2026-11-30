@@ -1,3 +1,4 @@
+import { worldPath } from "../../packages/world/rules.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { learningSpaces, pinnedSpaces } from "./home/spaces.ts";
 import "./home/navigation.css";
@@ -76,6 +77,12 @@ export function MathIcon({ name, size = 24 }: { name: string; size?: number }) {
         <path d="m8 12 3 3 5-5" />
       </>
     ),
+    world: (
+      <>
+        <circle cx="13" cy="13" r="9" />
+        <path d="M4 13h18 M13 4c-5 5-5 13 0 18 M13 4c5 5 5 13 0 18" />
+      </>
+    ),
     tools: (
       <>
         <path d="M3 5h7v6H3Z M14 5h7v6h-7Z M3 15h7v6H3Z M14 15h7v6h-7Z" />
@@ -119,24 +126,38 @@ export function MathIcon({ name, size = 24 }: { name: string; size?: number }) {
 function SubjectNavigation({ panel = false }: { panel?: boolean }) {
   const active = location.pathname.startsWith("/subjects/english")
     ? "english"
-    : location.pathname.startsWith("/explore")
-      ? "explore"
-      : location.pathname.startsWith("/subjects/math") ||
-          location.pathname.startsWith("/lesson/")
-        ? "math"
-        : null;
+    : worldPath(location.pathname)
+      ? "world"
+      : location.pathname.startsWith("/explore")
+        ? "explore"
+        : location.pathname.startsWith("/subjects/math") ||
+            location.pathname.startsWith("/lesson/")
+          ? "math"
+          : null;
   return (
     <nav
       className={panel ? "panel-subjects" : "preview-subjects"}
       aria-label="学科导航"
     >
-      {pinnedSpaces().map((space) => (
+      {(panel
+        ? learningSpaces.filter((space) => space.available && space.href)
+        : pinnedSpaces()
+      ).map((space) => (
         <a
           key={space.id}
           href={space.href!}
           aria-current={active === space.id ? "page" : undefined}
         >
-          <MathIcon name={space.id === "math" ? "book" : "bulb"} size={21} />
+          <MathIcon
+            name={
+              space.id === "world"
+                ? "world"
+                : space.id === "math"
+                  ? "book"
+                  : "bulb"
+            }
+            size={21}
+          />
           {space.title}
         </a>
       ))}
@@ -237,7 +258,15 @@ export default function DesignShell({
     menu = useRef<HTMLButtonElement>(null);
   const home = location.pathname === "/",
     explore = location.pathname.startsWith("/explore"),
-    english = location.pathname.startsWith("/subjects/english");
+    english = location.pathname.startsWith("/subjects/english"),
+    world = worldPath(location.pathname);
+  const currentSpace = world
+    ? "认识世界"
+    : explore
+      ? "探索与创造"
+      : english
+        ? "英语天地"
+        : "数学书房";
   useEffect(() => {
     const update = () => {
       setSearch(location.search);
@@ -277,7 +306,7 @@ export default function DesignShell({
     <div
       className={
         "site-shell preview-shell preview-app" +
-        (english ? " english-shell" : "")
+        (english ? " english-shell" : world ? " world-shell" : "")
       }
     >
       <a className="skip-link" href="#main-content">
@@ -290,15 +319,7 @@ export default function DesignShell({
           </span>
           <div>
             Kevin 学习家园
-            <small>
-              {home
-                ? "在这里，慢慢发现"
-                : explore
-                  ? "探索与创造"
-                  : english
-                    ? "英语天地"
-                    : "数学书房"}
-            </small>
+            <small>{home ? "在这里，慢慢发现" : currentSpace}</small>
           </div>
         </div>
         <a
@@ -342,6 +363,17 @@ export default function DesignShell({
               </a>
             ))}
           </nav>
+        ) : world ? (
+          <nav className="pathways" aria-label="认识世界导航">
+            <a href="/world">
+              <MathIcon name="world" />
+              <span>世界地图</span>
+            </a>
+            <a href="/world/discoveries">
+              <MathIcon name="search" />
+              <span>试学课目录</span>
+            </a>
+          </nav>
         ) : (
           <Pathways />
         )}
@@ -372,13 +404,7 @@ export default function DesignShell({
             )}
           </a>
           <span className="topbar-context">
-            {home
-              ? "家园首页"
-              : explore
-                ? "探索与创造"
-                : english
-                  ? "英语天地"
-                  : "数学书房"}
+            {home ? "家园首页" : currentSpace}
           </span>
           <button
             ref={menu}
@@ -453,7 +479,8 @@ export default function DesignShell({
               />
             </>
           ) : (
-            !explore && (
+            !explore &&
+            !world && (
               <>
                 <p className="panel-label">数学学习</p>
                 <Pathways />
@@ -461,20 +488,22 @@ export default function DesignShell({
             )
           )}
         </aside>
-        <details className="preview-banner">
-          <summary>
-            {recordMode === "preview"
-              ? "仅本页体验，不保存学习记录"
-              : recordMode === "synthetic-private"
-                ? "仅合成资料：探索项目会保存，原站数据不接入"
-                : "探索项目保存在家园，不发送给外部 AI"}
-          </summary>
-          <p>
-            {recordMode === "preview"
-              ? "无需账号，无真实学习资料。刷新或离开页面会清空本次作答、操作和自查；正确反馈不代表长期掌握，解释请与家长核对。"
-              : "孩子使用家长授权过的设备自动进入；家长查看时才登录，不设孩子密码或第二个 PIN。保存失败会保留输入并提示重试；图片和语音不会发送给外部 AI。"}
-          </p>
-        </details>
+        {!world && (
+          <details className="preview-banner">
+            <summary>
+              {recordMode === "preview"
+                ? "仅本页体验，不保存学习记录"
+                : recordMode === "synthetic-private"
+                  ? "仅合成资料：探索项目会保存，原站数据不接入"
+                  : "探索项目保存在家园，不发送给外部 AI"}
+            </summary>
+            <p>
+              {recordMode === "preview"
+                ? "无需账号，无真实学习资料。刷新或离开页面会清空本次作答、操作和自查；正确反馈不代表长期掌握，解释请与家长核对。"
+                : "孩子使用家长授权过的设备自动进入；家长查看时才登录，不设孩子密码或第二个 PIN。保存失败会保留输入并提示重试；图片和语音不会发送给外部 AI。"}
+            </p>
+          </details>
+        )}
         {children}
         <footer className="preview-footer">
           <span>Kevin 学习家园 · 探索、表达、验证</span>

@@ -1,3 +1,4 @@
+import { worldPath } from "../../packages/world/rules.ts";
 // Standalone content-only process. No production server, identity, math service or SQLite imports.
 import http from "node:http";
 import {
@@ -512,6 +513,7 @@ export async function startPreview({
         "/explore/archive",
       ].includes(pathname) ||
       pathname === "/" ||
+      worldPath(pathname) ||
       pathname === "/subjects/math" ||
       pathname === "/subjects/math/library" ||
       pathname === "/subjects/math/detective" ||

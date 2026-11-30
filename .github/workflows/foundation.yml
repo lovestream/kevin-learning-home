@@ -127,6 +127,18 @@ jobs:
         run: |
           node --test tests/home/*.test.ts
           node tests/home/browser.mjs
+      - name: World content validation and five-width sample browser
+        run: |
+          node scripts/world/content.ts check
+          node --test tests/world/*.test.ts
+          node tests/world/browser.mjs
+      - name: World sample browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-sample-browser
+          path: .evidence/world/
+          if-no-files-found: ignore
       - name: English synthetic source boundary and real three-width browser
         run: |
           npm run test:english

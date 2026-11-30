@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Catalog } from "../contract.ts";
 import {
   searchLessons,
@@ -137,6 +137,28 @@ export default function Home({
 }) {
   const [query, setQuery] = useState(""),
     search = useRef<HTMLInputElement>(null);
+  const [worldIndex, setWorldIndex] = useState<
+    typeof import("virtual:world-search").default | null
+  >(null);
+  const keyword = query.trim().toLowerCase();
+  const wantsIndex = !!keyword;
+  useEffect(() => {
+    if (!wantsIndex || worldIndex) return;
+    let active = true;
+    void import("virtual:world-search")
+      .then(({ default: entries }) => {
+        if (active) setWorldIndex(entries);
+      })
+      .catch(() => {
+        if (active) setWorldIndex([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [wantsIndex, worldIndex]);
+  const worldResults = keyword
+    ? (worldIndex?.filter((entry) => entry.search.includes(keyword)) ?? [])
+    : [];
   const results = searchLessons(map, catalog, query),
     spaces = findSpaces(query),
     searching = !!query.trim();
@@ -226,6 +248,18 @@ export default function Home({
               </div>
             ),
           )}
+          {worldResults.slice(0, 6).map((entry) => (
+            <a
+              className="home-result"
+              key={entry.id}
+              href={"/world/lessons/" + entry.id}
+            >
+              <span>认识世界 / 试学课</span>
+              <b>{entry.title}</b>
+              <p>{entry.hook}</p>
+              <MathIcon name="arrow" />
+            </a>
+          ))}
           {results.slice(0, 12).map((r) => (
             <a
               className="home-result"
@@ -248,21 +282,24 @@ export default function Home({
               </a>
             </p>
           )}
-          {!results.length && !spaces.length && (
-            <div role="status">
-              <p>
-                还没找到这个内容。可以换一个关键词，或从下面的学习空间找起。
-              </p>
-              <button
-                onClick={() => {
-                  setQuery("");
-                  search.current?.focus();
-                }}
-              >
-                回到学习空间
-              </button>
-            </div>
-          )}
+          {worldIndex &&
+            !worldResults.length &&
+            !results.length &&
+            !spaces.length && (
+              <div role="status">
+                <p>
+                  还没找到这个内容。可以换一个关键词，或从下面的学习空间找起。
+                </p>
+                <button
+                  onClick={() => {
+                    setQuery("");
+                    search.current?.focus();
+                  }}
+                >
+                  回到学习空间
+                </button>
+              </div>
+            )}
         </section>
       ) : (
         <>

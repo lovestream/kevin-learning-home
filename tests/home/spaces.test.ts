@@ -18,7 +18,7 @@ test("30 future spaces remain discoverable without increasing the fixed navigati
       available: true,
     })),
   ];
-  assert.equal(pinnedSpaces(expanded).length, 3);
+  assert.equal(pinnedSpaces(expanded).length, 4);
   assert.equal(findSpaces("future-29", expanded)[0].id, "future-29");
   const allPinned = expanded.map((s) => ({ ...s, pinned: true }));
   assert.equal(pinnedSpaces(allPinned).length, 4);
@@ -32,6 +32,7 @@ test("unavailable growth spaces have no actionable route or fake installed curri
   }
   assert.equal(findSpaces("english")[0].id, "english");
   assert.equal(findSpaces(" math ")[0].id, "math");
+  assert.equal(findSpaces("利益")[0].href, "/world");
   assert.deepEqual(findSpaces("未知合成学科"), []);
 });
 
