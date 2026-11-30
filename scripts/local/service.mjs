@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Current-user macOS service. Never imports formal storage, rewards or NAS tools.
+// Current-user macOS launcher for temporary and family storage modes.
 import { spawnSync } from "node:child_process";
 import {
   readFileSync,
@@ -14,6 +14,7 @@ import {
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { sealFamilyBuild, verifyFamilyBuild } from "./family-release.ts";
 
 export const LABEL = "com.lovestream.kevin-learning-home.local";
 export const PORT = 38444;
@@ -32,16 +33,35 @@ function command(file, args, allowFailure = false) {
     );
   return r;
 }
-export function config(root, node) {
+function argsFor(root, mode) {
+  return mode === "family"
+    ? [join(root, "scripts/local/family.ts"), "serve-local"]
+    : [join(root, "apps/preview/server.ts")];
+}
+export function config(root, node, mode = "preview") {
+  if (!["preview", "family"].includes(mode))
+    throw Error("未知的本机运行模式。");
   return {
     Label: LABEL,
-    ProgramArguments: [node, join(root, "apps/preview/server.ts")],
+    ProgramArguments: [node, ...argsFor(root, mode)],
     WorkingDirectory: root,
-    EnvironmentVariables: {
-      NODE_ENV: "production",
-      KLH_CONTENT_PREVIEW: "1",
-      KLH_PREVIEW_PORT: String(PORT),
-    },
+    EnvironmentVariables:
+      mode === "family"
+        ? {
+            NODE_ENV: "production",
+            PATH: [
+              dirname(node),
+              "/opt/homebrew/bin",
+              "/usr/local/bin",
+              "/usr/bin",
+              "/bin",
+            ].join(":"),
+          }
+        : {
+            NODE_ENV: "production",
+            KLH_CONTENT_PREVIEW: "1",
+            KLH_PREVIEW_PORT: String(PORT),
+          },
     RunAtLoad: true,
     KeepAlive: { SuccessfulExit: false },
     ThrottleInterval: 10,
@@ -87,28 +107,34 @@ export function plistXML(value) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">${encode(value)}</plist>\n`;
 }
 function installed() {
-  if (!existsSync(PLIST)) return false;
+  if (!existsSync(PLIST)) return null;
   const parsed = JSON.parse(
     command("/usr/bin/plutil", ["-convert", "json", "-o", "-", PLIST]).stdout,
   );
-  assertOwnedConfig(parsed, config(ROOT, process.execPath));
-  return true;
+  const mode =
+    parsed.ProgramArguments?.[1] === argsFor(ROOT, "family")[0]
+      ? "family"
+      : "preview";
+  assertOwnedConfig(parsed, config(ROOT, process.execPath, mode));
+  return mode;
 }
-function loaded() {
+function loaded(mode = installed() ?? "preview") {
   const r = command("/bin/launchctl", ["print", SERVICE], true);
   if (r.status !== 0) return null;
   if (
     !r.stdout.includes(`program = ${process.execPath}\n`) ||
     !r.stdout.includes(`working directory = ${ROOT}\n`) ||
-    !r.stdout.includes(join(ROOT, "apps/preview/server.ts"))
+    !argsFor(ROOT, mode).every((arg) =>
+      r.stdout.split("\n").some((line) => line.trim() === arg),
+    )
   )
     throw Error("已加载的后台任务不是本项目，未操作。");
   return { pid: Number(r.stdout.match(/\bpid = (\d+)/)?.[1] ?? 0) };
 }
-function listeners() {
+function listeners(port = PORT) {
   const r = command(
     "/usr/sbin/lsof",
-    ["-nP", "-t", `-iTCP:${PORT}`, "-sTCP:LISTEN"],
+    ["-nP", "-t", `-iTCP:${port}`, "-sTCP:LISTEN"],
     true,
   );
   if (r.error || (r.status !== 0 && r.status !== 1))
@@ -120,9 +146,9 @@ function seal() {
     readFileSync(join(ROOT, "apps/preview/dist/seal.json"), "utf8"),
   );
 }
-async function probe() {
+async function probe(path = "/preview-api/v1/runtime") {
   try {
-    const r = await fetch(`${ORIGIN}/preview-api/v1/runtime`, {
+    const r = await fetch(ORIGIN + path, {
       signal: AbortSignal.timeout(1500),
     });
     return r.ok ? await r.json() : null;
@@ -130,7 +156,7 @@ async function probe() {
     return null;
   }
 }
-export function healthy(runtime, sha) {
+export function healthy(runtime, sha, family = null) {
   return (
     runtime?.buildSha === sha &&
     runtime.contentOnly === true &&
@@ -140,7 +166,13 @@ export function healthy(runtime, sha) {
     runtime.english?.cards === 6631 &&
     runtime.english.groups === 665 &&
     runtime.english.media === 1861 &&
-    runtime.storage === "page-memory-only"
+    runtime.storage === "page-memory-only" &&
+    (family === null ||
+      (family?.ready === true &&
+        family.configured === true &&
+        family.synthetic === false &&
+        family.storage === "private-durable" &&
+        family.buildSha === sha))
   );
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -154,30 +186,38 @@ function preflight() {
   if (!existsSync(join(ROOT, ".english-family/seal.json")))
     throw Error("缺少本机家庭英语素材包；不会从 NAS 或私人学习库自动导入。");
 }
-function build() {
-  if (loaded() || listeners().length)
-    throw Error("请先停止本项目服务后再构建；不会重启正在使用的页面。");
+function buildTask(task, log) {
   mkdirSync(STATE, { recursive: true, mode: 0o700 });
-  console.log("正在构建本机版本，完整输出写入 .local-runtime/build.log…");
-  const r = spawnSync(
-    join(dirname(process.execPath), "npm"),
-    ["run", "build:math-preview"],
-    {
-      cwd: ROOT,
-      encoding: "utf8",
-      maxBuffer: 32 * 1024 * 1024,
-      env: {
-        ...process.env,
-        PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ""}`,
-        KLH_BUILD_SHA: head(),
-      },
+  console.log(`正在构建本机版本，完整输出写入 .local-runtime/${log}…`);
+  const r = spawnSync(join(dirname(process.execPath), "npm"), ["run", task], {
+    cwd: ROOT,
+    encoding: "utf8",
+    maxBuffer: 32 * 1024 * 1024,
+    env: {
+      ...process.env,
+      PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ""}`,
+      KLH_BUILD_SHA: head(),
     },
-  );
-  writeFileSync(join(STATE, "build.log"), (r.stdout ?? "") + (r.stderr ?? ""), {
+  });
+  writeFileSync(join(STATE, log), (r.stdout ?? "") + (r.stderr ?? ""), {
     mode: 0o600,
   });
   if (r.error || r.status !== 0)
-    throw Error("构建失败；请查看 .local-runtime/build.log，后台未启动。");
+    throw Error(`构建失败，请查看 .local-runtime/${log}。`);
+}
+function buildFamily() {
+  if (listeners(38445).length)
+    throw Error("请先关闭 38445 上的前台候选服务，再构建家庭网页。");
+  const version = head();
+  buildTask("build:family", "family-build.log");
+  if (head() !== version) throw Error("构建期间代码版本改变，请重试。");
+  sealFamilyBuild(ROOT, version);
+}
+function build(mode = installed() ?? "preview") {
+  if (loaded() || listeners().length)
+    throw Error("请先停止本项目服务后再构建；不会重启正在使用的页面。");
+  if (mode === "family") buildFamily();
+  buildTask("build:math-preview", "build.log");
 }
 function head() {
   return command("/usr/bin/git", [
@@ -189,16 +229,20 @@ function head() {
 }
 async function status() {
   const owns = installed(),
-    job = loaded(),
+    mode = owns ?? "preview",
+    job = loaded(mode),
     pids = listeners(),
-    runtime = await probe();
+    ownsPort = owns && job?.pid > 0 && pids.length === 1 && pids[0] === job.pid;
+  const [runtime, ready] = await Promise.all([
+    ownsPort ? probe() : null,
+    ownsPort && mode === "family" ? probe("/health/ready") : null,
+  ]);
   const running =
-    owns &&
-    job?.pid > 0 &&
-    pids.length === 1 &&
-    pids[0] === job.pid &&
+    ownsPort &&
     existsSync(join(ROOT, "apps/preview/dist/seal.json")) &&
-    healthy(runtime, seal().buildSha);
+    (mode === "family"
+      ? !!ready && healthy(runtime, seal().buildSha, ready)
+      : healthy(runtime, seal().buildSha));
   return {
     running: Boolean(running),
     loaded: Boolean(job),
@@ -208,13 +252,32 @@ async function status() {
     buildSha: running ? runtime.buildSha : null,
     checkoutSha: head(),
     currentBuild: running ? runtime.buildSha === head() : false,
-    storage: "page-memory-only",
-    realDataImported: false,
+    mode,
+    storage:
+      running && mode === "family" ? "private-durable" : "page-memory-only",
+    mathStorage: "page-memory-only",
+    ...(mode === "preview" ? { realDataImported: false } : {}),
   };
+}
+function writeMode(mode) {
+  installed();
+  if (loaded()) throw Error("请先停止当前后台任务，再切换模式。");
+  mkdirSync(dirname(PLIST), { recursive: true });
+  const tmp = `${PLIST}.${process.pid}.tmp`;
+  writeFileSync(tmp, plistXML(config(ROOT, process.execPath, mode)), {
+    mode: 0o600,
+    flag: "wx",
+  });
+  try {
+    renameSync(tmp, PLIST);
+  } catch (e) {
+    unlinkSync(tmp);
+    throw e;
+  }
 }
 async function start() {
   preflight();
-  installed();
+  const mode = installed() ?? "preview";
   const s = await status();
   if (s.running) {
     if (!s.currentBuild)
@@ -233,22 +296,21 @@ async function start() {
     !existsSync(join(ROOT, "apps/preview/dist/seal.json")) ||
     seal().buildSha !== head()
   )
-    build();
+    build(mode);
+  else if (mode === "family") {
+    try {
+      verifyFamilyBuild(ROOT, head());
+    } catch {
+      buildFamily();
+    }
+  }
   mkdirSync(STATE, { recursive: true, mode: 0o700 });
   for (const name of ["stdout.log", "stderr.log"]) {
     // launchd creates log files before applying the child's umask.
     const path = join(STATE, name);
     if (!existsSync(path)) writeFileSync(path, "", { mode: 0o600, flag: "wx" });
   }
-  mkdirSync(dirname(PLIST), { recursive: true });
-  if (!existsSync(PLIST)) {
-    const tmp = `${PLIST}.${process.pid}.tmp`;
-    writeFileSync(tmp, plistXML(config(ROOT, process.execPath)), {
-      mode: 0o600,
-      flag: "wx",
-    });
-    renameSync(tmp, PLIST);
-  }
+  if (!existsSync(PLIST)) writeMode(mode);
   command("/bin/launchctl", ["enable", SERVICE]);
   command("/bin/launchctl", ["bootstrap", DOMAIN, PLIST]);
   for (let n = 0; n < 40; n++) {
@@ -270,17 +332,91 @@ async function stop() {
   if (!owns && job) throw Error("缺少可核对的服务配置，没有停止进程。");
   if (job) command("/bin/launchctl", ["bootout", SERVICE]);
   if (owns) command("/bin/launchctl", ["disable", SERVICE]);
-  for (let n = 0; job?.pid && n < 30; n++) {
-    if (!listeners().includes(job.pid)) return;
+  for (let n = 0; job && n < 30; n++) {
+    if (!loaded(owns) && !listeners().includes(job.pid)) return;
     await sleep(200);
   }
-  if (job?.pid && listeners().includes(job.pid))
-    throw Error("本项目进程仍未退出，请检查日志。");
+  if (job) throw Error("本项目进程仍未退出，请检查日志。");
+}
+export async function switchLocalMode(previous, target, ops) {
+  if (previous.mode === target) return ops.start();
+  if (previous.loaded) await ops.stop();
+  let changed = false;
+  try {
+    await ops.write(target);
+    changed = true;
+    return await ops.start();
+  } catch (error) {
+    try {
+      if (changed) {
+        await ops.stop();
+        await ops.restore(previous.mode);
+      }
+      if (previous.running) await ops.start();
+    } catch (rollbackError) {
+      throw Error(
+        `切换失败，同时未能恢复原后台：${rollbackError.message}。请查看本机日志。`,
+        { cause: error },
+      );
+    }
+    throw Error(`切换失败，已恢复之前的本机配置：${error.message}`, {
+      cause: error,
+    });
+  }
+}
+async function changeMode(target) {
+  preflight();
+  const before = await status();
+  const mode = installed();
+  if (mode === target) return start();
+  if ((before.loaded || before.portOccupied) && !before.running)
+    throw Error("当前后台未就绪或端口被占用，请先核对现有服务。");
+  if (before.running && !before.currentBuild)
+    throw Error("当前后台是旧版本。请先运行 restart 更新，再切换模式。");
+  if (target === "family" && (!process.stdin.isTTY || !process.stdout.isTTY))
+    throw Error("请双击「启用家庭存档.command」完成家长设置。原后台仍在使用。");
+  if (
+    !existsSync(join(ROOT, "apps/preview/dist/seal.json")) ||
+    seal().buildSha !== head()
+  )
+    build("preview");
+  if (target === "family") {
+    if (listeners(38445).length)
+      throw Error("请先关闭 38445 上的前台候选服务。");
+    buildFamily();
+    const setup = spawnSync(
+      process.execPath,
+      [join(ROOT, "scripts/local/family.ts"), "setup-if-needed"],
+      { cwd: ROOT, stdio: "inherit" },
+    );
+    if (setup.error || setup.status !== 0)
+      throw Error("家长设置未完成，原后台模式仍在使用。");
+  }
+  return switchLocalMode({ ...before, mode }, target, {
+    start,
+    stop,
+    write: writeMode,
+    restore: (oldMode) => {
+      if (oldMode) writeMode(oldMode);
+      else if (installed()) unlinkSync(PLIST);
+    },
+  });
 }
 async function run(action, json) {
-  if (!["start", "stop", "restart", "status", "build", "open"].includes(action))
+  if (
+    ![
+      "start",
+      "stop",
+      "restart",
+      "status",
+      "build",
+      "open",
+      "family-enable",
+      "family-disable",
+    ].includes(action)
+  )
     throw Error(
-      "用法：node scripts/local/service.mjs start|stop|restart|status|build|open [--json]",
+      "用法：node scripts/local/service.mjs start|stop|restart|status|build|open|family-enable|family-disable [--json]",
     );
   if (process.platform !== "darwin") throw Error("这个启动器用于本机 macOS。");
   let s;
@@ -296,8 +432,10 @@ async function run(action, json) {
     console.log("本机构建完成。");
     return;
   }
-  if (action === "restart") {
-    console.log("重新启动会结束当前匿名页面会话；不会修改旧学习库。");
+  if (action === "family-enable" || action === "family-disable") {
+    s = await changeMode(action === "family-enable" ? "family" : "preview");
+  } else if (action === "restart") {
+    console.log("正在重新启动当前本机模式。");
     await stop();
     s = await start();
   } else if (action === "start" || action === "open") s = await start();
@@ -306,10 +444,15 @@ async function run(action, json) {
   else
     console.log(
       s.running
-        ? `学习家园后台运行中：${ORIGIN}\n版本 ${s.buildSha}\n关闭终端/浏览器不会停止服务；当前记录仅在本次页面会话保留。`
+        ? `学习家园后台运行中：${ORIGIN}\n版本 ${s.buildSha}\n${s.mode === "family" ? "家庭存档已启用。英语和探索可以保存记录。" : "当前为临时内容模式。"}`
         : `学习家园未就绪${s.portOccupied ? "，端口被占用" : ""}。运行 start 启动。`,
     );
-  if (action === "open") command("/usr/bin/open", [ORIGIN]);
+  if (action === "open")
+    command("/usr/bin/open", [
+      ORIGIN + (s.mode === "family" ? "/subjects/english" : ""),
+    ]);
+  if (action === "family-enable" && !json)
+    command("/usr/bin/open", [ORIGIN + "/parent"]);
 }
 export async function main(action = "status", json = false) {
   if (process.platform !== "darwin" || action === "status")

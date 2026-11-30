@@ -33,7 +33,7 @@ async function body(req:IncomingMessage,max=16384,json=true):Promise<unknown> {
   try{return JSON.parse(data.toString());}catch{throw new AppError("JSON_INVALID",400);}
 }
 function cookie(req:IncomingMessage,name:string){const rows=(req.headers.cookie??"").split(";").map(s=>s.trim()).filter(s=>s.startsWith(name+"="));if(rows.length!==1)throw new AppError("SESSION_REQUIRED",401);return rows[0].slice(name.length+1);}
-export async function startFamily(options:{root?:string;directory:string;synthetic:boolean;port?:number;origin?:string;mode?:AuthConfig["mode"];deploymentAuthorized?:boolean;trustedLocalTLSProxy?:boolean;englishContent?:EnglishContent;englishNow?:()=>number}) {
+export async function startFamily(options:{root?:string;directory:string;synthetic:boolean;port?:number;origin?:string;mode?:AuthConfig["mode"];deploymentAuthorized?:boolean;trustedLocalTLSProxy?:boolean;englishContent?:EnglishContent;englishNow?:()=>number;requireConfigured?:boolean;localBuildSha?:string}) {
   if(!options.synthetic&&!options.deploymentAuthorized)throw new AppError("PRIVATE_DEPLOYMENT_REVIEW_REQUIRED",403);
   if((options.englishContent||options.englishNow)&&!options.synthetic)throw new AppError("SYNTHETIC_CONTENT_ONLY",403);
   const mode=options.mode??"loopback-development";
@@ -44,7 +44,10 @@ export async function startFamily(options:{root?:string;directory:string;synthet
   const store=new RecordsDatabase(options.directory,options.synthetic),records=new PrivateRecords(store),media=new PrivateMedia(records),math=new PrivateMath(records);
   const english=englishContent?new PrivateEnglish(records,englishContent,options.englishNow):null;
   let preview:Awaited<ReturnType<typeof startPreview>>;
-  try {rebuildAllReviewIndexes(store);preview=await startPreview({root,enabled:true,port:0,...(options.englishContent?{englishContent:options.englishContent}:{})});}catch(e){store.close();throw e;}
+  try {
+    if(options.requireConfigured&&(!records.access.configured()||!english))throw new AppError("LOCAL_FAMILY_SETUP_REQUIRED",503);
+    rebuildAllReviewIndexes(store);preview=await startPreview({root,enabled:true,port:0,...(options.englishContent?{englishContent:options.englishContent}:{})});
+  }catch(e){store.close();throw e;}
   const previewPort=(preview.address() as {port:number}).port;
   const server=http.createServer(async(req,res)=>{
     const cfg=config!;
@@ -55,7 +58,12 @@ export async function startFamily(options:{root?:string;directory:string;synthet
         throw new AppError("ORIGIN_REJECTED",403);
       if(mode==="production"&&req.headers["x-forwarded-proto"]!=="https")throw new AppError("TRUSTED_TLS_REQUIRED",403);
       const url=new URL(req.url!,cfg.origin),path=url.pathname;
-      if(path==="/health/ready"){const ready=store.ready();send(ready?200:503,{ready});return;}
+      if(path==="/health/ready"){
+        const ready=store.ready();
+        send(ready?200:503,{ready,...(options.localBuildSha?{
+          buildSha:options.localBuildSha,storage:"private-durable",configured:records.access.configured(),synthetic:store.synthetic,
+        }:{})});return;
+      }
       const childName=cfg.secure?"__Host-klh-device":"klh-dev-device",parentName=cfg.secure?"__Host-klh-parent":"klh-dev-parent";
       const auth=(parent=false)=>records.access.session(cookie(req,parent?parentName:childName));
       const set=(name:string,c:string,maxAge:number)=>res.setHeader("Set-Cookie",sessionCookie({...cfg,cookieName:name},c,maxAge));

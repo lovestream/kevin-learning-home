@@ -59,6 +59,7 @@ jobs:
         run: |
           node --test tests/local/service.test.mjs tests/local/mac-bootstrap.test.mjs
           node --check tests/local/lifecycle.mjs
+          node --check tests/local/family-lifecycle.mjs
           node --check tests/local/browser.mjs
           node --check tests/local/layout-browser.mjs
       - name: Trial tooling offline checks (no NAS access)
