@@ -1,5 +1,13 @@
 import { useState } from "react";
 import {
+  Eye,
+  Feather,
+  MessageCircle,
+  NotebookPen,
+  Quote,
+  RotateCcw,
+} from "lucide-react";
+import {
   budgetResult,
   gameScores,
   respond,
@@ -33,7 +41,8 @@ export function Choice({
               select((current) => respond(current, index, options.length))
             }
           >
-            {option.label}
+            <span className="world-choice-mark" aria-hidden="true" />
+            <span>{option.label}</span>
           </button>
         ))}
       </div>
@@ -107,35 +116,50 @@ function Perspective({
           }
         }}
       />
-      <div className="world-stage world-perspective" aria-live="polite">
-        <div className="world-role-markers" aria-hidden="true">
-          {scene.roles.map(({ name }, index) => (
-            <span key={name} className={index === role ? "current-role" : ""}>
-              {name}
-            </span>
-          ))}
-        </div>
-        <p>{scene.story}</p>
-        <blockquote>“{scene.quote}”</blockquote>
-      </div>
-      <Picker
-        label="选择故事里的人"
-        items={scene.roles.map((entry) => entry.name)}
-        value={role}
-        onPick={(index) => {
-          setRole(index);
-          setViewed((indices) =>
-            indices.includes(index) ? indices : [...indices, index],
-          );
-        }}
-      />
-      <div className="world-answer" role="status">
-        {role !== null && <p>{scene.roles[role].view}</p>}
-        {viewed.length === scene.roles.length && (
-          <p>
-            <strong>两边一起看</strong>　{scene.takeaway}
+      <div className="world-perspective-lab">
+        <div className="world-stage world-perspective" aria-live="polite">
+          <p className="world-scene-title">
+            <MessageCircle size={19} aria-hidden="true" />
+            {scene.title}
           </p>
-        )}
+          <p>{scene.story}</p>
+          <blockquote>
+            <Quote size={22} strokeWidth={1.7} aria-hidden="true" />
+            <span>{scene.quote}</span>
+          </blockquote>
+        </div>
+        <div className="world-perspective-voices">
+          <p className="world-voices-title">
+            <Eye size={19} aria-hidden="true" />
+            换个位置看
+          </p>
+          <Picker
+            label="选择故事里的人"
+            items={scene.roles.map((entry) => entry.name)}
+            value={role}
+            onPick={(index) => {
+              setRole(index);
+              setViewed((indices) =>
+                indices.includes(index) ? indices : [...indices, index],
+              );
+            }}
+          />
+          <div className="world-answer" role="status">
+            {role === null ? (
+              <p className="world-voice-hint">
+                点一个人，听听这个场景里可能的想法。
+              </p>
+            ) : (
+              <p>{scene.roles[role].view}</p>
+            )}
+            {viewed.length === scene.roles.length && (
+              <p className="world-scene-conclusion">
+                <strong>两边一起看</strong>
+                {scene.takeaway}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
     </>
   );
@@ -165,8 +189,19 @@ function Simulation({
         value={choice}
         onPick={setChoice}
       />
-      <div className="world-stage" role="status">
-        {budget && model.mode === "budget" ? (
+      <div
+        className={"world-stage world-simulation-" + model.mode}
+        role="status"
+      >
+        {budget && model.mode === "budget" && choice === null ? (
+          <p className="world-budget-ready">
+            可用预算{" "}
+            <strong>
+              {model.total}
+              <small> 元</small>
+            </strong>
+          </p>
+        ) : budget && model.mode === "budget" ? (
           <>
             <div className="world-budget-bar" aria-hidden="true">
               <meter value={budget.spent} max={model.total} />
@@ -218,6 +253,7 @@ function Simulation({
             className="world-subtle"
             onClick={() => setChoice(null)}
           >
+            <RotateCcw size={15} aria-hidden="true" />
             重新试
           </button>
         )}
@@ -237,7 +273,10 @@ function Evidence({
     <>
       {observation && (
         <table className="world-observation">
-          <caption>店主的两天记录</caption>
+          <caption>
+            <NotebookPen size={18} aria-hidden="true" />
+            店主的两天记录
+          </caption>
           <thead>
             <tr>
               <th scope="col">日期</th>
@@ -305,7 +344,7 @@ function Practice({
       />
       <p>{config.safety}</p>
       {task && (
-        <div className="world-stage">
+        <div className="world-stage world-practice-note">
           <p>
             <strong>留下其他条件</strong>　{task.change}
           </p>
@@ -313,7 +352,10 @@ function Practice({
             <strong>观察时记下</strong>　{task.record}
           </p>
           <label>
-            先在这里记下你的预测，或做过之后写观察结果
+            <span>
+              <Feather aria-hidden="true" size={16} />
+              先在这里记下你的预测，或做过之后写观察结果
+            </span>
             <textarea
               rows={3}
               value={notes}

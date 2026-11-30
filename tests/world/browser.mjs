@@ -147,6 +147,32 @@ try {
         page.getByRole("heading", { name: "认识世界", exact: true }),
       ).toBeVisible();
       await expect(page.locator(".world-landmark")).toHaveCount(12);
+      const panorama = page.locator(".world-panorama img");
+      await panorama.evaluate((img) => img.decode());
+      assert.ok(
+        await panorama.evaluate(
+          (img) =>
+            Math.abs(
+              img.getBoundingClientRect().width -
+                img.parentElement.getBoundingClientRect().width,
+            ) < 2,
+        ),
+        "Atlas image and link coordinate space should match",
+      );
+      if (width === 1440) {
+        for (const [place, slug] of [
+          ["球场", "share-the-court"],
+          ["集市", "choose-with-one-wallet"],
+          ["纸桥展", "show-a-paper-bridge"],
+        ]) {
+          await page.locator(".world-place").filter({ hasText: place }).click();
+          await expect(page).toHaveURL(origin + "/world/lessons/" + slug);
+          await page
+            .locator(".world-lesson-hero img")
+            .evaluate((image) => image.decode());
+          await page.goBack();
+        }
+      }
       await fit();
       await page.screenshot({
         path: out + "/map-" + width + ".png",

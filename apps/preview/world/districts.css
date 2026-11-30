@@ -1,0 +1,322 @@
+/* A walkable street directory. Shapes describe the places, text names the lessons. */
+.atlas-districts {
+  margin-top: clamp(28px, 3.4vw, 48px);
+}
+.district-bar,
+.district-tools,
+.district-switch,
+.district-search {
+  display: flex;
+  align-items: center;
+}
+.district-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0 0 14px;
+}
+.district-bar h2 {
+  margin: 0;
+}
+.district-tools {
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+.district-search {
+  position: relative;
+  color: #536659;
+}
+.district-search svg {
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
+}
+.world-page .atlas-districts .district-tools .district-search input[type="search"] {
+  width: clamp(150px, 18vw, 220px);
+  max-width: 100%;
+  height: 44px;
+  border: 1px solid #b8c2b1;
+  border-radius: 7px;
+  background: #fffef8;
+  padding: 8px 10px 8px 32px;
+}
+.district-switch {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #b8c2b1;
+  background: #fffef8;
+  border-radius: 7px;
+}
+.district-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  padding: 0 9px;
+}
+.district-switch button[aria-pressed="true"] {
+  background: #294b3c;
+  color: #fffbee;
+}
+.district-sheet {
+  position: relative;
+  border: 1px solid #c9d2bd;
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 31px, #a5b29727 31px 32px),
+    repeating-linear-gradient(90deg, transparent 0 31px, #a5b29727 31px 32px),
+    #e8ecdc;
+}
+.district-town {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  list-style: none;
+  padding: 9px 12px;
+  margin: 0;
+}
+.district-town li {
+  position: relative;
+  min-width: 0;
+}
+.district-town li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 59px;
+  height: 4px;
+  background: #fffaf0;
+  border-block: 1px dashed #c4bba5;
+}
+.district-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 4px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  text-align: center;
+}
+.district-stop:hover,
+.district-stop:focus-visible {
+  background: #fffcf0c9;
+}
+.district-stop strong {
+  font-size: 1rem;
+  line-height: 1.35;
+  color: #263d31;
+}
+.district-stop small {
+  color: #5d6456;
+  line-height: 1.5;
+  font-size: 0.78rem;
+}
+.district-stop small[data-offered="true"] {
+  color: #365e44;
+}
+.district-model {
+  --wall: #e4bc7d;
+  --roof: #aa5945;
+  --shade: #534c43;
+  position: relative;
+  display: block;
+  width: 76px;
+  height: 59px;
+  color: var(--shade);
+}
+.district-foundation {
+  position: absolute;
+  background: #bccab2;
+  border-radius: 50%;
+  width: 71px;
+  height: 9px;
+  bottom: 5px;
+  left: 2px;
+}
+.district-facade,
+.district-wing {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  width: 42px;
+  height: 33px;
+  background: var(--wall);
+  border: 1.5px solid var(--shade);
+  box-shadow: inset -4px 0 #775e3e21;
+}
+.district-wing {
+  width: 22px;
+  height: 22px;
+  left: 48px;
+  border-top: 5px solid var(--roof);
+}
+.district-roof {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 99%;
+  height: 14px;
+  background: var(--roof);
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+}
+.district-sign {
+  position: absolute;
+  top: 1px;
+  left: 9px;
+  width: 19px;
+  height: 17px;
+}
+.district-door {
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  width: 8px;
+  height: 11px;
+  border-radius: 3px 3px 0 0;
+  background: var(--shade);
+}
+.district-tree {
+  position: absolute;
+  bottom: 10px;
+  right: 3px;
+  height: 22px;
+  width: 2px;
+  background: #665c42;
+}
+.district-tree::before {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 12px;
+  height: 19px;
+  left: -5px;
+  top: -6px;
+  background: #68866c;
+  border-radius: 60% 50% 38% 45%;
+}
+.district-greenhouse,
+.district-lighthouse,
+.district-clocktower {
+  --wall: #c0d3ae;
+  --roof: #4b7366;
+  --shade: #39564c;
+}
+.district-market,
+.district-courthouse,
+.district-clocktower {
+  --wall: #eeca96;
+  --roof: #bc684d;
+}
+.district-observatory,
+.district-workshop,
+.district-theatre {
+  --wall: #acc5d7;
+  --roof: #577389;
+  --shade: #3f525c;
+}
+.district-arena,
+.district-cottages {
+  --wall: #e3beaf;
+  --roof: #95614b;
+}
+.district-greenhouse .district-roof,
+.district-observatory .district-roof {
+  height: 18px;
+  clip-path: ellipse(50% 95% at 50% 100%);
+}
+.district-cottages .district-roof,
+.district-courthouse .district-roof,
+.district-lighthouse .district-roof {
+  height: 16px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.district-market .district-roof {
+  height: 13px;
+  background: repeating-linear-gradient(90deg, #ad5a46 0 7px, #f8e1ab 7px 14px);
+}
+.district-arena .district-facade {
+  width: 52px;
+  height: 23px;
+  border-radius: 30% 30% 10% 10%;
+}
+.district-hall .district-roof,
+.district-theatre .district-roof {
+  height: 9px;
+}
+.district-lighthouse .district-facade,
+.district-clocktower .district-facade {
+  width: 30px;
+  left: 21px;
+  height: 39px;
+}
+.district-lighthouse .district-sign,
+.district-clocktower .district-sign {
+  left: 4px;
+}
+.district-lighthouse .district-door,
+.district-clocktower .district-door {
+  left: 9px;
+}
+.district-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 8px;
+}
+.district-index a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 10px 12px;
+  text-decoration: none;
+  border: 1px solid #d5d8c9;
+  background: #fffdf6;
+  border-radius: 7px;
+}
+.district-index a > svg {
+  flex: none;
+}
+.district-index a > span {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.district-index a > span > span {
+  font-size: 0.91rem;
+  color: #566057;
+}
+.district-results {
+  color: #4b6153;
+}
+@media (max-width: 950px) {
+  .district-town {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .district-town {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 6px 3px;
+  }
+  .district-tools {
+    gap: 6px;
+  }
+  .district-stop strong {
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 380px) {
+  .district-town {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

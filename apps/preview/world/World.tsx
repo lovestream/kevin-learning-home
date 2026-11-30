@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import catalog from "virtual:world-catalog";
-import searchEntries from "virtual:world-search";
-import type { Lesson, WorldDomain } from "../../../packages/world/schema.ts";
+import WorldDistricts from "./WorldDistricts.tsx";
+import { ArrowRight, ArrowUpRight, ChevronRight, MapPin } from "lucide-react";
+import type { Lesson } from "../../../packages/world/schema.ts";
 import Activity, { Choice } from "./Activity.tsx";
 import "./world.css";
+import "./lesson.css";
 
 const domainById = new Map(
   catalog.domains.map((domain) => [domain.id, domain]),
@@ -25,20 +27,6 @@ for (const lesson of catalog.lessons) {
     lessonsByDomain.set(id, [...(lessonsByDomain.get(id) ?? []), lesson]);
   }
 }
-const symbols: Record<string, string> = {
-  brain: "◉",
-  handshake: "∞",
-  "messages-square": "❞",
-  coins: "¥",
-  briefcase: "▣",
-  users: "✿",
-  "building-2": "▦",
-  scale: "≍",
-  search: "⌕",
-  "git-fork": "⑂",
-  hourglass: "◒",
-  compass: "✥",
-};
 const categories: Record<Lesson["art"], string> = {
   ruler: "同一个动作，三个场景",
   bridge: "同学和老师在看什么",
@@ -50,61 +38,34 @@ const categories: Record<Lesson["art"], string> = {
   paper: "一次只改一件事",
 };
 
-function Art({ kind }: { kind: Lesson["art"] }) {
+const plateUrls: Record<Lesson["art"], string> = {
+  ruler: new URL("./art/ruler.webp", import.meta.url).href,
+  trust: new URL("./art/trust.webp", import.meta.url).href,
+  bridge: new URL("./art/bridge.webp", import.meta.url).href,
+  budget: new URL("./art/budget.webp", import.meta.url).href,
+  teams: new URL("./art/teams.webp", import.meta.url).href,
+  time: new URL("./art/time.webp", import.meta.url).href,
+  evidence: new URL("./art/evidence.webp", import.meta.url).href,
+  paper: new URL("./art/paper.webp", import.meta.url).href,
+};
+const neighborhood = new URL("./art/neighborhood.webp", import.meta.url).href;
+function Art({
+  kind,
+  eager = false,
+}: {
+  kind: Lesson["art"];
+  eager?: boolean;
+}) {
   return (
-    <div className={"world-art world-art-" + kind} aria-hidden="true">
-      {kind === "ruler" ? (
-        <>
-          <span className="world-art-note">蓝笔在哪？</span>
-          <i className="world-paper-slip" />
-          <i className="world-ruler-mark" />
-          <i className="world-pencil" />
-        </>
-      ) : kind === "bridge" || kind === "paper" ? (
-        <>
-          <i className="world-book left" />
-          <i className="world-book right" />
-          <i className="world-folded-paper" />
-          <span className="world-erasers">▪ ▪ ▪ ▪</span>
-        </>
-      ) : kind === "budget" ? (
-        <>
-          <i className="world-folder">书</i>
-          <i className="world-coin">¥</i>
-          <i className="world-folder behind">存</i>
-        </>
-      ) : kind === "teams" ? (
-        <>
-          <i className="world-tower left" />
-          <i className="world-tower right" />
-          <span className="world-art-note">同场比赛</span>
-        </>
-      ) : kind === "time" ? (
-        <>
-          <i className="world-dial">
-            10<span>分钟</span>
-          </i>
-          <span className="world-court" />
-        </>
-      ) : kind === "evidence" ? (
-        <>
-          <div className="world-evidence-slip">
-            <span>观察</span>
-            <b>？</b>
-          </div>
-          <div className="world-evidence-slip second">
-            <span>线索</span>
-            <b>⌕</b>
-          </div>
-        </>
-      ) : (
-        <>
-          <i className="world-dial">
-            ✓<span>如约归还</span>
-          </i>
-          <span className="world-art-note">星期三</span>
-        </>
-      )}
+    <div className={"world-art world-art-" + kind}>
+      <img
+        src={plateUrls[kind]}
+        alt=""
+        width={764}
+        height={252}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
     </div>
   );
 }
@@ -160,7 +121,9 @@ function LessonList({ lessons }: { lessons: Lesson[] }) {
                 <small>{categories[lesson.art]}</small>
                 <strong>{lesson.title}</strong>
                 <p>{lesson.hook}</p>
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true">
+                  <ArrowUpRight size={19} />
+                </span>
               </div>
             </a>
           </li>
@@ -175,148 +138,81 @@ function LessonList({ lessons }: { lessons: Lesson[] }) {
   );
 }
 
-function Landmark({ domain }: { domain: WorldDomain }) {
-  return (
-    <a href={"/world/domains/" + domain.id} className="world-landmark">
-      <div className="world-landmark-shape" aria-hidden="true">
-        <span>{symbols[domain.icon] ?? "◇"}</span>
-      </div>
-      <strong>{domain.childTitle}</strong>
-      <small>
-        {lessonsByDomain.has(domain.id)
-          ? lessonsByDomain.get(domain.id)!.length + " 节试学课"
-          : "暂无试学课"}
-      </small>
-    </a>
-  );
-}
-
 function MapPage() {
-  const [query, setQuery] = useState("");
-  const [view, setView] = useState<"map" | "list">("map");
-  const [mapPage, setMapPage] = useState(0);
-  const keyword = query.trim().toLowerCase();
-  const matches = useMemo(
-    () =>
-      keyword
-        ? searchEntries
-            .filter((entry) => entry.search.includes(keyword))
-            .map(({ id }) => lessonById.get(id)!)
-        : [],
-    [keyword],
-  );
-  const domains = keyword
-    ? catalog.domains.filter((d) =>
-        [d.childTitle, d.title, d.question]
-          .join(" ")
-          .toLowerCase()
-          .includes(keyword),
-      )
-    : catalog.domains;
   const start = catalog.lessons[0];
+  const stops = [
+    { art: "time", place: "球场", position: "court" },
+    { art: "budget", place: "集市", position: "market" },
+    { art: "bridge", place: "纸桥展", position: "bridge" },
+  ] as const;
   return (
     <>
       <header className="world-atlas">
         <div className="world-atlas-copy">
           <h1>认识世界</h1>
           <p>
-            朋友为什么愿意帮忙？分球场的时间怎么算公平？从熟悉的小事出发，试着看懂人和社会。
+            朋友为什么愿意帮忙？球场只剩十分钟，怎么分才公平？走进街区，从身边的小事开始想。
           </p>
-          {start && (
-            <a
-              className="world-link-button"
-              href={"/world/lessons/" + start.id}
-            >
-              开始试学 <span aria-hidden="true">↗</span>
+          <div className="world-atlas-actions">
+            {start && (
+              <a
+                className="world-link-button"
+                href={"/world/lessons/" + start.id}
+              >
+                开始试学 <ArrowRight size={18} aria-hidden="true" />
+              </a>
+            )}
+            <a className="world-all-link" href="/world/discoveries">
+              浏览全部课程
+              <ChevronRight size={16} aria-hidden="true" />
             </a>
-          )}
+          </div>
         </div>
-        <div className="world-city" aria-hidden="true">
-          <i className="world-city-sun" />
-          <i className="world-city-house" />
-          <i className="world-city-hall" />
-          <i className="world-city-tower" />
-          <i className="world-city-road" />
+        <div className="world-panorama">
+          <img
+            width={1344}
+            height={896}
+            src={neighborhood}
+            fetchPriority="high"
+            alt="河边的社区里，有孩子打球、逛集市，也有人围着桌子看纸桥展。"
+          />
+          {stops.map(({ art, place, position }) => {
+            const lesson = catalog.lessons.find((entry) => entry.art === art);
+            return (
+              lesson && (
+                <a
+                  className={"world-place world-place-" + position}
+                  key={art}
+                  href={"/world/lessons/" + lesson.id}
+                  aria-label={place + "，" + lesson.title}
+                >
+                  <MapPin size={15} aria-hidden="true" />
+                  {place}
+                  <ChevronRight size={13} aria-hidden="true" />
+                </a>
+              )
+            );
+          })}
         </div>
       </header>
-      <section aria-labelledby="world-map-title" className="world-map-area">
-        <header className="world-section-head">
-          <h2 id="world-map-title">选一个街区</h2>
-          <div className="world-toggle" role="group" aria-label="目录显示方式">
-            <button
-              type="button"
-              aria-pressed={view === "map"}
-              onClick={() => setView("map")}
-            >
-              地图
-            </button>
-            <button
-              type="button"
-              aria-pressed={view === "list"}
-              onClick={() => setView("list")}
-            >
-              列表
-            </button>
-          </div>
-        </header>
-        <label className="world-search">
-          搜索课程或街区
-          <input
-            type="search"
-            placeholder="例如：借尺子、预算、公平"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setMapPage(0);
-            }}
-          />
-        </label>
-        {keyword && (
-          <p role="status">
-            找到 {matches.length} 节试学课、{domains.length} 个街区。
-          </p>
-        )}
-        {keyword && matches.length > 0 && (
-          <LessonList key={keyword} lessons={matches} />
-        )}
-        {domains.length > 0 && (
-          <ul
-            className={view === "map" ? "world-landmarks" : "world-domain-list"}
-          >
-            {domains
-              .slice(mapPage * pageSize, (mapPage + 1) * pageSize)
-              .map((domain) => (
-                <li key={domain.id}>
-                  {view === "map" ? (
-                    <Landmark domain={domain} />
-                  ) : (
-                    <a href={"/world/domains/" + domain.id}>
-                      <strong>{domain.childTitle}</strong>
-                      <span>{domain.question}</span>
-                    </a>
-                  )}
-                </li>
-              ))}
-          </ul>
-        )}
-        {keyword && matches.length === 0 && domains.length === 0 && (
-          <p className="world-empty">没有找到，可以换个词试试。</p>
-        )}
-        <PageControls
-          page={mapPage}
-          count={domains.length}
-          onChange={setMapPage}
-        />
-      </section>
-      {!keyword && (
+      <WorldDistricts
+        domains={catalog.domains}
+        lessonsByDomain={lessonsByDomain}
+        lessonById={lessonById}
+        LessonList={LessonList}
+        PageControls={PageControls}
+      >
         <section className="world-trials">
           <header className="world-section-head">
             <h2>现在可以试学</h2>
-            <a href="/world/discoveries">全部 {catalog.lessons.length} 节课</a>
+            <a href="/world/discoveries">
+              全部 {catalog.lessons.length} 节课{" "}
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
           </header>
           <LessonList lessons={catalog.lessons.slice(0, 4)} />
         </section>
-      )}
+      </WorldDistricts>
     </>
   );
 }
@@ -339,7 +235,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
             开始试一试 ↓
           </a>
         </div>
-        <Art kind={lesson.art} />
+        <Art kind={lesson.art} eager />
       </header>
       {lesson.blocks.map((block) => {
         switch (block) {
