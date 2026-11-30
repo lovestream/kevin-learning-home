@@ -279,3 +279,174 @@ test("the single prize stays fixed; qualification rules credit each team separat
     { points: [0, 0], total: 0 },
   );
 });
+
+test("each engine accepts a second, distinct scenario and rejects its invalid boundary", () => {
+  const edition = load();
+  const [roles, scenario, expression, budget, rules, , information, practice] =
+    edition.lessons.map(({ interaction }) => interaction);
+  if (
+    roles.engine !== "role-perspective" ||
+    scenario.engine !== "scenario-choice" ||
+    expression.engine !== "expression-negotiation" ||
+    budget.engine !== "social-simulation" ||
+    budget.model.mode !== "budget" ||
+    rules.engine !== "social-simulation" ||
+    rules.model.mode !== "rules" ||
+    information.engine !== "information-detective" ||
+    practice.engine !== "real-life-practice"
+  )
+    throw Error("Missing trial engine fixture");
+
+  const variants: {
+    interaction: Edition["lessons"][number]["interaction"];
+    reject: (value: Record<string, unknown>) => void;
+  }[] = [
+    {
+      interaction: {
+        ...roles,
+        scenes: roles.scenes.map((scene) => ({
+          ...scene,
+          roles: [
+            ...scene.roles,
+            { name: "等候的同学", view: "我想知道什么时候轮到我。" },
+          ],
+        })),
+      },
+      reject: (value) => {
+        value.scenes = [];
+      },
+    },
+    {
+      interaction: {
+        ...scenario,
+        prompt: "在班级约演练的时间之前，你会怎样安排？",
+        options: [
+          { label: "先确认时间", feedback: "大家可以一起核对。" },
+          { label: "每天临时猜", feedback: "临时安排可能撞到别的事。" },
+        ],
+      },
+      reject: (value) => {
+        value.options = [];
+      },
+    },
+    {
+      interaction: {
+        ...expression,
+        prompt: "向同桌提出一起画海报的请求",
+        options: [
+          {
+            label: "我画标题，你想画图吗？",
+            feedback: "给了一个清楚的提议。",
+            otherView: "同桌也可以提出别的分法。",
+          },
+          {
+            label: "你必须画图。",
+            feedback: "可以问对方是否愿意。",
+            otherView: "同桌也许还有别的计划。",
+          },
+        ],
+      },
+      reject: (value) => {
+        value.options = [{ label: "来画图", feedback: "问问对方" }];
+      },
+    },
+    {
+      interaction: {
+        ...budget,
+        model: {
+          mode: "budget",
+          total: 20,
+          items: [
+            { name: "一种画纸", cost: 12, preference: 2 },
+            { name: "计划去展览", cost: 18, preference: 3 },
+            { name: "留到下次", cost: 0, preference: 1 },
+          ],
+        },
+      },
+      reject: (value) => {
+        value.model = {
+          mode: "budget",
+          total: 2,
+          items: budget.model.mode === "budget" ? budget.model.items : [],
+        };
+      },
+    },
+    {
+      interaction: {
+        ...rules,
+        model: {
+          ...rules.model,
+          people: ["甲队", "乙队"],
+          outcomes: [
+            {
+              name: "先到的获五分",
+              rule: { kind: "winner", winner: 1, prize: 5 },
+              reason: "只有乙队得五分。",
+            },
+            {
+              name: "每队独立达标",
+              rule: { kind: "qualify", qualified: [true, false], prize: 5 },
+              reason: "这次只有甲队达标。",
+            },
+          ],
+        },
+      },
+      reject: (value) => {
+        value.model = { mode: "rules", people: ["甲队", "乙队"], outcomes: [] };
+      },
+    },
+    {
+      interaction: {
+        ...information,
+        prompt: "只看两张借书记录，哪一句站得住？",
+        clue: "今天的书角比昨天开放得久。",
+        observations: {
+          headers: ["借书", "还书"],
+          rows: [
+            { label: "昨天", values: [5, 1] },
+            { label: "今天", values: [10, 2] },
+          ],
+        },
+      },
+      reject: (value) => {
+        value.clue = "";
+      },
+    },
+    {
+      interaction: {
+        ...practice,
+        prompt: "怎样观察自己能否把书摆得更好找？",
+        options: [
+          {
+            label: "按主题摆",
+            change: "同一批书，只改顺序。",
+            record: "看看找书花多久。",
+          },
+          {
+            label: "用标记分栏",
+            change: "书和摆放顺序保持一样。",
+            record: "试试同一本书找几步。",
+          },
+        ],
+      },
+      reject: (value) => {
+        value.safety = "<button>开始</button>";
+      },
+    },
+  ];
+  for (const [index, { interaction, reject }] of variants.entries()) {
+    const synthetic = load();
+    const alternate = {
+      ...synthetic.lessons[0],
+      id: "engine-fixture-" + index,
+      interaction,
+    };
+    synthetic.lessons.push(alternate);
+    assert.deepEqual(
+      compileWorld(seed, synthetic).lessons.at(-1)?.interaction,
+      interaction,
+    );
+    reject(synthetic.lessons.at(-1)!.interaction);
+    assert.throws(() => compileWorld(seed, synthetic));
+  }
+});

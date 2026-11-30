@@ -181,6 +181,17 @@ try {
             fullPage: true,
           });
         }
+        await page.goto(origin + "/world/lessons/ice-cream-and-umbrellas");
+        await page
+          .getByRole("link", { name: /去数学书房试试怎样收集数据/ })
+          .click();
+        await expect(
+          page.locator('[data-lesson-id="G3-L05-B01"]'),
+        ).toBeVisible();
+        await page.goBack();
+        await expect(
+          page.getByRole("heading", { name: /冰淇淋卖得多/ }),
+        ).toBeVisible();
         await page.goto(origin + "/world/concepts/WC-0001");
         await expect(
           page.getByRole("heading", { name: "这个页面暂时没有开放" }),
