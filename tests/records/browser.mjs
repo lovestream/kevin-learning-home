@@ -27,6 +27,26 @@ try {
     page.on("pageerror",e=>errors.push(e.message));const external=[];page.on("request",r=>{if(new URL(r.url()).origin!==app.origin)external.push(r.url());});
     await page.goto(app.origin+"/explore");await expect(page.getByRole("heading",{name:"请家长允许这台设备"})).toBeVisible();assert.equal(await page.locator('input[type="password"]').count(),0);
     await enroll(page);
+    if(width===1440){
+      await page.goto(app.origin+"/world/lessons/trust-the-clock");
+      await page.locator("#world-comparison button").first().click();
+      await page.getByLabel("用自己的话记一句想法").fill("合成课堂想法：先问清归还时间。");
+      await page.getByRole("button",{name:"保存本课记录"}).click();
+      await expect(page.getByRole("status").filter({hasText:"课内记录已保存"})).toBeVisible();
+      await page.reload();await expect(page.getByText(/最近一次保存于/)).toBeVisible();
+      await login(page);
+      const records=page.getByRole("region",{name:"认识世界学习记录"});
+      await records.locator("summary").first().click();
+      await expect(records).toContainText("合成课堂想法");
+      await page.getByText("编辑认识世界课程包",{exact:true}).click();
+      await page.getByRole("button",{name:"载入当前课程包"}).click();
+      await page.getByLabel("草稿版本号").fill("1.2.0");
+      await page.getByRole("button",{name:"校验并查看差异"}).click();
+      await expect(page.getByRole("button",{name:"导出校验后的草稿"})).toBeVisible();
+      await page.screenshot({path:out+"/world-1440.png",fullPage:true});
+      await page.getByRole("button",{name:"退出家长查看"}).click();
+      await page.goto(app.origin+"/explore");
+    }
     const question=`合成探索 ${width}：纸桥换一种折法会怎样？`;
     await page.getByLabel("我想弄明白的问题",{exact:true}).fill(question);await page.getByRole("button",{name:"先留下这个问题"}).click();
     await expect(page.getByRole("heading",{name:question,exact:true})).toBeVisible();const url=page.url();

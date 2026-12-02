@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import {
   Eye,
   Feather,
@@ -14,16 +14,24 @@ import {
 } from "../../../packages/world/rules.ts";
 import type { Interaction } from "../../../packages/world/schema.ts";
 
+import type { WorldAction } from "../../../packages/world/record.ts";
+
+export const WorldActivityLog = createContext<
+  ((action: WorldAction) => void) | undefined
+>(undefined);
 type Option = { label: string; feedback: string };
 export function Choice({
   prompt,
   options,
   after,
+  transfer = false,
 }: {
   prompt: string;
   options: Option[];
   after?: (index: number) => React.ReactNode;
+  transfer?: boolean;
 }) {
+  const record = useContext(WorldActivityLog);
   const [choice, select] = useState<{
     first: number | null;
     latest: number | null;
@@ -37,9 +45,13 @@ export function Choice({
             type="button"
             key={index}
             aria-pressed={choice.latest === index}
-            onClick={() =>
-              select((current) => respond(current, index, options.length))
-            }
+            onClick={() => {
+              select((current) => respond(current, index, options.length));
+              record?.({
+                kind: transfer ? "transfer-choice" : "activity-choice",
+                index,
+              });
+            }}
           >
             <span className="world-choice-mark" aria-hidden="true" />
             <span>{option.label}</span>
@@ -97,6 +109,7 @@ function Perspective({
 }: {
   config: Extract<Interaction, { engine: "role-perspective" }>;
 }) {
+  const record = useContext(WorldActivityLog);
   const [sceneIndex, setScene] = useState(0);
   const [role, setRole] = useState<number | null>(null);
   const [viewed, setViewed] = useState<number[]>([]);
@@ -139,6 +152,7 @@ function Perspective({
             value={role}
             onPick={(index) => {
               setRole(index);
+              record?.({ kind: "perspective", scene: sceneIndex, role: index });
               setViewed((indices) =>
                 indices.includes(index) ? indices : [...indices, index],
               );
@@ -170,6 +184,7 @@ function Simulation({
 }: {
   config: Extract<Interaction, { engine: "social-simulation" }>;
 }) {
+  const record = useContext(WorldActivityLog);
   const [choice, setChoice] = useState<number | null>(null);
   const model = config.model;
   const items = model.mode === "budget" ? model.items : model.outcomes;
@@ -187,7 +202,10 @@ function Simulation({
         items={items.map((item) => item.name)}
         label="试一种方案"
         value={choice}
-        onPick={setChoice}
+        onPick={(index) => {
+          setChoice(index);
+          record?.({ kind: "activity-choice", index });
+        }}
       />
       <div
         className={"world-stage world-simulation-" + model.mode}
@@ -267,6 +285,7 @@ function Evidence({
 }: {
   config: Extract<Interaction, { engine: "information-detective" }>;
 }) {
+  const record = useContext(WorldActivityLog);
   const [clue, showClue] = useState(false);
   const observation = config.observations;
   return (
@@ -308,7 +327,10 @@ function Evidence({
               type="button"
               className="world-primary"
               aria-expanded={clue}
-              onClick={() => showClue(!clue)}
+              onClick={() => {
+                showClue(!clue);
+                if (!clue) record?.({ kind: "clue-opened" });
+              }}
             >
               {clue ? "收起新线索" : "翻开新线索"}
             </button>
@@ -330,6 +352,7 @@ function Practice({
 }: {
   config: Extract<Interaction, { engine: "real-life-practice" }>;
 }) {
+  const record = useContext(WorldActivityLog);
   const [choice, select] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
   const task = choice === null ? null : config.options[choice];
@@ -340,7 +363,10 @@ function Practice({
         label="挑一个实验改法"
         items={config.options.map((item) => item.label)}
         value={choice}
-        onPick={select}
+        onPick={(index) => {
+          select(index);
+          record?.({ kind: "activity-choice", index });
+        }}
       />
       <p>{config.safety}</p>
       {task && (

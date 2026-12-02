@@ -1,9 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import catalog from "virtual:world-catalog";
 import WorldDistricts from "./WorldDistricts.tsx";
-import { ArrowRight, ArrowUpRight, ChevronRight, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronRight,
+  MapPin,
+  MessagesSquare,
+  Route,
+  NotebookPen,
+  Scale,
+  Search,
+  Speech,
+} from "lucide-react";
 import type { Lesson } from "../../../packages/world/schema.ts";
-import Activity, { Choice } from "./Activity.tsx";
+import Activity, { Choice, WorldActivityLog } from "./Activity.tsx";
+import type {
+  WorldAction,
+  WorldCommand,
+  WorldObservation,
+} from "../../../packages/world/record.ts";
 import "./world.css";
 import "./lesson.css";
 
@@ -27,7 +43,8 @@ for (const lesson of catalog.lessons) {
     lessonsByDomain.set(id, [...(lessonsByDomain.get(id) ?? []), lesson]);
   }
 }
-const categories: Record<Lesson["art"], string> = {
+type IllustratedCover = Exclude<Lesson["art"], "notebook">;
+const categories: Record<IllustratedCover, string> = {
   ruler: "同一个动作，三个场景",
   bridge: "同学和老师在看什么",
   budget: "一份预算，三个计划",
@@ -38,7 +55,7 @@ const categories: Record<Lesson["art"], string> = {
   paper: "一次只改一件事",
 };
 
-const plateUrls: Record<Lesson["art"], string> = {
+const plateUrls: Record<IllustratedCover, string> = {
   ruler: new URL("./art/ruler.webp", import.meta.url).href,
   trust: new URL("./art/trust.webp", import.meta.url).href,
   bridge: new URL("./art/bridge.webp", import.meta.url).href,
@@ -49,17 +66,82 @@ const plateUrls: Record<Lesson["art"], string> = {
   paper: new URL("./art/paper.webp", import.meta.url).href,
 };
 const neighborhood = new URL("./art/neighborhood.webp", import.meta.url).href;
-function Art({
-  kind,
-  eager = false,
-}: {
-  kind: Lesson["art"];
-  eager?: boolean;
-}) {
+const activities = {
+  "scenario-choice": { label: "选择与后果", Icon: Route },
+  "role-perspective": { label: "换个视角", Icon: MessagesSquare },
+  "social-simulation": { label: "规则实验", Icon: Scale },
+  "information-detective": { label: "线索调查", Icon: Search },
+  "expression-negotiation": { label: "表达与协商", Icon: Speech },
+  "real-life-practice": { label: "观察手记", Icon: NotebookPen },
+} as const;
+
+function SceneNotes({ lesson }: { lesson: Lesson }) {
+  const action = lesson.interaction;
+  if (action.engine === "information-detective" && action.observations) {
+    const { headers, rows } = action.observations;
+    return (
+      <div className="world-cover-record">
+        <span />
+        {headers.map((header, index) => (
+          <b key={index}>{header}</b>
+        ))}
+        {rows
+          .slice(0, 2)
+          .flatMap(({ label, values }, row) => [
+            <b key={row + "-label"}>{label}</b>,
+            ...values.map((value, column) => (
+              <span key={row + "-" + column}>{value}</span>
+            )),
+          ])}
+      </div>
+    );
+  }
+  if (action.engine === "information-detective") {
+    return <span className="world-cover-prompt">{action.prompt}</span>;
+  }
+  const labels =
+    action.engine === "role-perspective"
+      ? action.scenes[0].roles.map(({ name }) => name)
+      : action.engine === "social-simulation" && action.model.mode === "rules"
+        ? action.model.people
+        : action.engine === "social-simulation"
+          ? action.model.mode === "budget"
+            ? action.model.items.map(({ name }) => name)
+            : []
+          : action.options.map(({ label }) => label);
   return (
-    <div className={"world-art world-art-" + kind}>
+    <div className="world-cover-alternatives">
+      {labels.slice(0, 2).map((label, index) => (
+        <span key={index}>{label}</span>
+      ))}
+    </div>
+  );
+}
+
+function Art({ lesson, eager = false }: { lesson: Lesson; eager?: boolean }) {
+  if (lesson.art === "notebook") {
+    const concept = conceptById.get(lesson.conceptId)!;
+    const { Icon } = activities[lesson.interaction.engine];
+    return (
+      <div
+        className="world-art world-art-notebook"
+        data-domain={concept.domainIds[0]}
+        aria-hidden="true"
+      >
+        <div className="world-cover-page">
+          <div className="world-cover-topic">
+            <Icon size={25} strokeWidth={1.6} />
+            <span>{concept.title}</span>
+          </div>
+          <SceneNotes lesson={lesson} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={"world-art world-art-" + lesson.art}>
       <img
-        src={plateUrls[kind]}
+        src={plateUrls[lesson.art]}
         alt=""
         width={764}
         height={252}
@@ -110,15 +192,25 @@ function PageControls({
 
 function LessonList({ lessons }: { lessons: Lesson[] }) {
   const [page, setPage] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
   return lessons.length ? (
     <>
-      <ul className="world-lesson-list">
+      <ul
+        className="world-lesson-list"
+        ref={list}
+        tabIndex={-1}
+        aria-label="课程列表"
+      >
         {lessons.slice(page * pageSize, (page + 1) * pageSize).map((lesson) => (
           <li key={lesson.id}>
             <a href={"/world/lessons/" + lesson.id}>
-              <Art kind={lesson.art} />
+              <Art lesson={lesson} />
               <div className="world-lesson-caption">
-                <small>{categories[lesson.art]}</small>
+                <small>
+                  {lesson.art === "notebook"
+                    ? activities[lesson.interaction.engine].label
+                    : categories[lesson.art]}
+                </small>
                 <strong>{lesson.title}</strong>
                 <p>{lesson.hook}</p>
                 <span aria-hidden="true">
@@ -129,12 +221,18 @@ function LessonList({ lessons }: { lessons: Lesson[] }) {
           </li>
         ))}
       </ul>
-      <PageControls page={page} count={lessons.length} onChange={setPage} />
+      <PageControls
+        page={page}
+        count={lessons.length}
+        onChange={(nextPage) => {
+          setPage(nextPage);
+          list.current?.focus({ preventScroll: true });
+          list.current?.scrollIntoView({ block: "start" });
+        }}
+      />
     </>
   ) : (
-    <p className="world-empty">
-      这一区还没有开放试学课。可以先到其他街区逛逛。
-    </p>
+    <p className="world-empty">这一区还没有开放课程。可以先到其他街区逛逛。</p>
   );
 }
 
@@ -159,7 +257,7 @@ function MapPage() {
                 className="world-link-button"
                 href={"/world/lessons/" + start.id}
               >
-                开始试学 <ArrowRight size={18} aria-hidden="true" />
+                开始学习 <ArrowRight size={18} aria-hidden="true" />
               </a>
             )}
             <a className="world-all-link" href="/world/discoveries">
@@ -204,7 +302,7 @@ function MapPage() {
       >
         <section className="world-trials">
           <header className="world-section-head">
-            <h2>现在可以试学</h2>
+            <h2>从这些故事开始</h2>
             <a href="/world/discoveries">
               全部 {catalog.lessons.length} 节课{" "}
               <ArrowRight size={16} aria-hidden="true" />
@@ -217,11 +315,173 @@ function MapPage() {
   );
 }
 
-function LessonPage({ lesson }: { lesson: Lesson }) {
+function EnglishLink({
+  reference,
+}: {
+  reference: NonNullable<Lesson["english"]>;
+}) {
+  const [matched, setMatched] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    const get = async (path: string) => {
+      const response = await fetch("/preview-api/v1/english/" + path, {
+        signal: controller.signal,
+        credentials: "omit",
+      });
+      if (!response.ok) throw Error("ENGLISH_CONTENT_UNAVAILABLE");
+      return response.json();
+    };
+    void get("catalog")
+      .then(async (catalog) => {
+        if (
+          catalog.contentVersion !== reference.contentVersion ||
+          !catalog.groups.some(
+            (row: { id: string; bankId: string }) =>
+              row.id === reference.groupId && row.bankId === reference.bankId,
+          )
+        )
+          return;
+        const group = await get(
+          "groups/" + encodeURIComponent(reference.groupId),
+        );
+        if (
+          !controller.signal.aborted &&
+          group.cards.some(
+            (card: { id: string }) => card.id === reference.wordId,
+          )
+        )
+          setMatched(true);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [reference]);
+  return matched ? (
+    <a
+      href={
+        "/subjects/english?" +
+        new URLSearchParams({
+          bank: reference.bankId,
+          group: reference.groupId,
+          word: reference.wordId,
+        })
+      }
+    >
+      {reference.label} →
+    </a>
+  ) : null;
+}
+
+type WorldPersistence = {
+  save: (command: WorldCommand) => Promise<WorldObservation>;
+  saved: WorldObservation[];
+};
+function SavedWork({
+  lesson,
+  persistence,
+  log,
+  onSaved,
+}: {
+  lesson: Lesson;
+  persistence: WorldPersistence;
+  log: WorldAction[];
+  onSaved: (count: number) => void;
+}) {
+  const [reflection, setReflection] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const attemptId = useRef(crypto.randomUUID());
+  const pending = useRef<{
+    count: number;
+    command: WorldCommand;
+    reflection: string;
+  } | null>(null);
+  async function save() {
+    if (busy) return;
+    const text = reflection.trim();
+    if (!pending.current) {
+      const actions = log.slice(0, text ? 39 : 40);
+      const count = actions.length;
+      if (text) actions.push({ kind: "reflection", text });
+      if (!actions.length) return;
+      pending.current = {
+        count,
+        reflection,
+        command: {
+          requestId: crypto.randomUUID(),
+          attemptId: attemptId.current,
+          expectedRevision: revision,
+          lessonId: lesson.id,
+          contentVersion: lesson.contentVersion,
+          actions,
+        },
+      };
+    }
+    const batch = pending.current;
+    setBusy(true);
+    try {
+      const stored = await persistence.save(batch.command);
+      setRevision(stored.revision);
+      setReflection((current) => (current === batch.reflection ? "" : current));
+      onSaved(batch.count);
+      pending.current = null;
+      setMessage("这一批课内记录已保存。");
+    } catch {
+      setMessage("暂时未确认保存。再点一次会重试同一批记录。");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const last = persistence.saved.find((row) => row.lessonId === lesson.id);
+  return (
+    <section className="world-block world-record">
+      <h2>我的课堂记录</h2>
+      <label>
+        用自己的话记一句想法
+        <textarea
+          rows={3}
+          maxLength={320}
+          value={reflection}
+          onChange={(event) => setReflection(event.target.value)}
+        />
+      </label>
+      <button
+        type="button"
+        className="world-primary"
+        disabled={
+          busy || (!log.length && !reflection.trim() && !pending.current)
+        }
+        onClick={() => void save()}
+      >
+        保存本课记录
+      </button>
+      {log.length > 40 && <p>一次保存最多 40 步，剩下的可以再保存。</p>}
+      {last && (
+        <p>
+          最近一次保存于 {new Date(last.at).toLocaleString("zh-CN")}，课程版本{" "}
+          {last.contentVersion}。
+        </p>
+      )}
+      {message && <p role="status">{message}</p>}
+    </section>
+  );
+}
+
+function LessonPage({
+  lesson,
+  persistence,
+}: {
+  lesson: Lesson;
+  persistence?: WorldPersistence;
+}) {
+  const [log, setLog] = useState<WorldAction[]>([]);
+  const record = persistence
+    ? (action: WorldAction) => setLog((current) => [...current, action])
+    : undefined;
   const concept = conceptById.get(lesson.conceptId)!;
   const domain = domainById.get(concept.domainIds[0]);
   return (
-    <>
+    <WorldActivityLog.Provider value={record}>
       <header className="world-lesson-hero">
         <div>
           {domain && (
@@ -235,7 +495,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
             开始试一试 ↓
           </a>
         </div>
-        <Art kind={lesson.art} eager />
+        <Art lesson={lesson} eager />
       </header>
       {lesson.blocks.map((block) => {
         switch (block) {
@@ -294,6 +554,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
                 <h2>换件事，再试一次</h2>
                 <p>{lesson.transfer.story}</p>
                 <Choice
+                  transfer
                   prompt={lesson.transfer.prompt}
                   options={lesson.transfer.options}
                 />
@@ -308,8 +569,27 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
             );
         }
       })}
+      {persistence && (
+        <SavedWork
+          lesson={lesson}
+          persistence={persistence}
+          log={log}
+          onSaved={(count) => setLog((current) => current.slice(count))}
+        />
+      )}
+      <section className="world-block world-explore">
+        <h2>把这个问题带到生活里</h2>
+        <p>选一个你能亲自观察的小问题，记下第一次想法和看到的证据。</p>
+        <a
+          className="world-jump"
+          href={"/explore/questions?fromWorld=" + encodeURIComponent(lesson.id)}
+        >
+          打开探索本 <ArrowRight size={17} aria-hidden="true" />
+        </a>
+      </section>
       <footer className="world-footer">
-        <p>这是试学课。作答和观察只留在当前页，离开或刷新后清空。</p>
+        {lesson.english && <EnglishLink reference={lesson.english} />}
+        <p>作答和观察只留在当前页，离开或刷新后清空。</p>
         {lesson.math && (
           <a href={"/subjects/math/lessons/" + lesson.math.lessonId}>
             {lesson.math.label} →
@@ -318,7 +598,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
         <a href={"/world/concepts/" + concept.id}>了解「{concept.title}」</a>
         <a href="/world/discoveries">继续挑一节课 →</a>
       </footer>
-    </>
+    </WorldActivityLog.Provider>
   );
 }
 
@@ -339,11 +619,17 @@ function Collection({
   );
 }
 
-function Page({ path }: { path: string }) {
+function Page({
+  path,
+  persistence,
+}: {
+  path: string;
+  persistence?: WorldPersistence;
+}) {
   if (path === "/world" || path === "/subjects/world") return <MapPage />;
   if (path === "/world/discoveries")
     return (
-      <Collection title="试学课目录">
+      <Collection title="课程目录">
         <LessonList lessons={catalog.lessons} />
       </Collection>
     );
@@ -356,7 +642,9 @@ function Page({ path }: { path: string }) {
   const domain = id && domainById.get(id);
   const concept = id && conceptById.get(id);
   if (kind === "lessons" && lesson)
-    return <LessonPage key={lesson.id} lesson={lesson} />;
+    return (
+      <LessonPage key={lesson.id} lesson={lesson} persistence={persistence} />
+    );
   if (kind === "concepts" && concept)
     return (
       <Collection title={concept.title}>
@@ -410,7 +698,13 @@ function Page({ path }: { path: string }) {
   );
 }
 
-export default function World({ path }: { path: string }) {
+export default function World({
+  path,
+  persistence,
+}: {
+  path: string;
+  persistence?: WorldPersistence;
+}) {
   const current = path.replace(/\/$/, "");
   useEffect(() => {
     const previous = document.title;
@@ -438,7 +732,7 @@ export default function World({ path }: { path: string }) {
           认识世界
         </a>
       </nav>
-      <Page path={current} />
+      <Page path={current} persistence={persistence} />
     </div>
   );
 }

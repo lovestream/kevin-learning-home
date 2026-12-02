@@ -173,6 +173,7 @@ const art = z.enum([
   "evidence",
   "trust",
   "paper",
+  "notebook",
 ]);
 const transfer = z.strictObject({
   story: prose,
@@ -200,6 +201,15 @@ const lesson = z.strictObject({
     .array(z.enum(["story", "activity", "idea", "transfer", "reflection"]))
     .min(2)
     .max(5),
+  english: z
+    .strictObject({
+      bankId: slug,
+      groupId: slug,
+      wordId: slug,
+      contentVersion: slug,
+      label: prose,
+    })
+    .optional(),
   math: z
     .strictObject({
       lessonId: z.string().regex(/^G3-[A-Z0-9]+-[A-Z0-9]+$/),

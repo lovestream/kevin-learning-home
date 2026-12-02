@@ -38,6 +38,22 @@ test("real HTTP family/device authorization, CSRF, parent role, no anonymous wri
     assert.equal(summary.subjects.length,2);assert(summary.subjects.every(s=>!s.available));assert.equal(summary.exploration.projects,1);assert.equal(summary.coinsIssued,0);
     assert.equal((await call("/parent/learners/"+randomUUID()+"/records","GET",undefined,parentHeaders)).status,404);
     assert.equal((await call(path+"?learnerId=other","GET",undefined,childHeaders)).status,400);
+    const worldPath="/learners/"+ids.learnerId+"/world/records";
+    const observation={requestId:randomUUID(),attemptId:randomUUID(),expectedRevision:0,lessonId:"trust-the-clock",contentVersion:"1.0.0",actions:[{kind:"activity-choice",index:0}]};
+    assert.equal((await call(worldPath)).status,401);
+    assert.equal((await call(worldPath,"POST",observation,parentHeaders)).status,403);
+    assert.equal((await call(worldPath,"POST",observation,{cookie:childCookie})).status,403);
+    assert.equal((await call(worldPath,"POST",observation,childHeaders)).status,200);
+    const worldHistory=await (await call(worldPath,"GET",undefined,parentHeaders)).json() as {observations:{firstChoice:number}[]};
+    assert.equal(worldHistory.observations[0].firstChoice,0);
+    assert.equal((await call("/parent/world/edition","GET",undefined,childHeaders)).status,401);
+    const worldEdition=await (await call("/parent/world/edition","GET",undefined,parentHeaders)).json() as {edition:string;lessons:unknown[]};
+    assert.equal(worldEdition.lessons.length,72);
+    assert.equal((await call("/parent/world/preview","POST",{...worldEdition,edition:"1.2.0"},parentHeaders)).status,200);
+    assert.equal((await call("/parent/world/preview","POST",{...worldEdition,lessons:[{id:"../invalid"}]},parentHeaders)).status,422);
+    const worldPublic=await fetch(origin+"/world/lessons/trust-the-clock");
+    assert.equal(worldPublic.status,200);
+    assert.match(await worldPublic.text(),/family-assets/);
     const privatePage=await fetch(origin+"/explore");assert.equal(privatePage.status,200);assert(!privatePage.headers.get("content-security-policy")!.includes("unsafe-inline"));
     // Undici normalizes Host; use the wire-level client to exercise DNS rebinding.
     const spoofed=await new Promise<number>((resolve,reject)=>{const r=http.get(origin+"/explore",{headers:{host:"attacker.invalid"}},res=>{res.resume();resolve(res.statusCode!);});r.on("error",reject);});assert.equal(spoofed,403);

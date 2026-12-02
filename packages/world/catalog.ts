@@ -135,17 +135,27 @@ export function buildWorldSearch(catalog: WorldCatalog) {
     catalog.concepts.map((record) => [record.id, record]),
   );
   const domains = new Map(catalog.domains.map((record) => [record.id, record]));
-  return catalog.lessons.map(({ id, title, hook, art, story, conceptId }) => {
-    const concept = concepts.get(conceptId);
-    const terms = [
-      title,
-      hook,
-      story,
-      concept?.title ?? "",
-      ...(concept?.domainIds ?? []).map(
-        (id) => domains.get(id)?.childTitle ?? "",
-      ),
-    ];
-    return { id, title, hook, art, search: terms.join(" ").toLowerCase() };
-  });
+  return catalog.lessons.map(
+    ({ id, title, hook, art, story, conceptId, contentVersion }) => {
+      const concept = concepts.get(conceptId);
+      const terms = [
+        title,
+        hook,
+        story,
+        concept?.title ?? "",
+        ...(concept?.domainIds ?? []).map(
+          (id) => domains.get(id)?.childTitle ?? "",
+        ),
+      ];
+      return {
+        id,
+        title,
+        hook,
+        art,
+        conceptId,
+        contentVersion,
+        search: terms.join(" ").toLowerCase(),
+      };
+    },
+  );
 }

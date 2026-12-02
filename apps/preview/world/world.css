@@ -589,3 +589,89 @@
 .world-observation thead {
   background: #e0e9d4;
 }
+
+.world-page .world-art-notebook {
+  --note-field: #e1ead9;
+  --note-ink: #29463d;
+  padding: clamp(12px, 2.1vw, 26px);
+  background: var(--note-field);
+}
+.world-art-notebook:is(
+  [data-domain="judgment"],
+  [data-domain="decision"],
+  [data-domain="communication"]
+) {
+  --note-field: #dbe7ea;
+  --note-ink: #284652;
+}
+.world-art-notebook:is(
+  [data-domain="economics"],
+  [data-domain="cooperation"],
+  [data-domain="career"]
+) {
+  --note-field: #f3e4c5;
+  --note-ink: #59411f;
+}
+.world-art-notebook:is([data-domain="rules"], [data-domain="institutions"]) {
+  --note-field: #eeded3;
+  --note-ink: #614133;
+}
+.world-cover-page {
+  color: var(--note-ink);
+  background: #fffdf3;
+  border-radius: 3px 9px 9px 3px;
+  border-left: 5px double var(--note-ink);
+  box-shadow: 0 3px 9px #182f2920;
+  padding: 12px;
+  min-width: 0;
+}
+.world-cover-topic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+.world-cover-topic svg {
+  flex: none;
+}
+.world-cover-alternatives {
+  display: grid;
+  gap: 5px;
+  margin-top: 7px;
+}
+.world-cover-alternatives span,
+.world-cover-prompt {
+  display: block;
+  padding: 2px 6px;
+  border-bottom: 1px dotted currentColor;
+  font-size: 0.88em;
+}
+.world-cover-record {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  font-size: 0.88em;
+  margin-top: 7px;
+}
+.world-lesson-list .world-art-notebook {
+  min-height: 115px;
+}
+.world-lesson-list .world-cover-alternatives span,
+.world-lesson-list .world-cover-prompt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.world-lesson-hero .world-cover-page {
+  padding: clamp(13px, 2vw, 24px);
+}
+.world-lesson-hero .world-cover-topic {
+  font-size: 1.18em;
+}
+.world-explore {
+  background: #e7efeb;
+}
+.world-explore .world-jump {
+  gap: 8px;
+  font-weight: 750;
+}

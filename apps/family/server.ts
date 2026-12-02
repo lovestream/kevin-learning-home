@@ -3,6 +3,7 @@ import http,{type IncomingMessage,type ServerResponse} from "node:http";
 import { readFileSync,existsSync,realpathSync } from "node:fs";
 import { join,extname } from "node:path";
 import { z } from "zod";
+import { createRequest } from "../../packages/records/contracts.ts";
 import { AppError } from "../../packages/contracts/index.ts";
 import { authConfig,sessionCookie,type AuthConfig } from "../../packages/auth/config.ts";
 import { RecordsDatabase } from "../../packages/records/database.ts";
@@ -15,6 +16,9 @@ import { PrivateEnglish } from "../../packages/records/english.ts";
 import { loadEnglish,type EnglishContent } from "../../packages/english/content.ts";
 import { recordsSummary } from "../../packages/records/summary.ts";
 import { rebuildAllReviewIndexes } from "../../packages/records/review.ts";
+import { PrivateWorld } from "../../packages/records/world.ts";
+import { inspectWorldEdition, readWorldEdition, readWorldRelease } from "../../packages/world/release.ts";
+import { worldPath } from "../../packages/world/rules.ts";
 import { startPreview } from "../preview/server.ts";
 
 const ROOT=new URL("../..",import.meta.url).pathname;
@@ -41,7 +45,10 @@ export async function startFamily(options:{root?:string;directory:string;synthet
   let config:AuthConfig|undefined=options.origin?authConfig(options.origin,mode):undefined;
   if(!config&&mode!=="loopback-development")throw new AppError("AUTH_ORIGIN_CONFIG",503);
   const root=options.root??ROOT,englishContent=options.englishContent??loadEnglish(root);
+  const worldRoot=join(root,"content/world");
+  const worldCatalog=readWorldRelease(worldRoot);
   const store=new RecordsDatabase(options.directory,options.synthetic),records=new PrivateRecords(store),media=new PrivateMedia(records),math=new PrivateMath(records);
+  const world=new PrivateWorld(records,worldCatalog);
   const english=englishContent?new PrivateEnglish(records,englishContent,options.englishNow):null;
   let preview:Awaited<ReturnType<typeof startPreview>>;
   try {
@@ -107,6 +114,21 @@ export async function startFamily(options:{root?:string;directory:string;synthet
         if(summary&&req.method==="GET"){send(200,recordsSummary(records,p,summary[1]));return;}
         const removed=/^\/parent\/learners\/([a-f0-9-]{36})\/deleted$/.exec(api);
         if(removed&&req.method==="GET"){records.access.authorize(p,removed[1],"parent");send(200,{projects:records.list(p,removed[1],true)});return;}
+        if(api==="/parent/world/edition"&&req.method==="GET"){send(200,readWorldEdition(worldRoot));return;}
+        if(api==="/parent/world/preview"&&req.method==="POST"){
+          const candidate=await body(req,2_000_000);
+          try {
+            const preview=inspectWorldEdition(worldRoot,candidate);
+            send(200,{changes:preview.changes,lessons:preview.catalog.lessons.length,domains:preview.catalog.domains.length});
+          }catch(error){
+            const message=error instanceof Error?error.message.slice(0,1000):"课程数据无法解析";
+            send(422,{error:"WORLD_EDITION_INVALID",message});
+          }
+          return;
+        }
+        const worldMatch=/^\/(?:parent\/)?learners\/([a-f0-9-]{36})\/world\/records$/.exec(api);
+        if(worldMatch&&req.method==="GET"){send(200,{observations:world.list(p,worldMatch[1])});return;}
+        if(worldMatch&&req.method==="POST"){send(200,world.save(p,worldMatch[1],await body(req)));return;}
         const mathMatch=/^\/learners\/([a-f0-9-]{36})\/math\/(state|commands)$/.exec(api);
         if(mathMatch&&req.method==="GET"&&mathMatch[2]==="state"){send(200,math.view(p,mathMatch[1]));return;}
         if(mathMatch&&req.method==="POST"&&mathMatch[2]==="commands"){send(200,math.dispatch(p,mathMatch[1],await body(req,65536)));return;}
@@ -128,7 +150,13 @@ export async function startFamily(options:{root?:string;directory:string;synthet
         records.access.authorize(p,learner);
         if(kind==="projects") {
           if(req.method==="GET"&&!action){send(200,id?records.project(p,learner,id):{projects:records.list(p,learner)});return;}
-          if(req.method==="POST"&&!id){send(201,records.create(p,learner,await body(req)));return;}
+          if(req.method==="POST"&&!id){
+            const input=parse(createRequest,await body(req));
+            for(const ref of input.subjectRefs) if(ref.subjectId==="world"&&!worldCatalog.lessons.some(lesson=>
+              lesson.id===ref.contentId&&lesson.contentVersion===ref.contentVersion&&lesson.conceptId===ref.optionalTaskId))
+              throw new AppError("WORLD_LESSON_VERSION_UNAVAILABLE",409);
+            send(201,records.create(p,learner,input));return;
+          }
           if(req.method==="POST"&&id&&action==="events"){send(200,records.append(p,learner,id,await body(req)));return;}
           if(req.method==="POST"&&id&&action==="visibility"){send(200,records.deleteRestore(p,learner,id,await body(req)));return;}
           if(req.method==="GET"&&id&&action==="assets"){send(200,{assets:media.list(p,learner,id)});return;}
@@ -147,11 +175,11 @@ export async function startFamily(options:{root?:string;directory:string;synthet
         if(kind==="subjects"&&!id&&req.method==="POST")throw new AppError("SUBJECT_DOMAIN_COMMAND_REQUIRED",403);
         throw new AppError("NOT_FOUND",404);
       }
-      if(["GET","HEAD"].includes(req.method??"")&&(path==="/parent"||path==="/subjects/english"||path.startsWith("/explore")||path.startsWith("/family-assets/"))) {
+      if(["GET","HEAD"].includes(req.method??"")&&(path==="/parent"||worldPath(path)||path==="/subjects/english"||path.startsWith("/explore")||path.startsWith("/family-assets/"))) {
         const dist=join(root,"apps/family/dist"),key=path.startsWith("/family-assets/")?path:"/index.html";
         if(key!=="/index.html"&&!/^\/family-assets\/[A-Za-z0-9._-]+$/.test(key))throw new AppError("NOT_FOUND",404);
         const file=join(dist,key);if(!existsSync(file)||!realpathSync(file).startsWith(dist+"/"))throw new AppError("NOT_FOUND",404);
-        res.writeHead(200,{"Content-Type":extname(file)===".js"?"text/javascript; charset=utf-8":extname(file)===".css"?"text/css; charset=utf-8":"text/html; charset=utf-8"});res.end(req.method==="HEAD"?undefined:readFileSync(file));return;
+        res.writeHead(200,{"Content-Type":extname(file)===".js"?"text/javascript; charset=utf-8":extname(file)===".css"?"text/css; charset=utf-8":extname(file)===".webp"?"image/webp":"text/html; charset=utf-8"});res.end(req.method==="HEAD"?undefined:readFileSync(file));return;
       }
       // Content requests only: never forward family cookies, authority or private URLs.
       if(!path.startsWith("/preview-api/")&&!["GET","HEAD"].includes(req.method??""))throw new AppError("NOT_FOUND",404);

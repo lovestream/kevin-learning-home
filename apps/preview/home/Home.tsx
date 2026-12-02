@@ -254,7 +254,7 @@ export default function Home({
               key={entry.id}
               href={"/world/lessons/" + entry.id}
             >
-              <span>认识世界 / 试学课</span>
+              <span>认识世界 / 课程</span>
               <b>{entry.title}</b>
               <p>{entry.hook}</p>
               <MathIcon name="arrow" />

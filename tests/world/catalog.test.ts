@@ -30,7 +30,7 @@ const load = () => structuredClone(snapshot);
 const wcId = (n: number) => "WC-" + String(n).padStart(4, "0");
 
 test("frozen framework and reviewed trial catalog use different release boundaries", () => {
-  const catalog = readWorldRelease(fileURLToPath(root));
+  const catalog = readWorldRelease(fileURLToPath(root), "1.0.0");
   assert.equal(seed.concepts.length, 72);
   assert.deepEqual(
     seed.concepts.map(({ id }: { id: string }) => id),
@@ -48,6 +48,33 @@ test("frozen framework and reviewed trial catalog use different release boundari
   );
   assert.ok(!JSON.stringify(catalog).includes(seed.note));
   assert.deepEqual(compileWorld(seed, snapshot), catalog);
+});
+
+test("every frozen principle has exactly one published foundational class in the current release", () => {
+  const catalog = readWorldRelease(fileURLToPath(root));
+  const ids = seed.concepts.map((concept: { id: string }) => concept.id).sort();
+  assert.deepEqual(catalog.concepts.map((concept) => concept.id).sort(), ids);
+  assert.deepEqual(
+    catalog.lessons.map((lesson) => lesson.conceptId).sort(),
+    ids,
+  );
+  assert.ok(
+    catalog.lessons.every(
+      (lesson) =>
+        lesson.ages[0] <= 8 &&
+        lesson.ages[1] >= 10 &&
+        lesson.reflection &&
+        lesson.blocks.includes("idea"),
+    ),
+  );
+  assert.equal(
+    new Set(catalog.lessons.map((lesson) => lesson.story)).size,
+    ids.length,
+  );
+  assert.equal(
+    new Set(catalog.lessons.map((lesson) => lesson.transfer.story)).size,
+    ids.length,
+  );
 });
 
 test("unpublished, withdrawn and reserved material never enters the public catalog or search", () => {

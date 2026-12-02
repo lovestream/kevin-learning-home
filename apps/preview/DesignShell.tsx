@@ -371,7 +371,7 @@ export default function DesignShell({
             </a>
             <a href="/world/discoveries">
               <MathIcon name="search" />
-              <span>试学课目录</span>
+              <span>课程目录</span>
             </a>
           </nav>
         ) : (

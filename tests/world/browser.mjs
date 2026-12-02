@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
+import { readWorldRelease } from "../../packages/world/release.ts";
 import { startPreview } from "../../apps/preview/server.ts";
 
+const catalog = readWorldRelease("content/world");
 const server = await startPreview({ enabled: true, port: 0 });
 const origin = "http://127.0.0.1:" + server.address().port;
 const out = ".evidence/world";
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
+const exercised = [];
 const lessons = [
   [
     "borrow-a-ruler",
@@ -191,9 +194,18 @@ try {
       await fit();
       if (width === 1440) {
         await page.goto(origin + "/world/discoveries");
-        await expect(page.locator(".world-lesson-list li")).toHaveCount(8);
+        await expect(page.locator(".world-lesson-list li")).toHaveCount(12);
+        await page.getByRole("button", { name: "下一页" }).click();
+        await expect(page.locator(".world-pagination")).toContainText(
+          "第 2 页",
+        );
+        await page.getByRole("button", { name: "上一页" }).click();
+        await expect(page.locator(".world-pagination")).toContainText(
+          "第 1 页",
+        );
+        await page.evaluate(() => window.scrollTo(0, 0));
         await page.screenshot({
-          path: out + "/all-eight-1440.png",
+          path: out + "/directory-1440.png",
           fullPage: true,
         });
         for (const [id, interaction] of lessons) {
@@ -218,7 +230,53 @@ try {
         await expect(
           page.getByRole("heading", { name: /冰淇淋卖得多/ }),
         ).toBeVisible();
-        await page.goto(origin + "/world/concepts/WC-0001");
+        for (const lesson of catalog.lessons) {
+          await page.goto(origin + "/world/lessons/" + lesson.id);
+          await expect(
+            page.getByRole("heading", { name: lesson.title, exact: true }),
+          ).toBeVisible();
+          const activity = page.locator("#world-comparison");
+          if (lesson.interaction.engine === "role-perspective") {
+            await activity
+              .getByRole("button", {
+                name: lesson.interaction.scenes[1].title,
+                exact: true,
+              })
+              .click();
+            await activity
+              .getByRole("button", {
+                name: lesson.interaction.scenes[1].roles[0].name,
+                exact: true,
+              })
+              .click();
+            await expect(activity.getByRole("status")).toContainText(
+              lesson.interaction.scenes[1].roles[0].view,
+            );
+          } else {
+            const first = activity.getByRole("button").first();
+            await first.click();
+            await expect(first).toHaveAttribute("aria-pressed", "true");
+          }
+          const transfer = page.locator("#world-transfer");
+          await transfer.getByRole("button").first().click();
+          await expect(transfer.getByRole("status")).toContainText(
+            lesson.transfer.options[0].feedback,
+          );
+          await fit();
+          exercised.push(lesson.id);
+        }
+        await page.goto(origin + "/world/lessons/test-paper-again");
+        await page.getByRole("link", { name: "打开探索本" }).click();
+        await expect(page.locator(".linked-lesson")).toContainText(
+          "从认识世界",
+        );
+        await page
+          .locator("#curiosity-question")
+          .fill("怎样在家检查一张纸桥能承受多重？");
+        await page.locator(".question-composer button[type=submit]").click();
+        await page.getByRole("link", { name: /回到认识世界/ }).click();
+        await expect(page).toHaveURL(/world\/lessons\/test-paper-again$/);
+        await page.goto(origin + "/world/concepts/WC-0099");
         await expect(
           page.getByRole("heading", { name: "这个页面暂时没有开放" }),
         ).toBeVisible();
@@ -275,7 +333,7 @@ try {
   );
   const summary = {
     widths: rows,
-    lessons: lessons.map(([id]) => id),
+    lessons: exercised,
     writes: 0,
     externalRequests: 0,
     pageErrors: 0,

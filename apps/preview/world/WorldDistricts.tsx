@@ -58,7 +58,7 @@ function Landmark({ domain, count }: { domain: WorldDomain; count: number }) {
       </span>
       <strong>{domain.childTitle}</strong>
       <small data-offered={count > 0}>
-        {count ? count + " 节试学课" : "暂无试学课"}
+        {count ? count + " 节课程" : "暂无课程"}
       </small>
     </a>
   );
@@ -149,7 +149,7 @@ export default function WorldDistricts({
         </header>
         {term && (
           <p className="district-results" role="status">
-            找到 {matches.length} 节试学课、{filtered.length} 个街区。
+            找到 {matches.length} 节课程、{filtered.length} 个街区。
           </p>
         )}
         {matches.length > 0 && <LessonList key={term} lessons={matches} />}
