@@ -11,6 +11,7 @@ import {
 import {
   readWorldRelease,
   publishWorldRelease,
+  inspectWorldEdition,
   activateWorldRelease,
 } from "../../packages/world/release.ts";
 import {
@@ -277,7 +278,22 @@ test("release failure leaves the old pointer and rollback recovers the original 
     assert.equal(readWorldRelease(local).edition, "1.0.0");
     const next = load();
     next.edition = "1.1.0";
+    const invalidRevision = load();
+    invalidRevision.edition = "1.1.0";
+    invalidRevision.lessons[0].title = "旧版本不能覆盖的改稿";
+    assert.throws(
+      () => inspectWorldEdition(local, invalidRevision),
+      /WORLD_LESSON_VERSION_REQUIRED/,
+    );
+    invalidRevision.lessons[0].contentVersion = "1.0.1";
+    assert.deepEqual(
+      inspectWorldEdition(local, invalidRevision).changes.updated,
+      [invalidRevision.lessons[0].id],
+    );
     next.lessons[0].status = "withdrawn";
+    assert.deepEqual(inspectWorldEdition(local, next).changes.removed, [
+      next.lessons[0].id,
+    ]);
     publishWorldRelease(local, next);
     assert.equal(readWorldRelease(local).lessons.length, 7);
     assert.throws(() => publishWorldRelease(local, next), /EEXIST/);

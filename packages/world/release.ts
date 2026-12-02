@@ -61,20 +61,28 @@ export function inspectWorldEdition(root: string, input: unknown) {
       return true;
     })
     .map(({ id }) => id);
-  const next = new Set(edition.lessons.map(({ id }) => id));
+  const activeBefore = new Set(
+    current.lessons
+      .filter(({ status }) => status === "trial")
+      .map(({ id }) => id),
+  );
+  const activeAfter = new Set(catalog.lessons.map(({ id }) => id));
+  const changedSection = (
+    key: "domains" | "concepts" | "relations" | "redirects",
+  ) => JSON.stringify(current[key]) !== JSON.stringify(edition[key]);
   return {
     edition,
     catalog,
     changes: {
       from: current.edition,
       to: edition.edition,
-      added: edition.lessons
-        .filter(({ id }) => !previous.has(id))
-        .map(({ id }) => id),
-      removed: current.lessons
-        .filter(({ id }) => !next.has(id))
-        .map(({ id }) => id),
+      added: [...activeAfter].filter((id) => !activeBefore.has(id)),
+      removed: [...activeBefore].filter((id) => !activeAfter.has(id)),
       updated,
+      domainsChanged: changedSection("domains"),
+      conceptsChanged: changedSection("concepts"),
+      relationsChanged: changedSection("relations"),
+      redirectsChanged: changedSection("redirects"),
     },
   };
 }

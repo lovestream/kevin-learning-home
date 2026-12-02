@@ -17,6 +17,10 @@ type Preview = {
     added: string[];
     removed: string[];
     updated: string[];
+    domainsChanged: boolean;
+    conceptsChanged: boolean;
+    relationsChanged: boolean;
+    redirectsChanged: boolean;
   };
   lessons: number;
   domains: number;
@@ -244,12 +248,23 @@ export default function WorldEditor({
                 个街区、{result.lessons} 节已开放课程。
               </p>
               <dl>
-                <dt>新增课程</dt>
+                <dt>新增开放课程</dt>
                 <dd>{result.changes.added.join("、") || "无"}</dd>
-                <dt>移除课程</dt>
+                <dt>停止开放的课程</dt>
                 <dd>{result.changes.removed.join("、") || "无"}</dd>
                 <dt>更新课程</dt>
                 <dd>{result.changes.updated.join("、") || "无"}</dd>
+                <dt>其他变动</dt>
+                <dd>
+                  {[
+                    result.changes.domainsChanged && "街区",
+                    result.changes.conceptsChanged && "原理",
+                    result.changes.relationsChanged && "原理关系",
+                    result.changes.redirectsChanged && "入口",
+                  ]
+                    .filter(Boolean)
+                    .join("、") || "无"}
+                </dd>
               </dl>
               <button type="button" onClick={download}>
                 导出校验后的草稿
