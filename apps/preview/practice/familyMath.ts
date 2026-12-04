@@ -47,24 +47,29 @@ export async function connectFamilyMath() {
     return json;
   }
   let current = (await request("state")) as MathState;
-  const revisions = new Map<string, number>();
+  const pending = new Map<
+    string,
+    { requestId: string; expectedRevision: number }
+  >();
   return {
     async event(channel: string, value: Record<string, unknown>) {
       const { eventId, ...input } = value;
       if (typeof eventId !== "string") throw Error("家庭练习命令缺少编号。");
-      const expectedRevision = revisions.get(eventId) ?? current.sourceRevision;
-      revisions.set(eventId, expectedRevision);
+      const envelope = pending.get(eventId) ?? {
+        requestId: crypto.randomUUID(),
+        expectedRevision: current.sourceRevision,
+      };
+      pending.set(eventId, envelope);
       try {
         const { sourceRevision, result, pointsEarned } = await request(
           "commands",
           {
-            requestId: eventId,
-            expectedRevision,
+            ...envelope,
             channel,
             input,
           },
         );
-        revisions.delete(eventId);
+        pending.delete(eventId);
         current.sourceRevision = Math.max(
           current.sourceRevision,
           sourceRevision,
@@ -73,7 +78,7 @@ export async function connectFamilyMath() {
       } catch (error) {
         const { status } = error as HttpError;
         if (status && status >= 400 && status < 500 && status !== 408)
-          revisions.delete(eventId);
+          pending.delete(eventId);
         throw error;
       }
     },

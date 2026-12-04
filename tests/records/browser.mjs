@@ -59,6 +59,7 @@ try {
       await expect(math).toContainText("作答保存在家庭档案");
       await math.getByRole("radio").first().check();
       await math.getByRole("button",{name:"完成首答，开始自查"}).click();
+      await expect(math.getByRole("checkbox")).toHaveCount(3);
       for (const check of await math.getByRole("checkbox").all()) await check.check();
       await math.getByRole("button",{name:"提交最终答案"}).click();
       await expect(math.getByRole("status").filter({hasText:"获得 2 成长积分"})).toBeVisible();
