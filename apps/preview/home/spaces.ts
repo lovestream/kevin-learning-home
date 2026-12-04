@@ -58,10 +58,10 @@ export const learningSpaces: LearningSpace[] = [
   {
     id: "growth",
     title: "成长家园",
-    description: "学习回忆与成长陪伴，待后续接入。",
+    description: "看看伙伴、兑换点心，用自己的学习积分照顾它。",
     keywords: ["成长", "蛋仔", "积分"],
-    href: null,
-    available: false,
+    href: "/growth",
+    available: true,
   },
 ];
 export const pinnedSpaces = (spaces = learningSpaces) =>

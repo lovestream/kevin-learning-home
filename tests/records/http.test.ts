@@ -38,6 +38,17 @@ test("real HTTP family/device authorization, CSRF, parent role, no anonymous wri
     assert.equal(summary.subjects.length,2);assert(summary.subjects.every(s=>!s.available));assert.equal(summary.exploration.projects,1);assert.equal(summary.coinsIssued,0);
     assert.equal((await call("/parent/learners/"+randomUUID()+"/records","GET",undefined,parentHeaders)).status,404);
     assert.equal((await call(path+"?learnerId=other","GET",undefined,childHeaders)).status,400);
+    const growthPath="/learners/"+ids.learnerId+"/growth";
+    const enable={kind:"enable",requestId:randomUUID(),expectedRevision:0};
+    assert.equal((await call(growthPath)).status,401);
+    assert.equal((await call(growthPath,"POST",enable,childHeaders)).status,403);
+    assert.equal((await call(growthPath,"POST",enable,{...parentHeaders,"x-csrf-token":""})).status,403);
+    assert.equal((await call(growthPath,"POST",enable,parentHeaders)).status,200);
+    const garden=await (await call(growthPath,"GET",undefined,childHeaders)).json() as {state:{enabled:boolean;balance:number}};
+    assert.equal(garden.state.enabled,true);
+    assert.equal(garden.state.balance,0);
+    assert.equal((await call(growthPath,"POST",{kind:"buy",treatId:"berry",requestId:randomUUID(),expectedRevision:1},childHeaders)).status,409);
+    assert.equal((await fetch(origin+"/growth")).status,200);
     const worldPath="/learners/"+ids.learnerId+"/world/records";
     const observation={requestId:randomUUID(),attemptId:randomUUID(),expectedRevision:0,lessonId:"trust-the-clock",contentVersion:"1.0.0",actions:[{kind:"activity-choice",index:0}]};
     assert.equal((await call(worldPath)).status,401);

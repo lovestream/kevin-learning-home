@@ -28,6 +28,7 @@ export default function EnglishRecords({
 }) {
   const [state, setState] = useState<EnglishRecordView | null>(null),
     [error, setError] = useState(""),
+    [points, setPoints] = useState(0),
     [quiz, setQuiz] = useState<QuizView | null>(null),
     [busy, setBusy] = useState(false),
     [reload, setReload] = useState(0);
@@ -112,11 +113,16 @@ export default function EnglishRecords({
   }, [path]);
   async function send(c: any) {
     try {
-      const r = await request<{ result: any; state: EnglishRecordView }>(
+      const r = await request<{
+        result: any;
+        state: EnglishRecordView;
+        pointsEarned?: number;
+      }>(
         path + (c.input.action === "library-pack" ? "/word-pack" : "/commands"),
         { method: "POST", session, body: c },
       );
       receive(r.state);
+      setPoints(r.pointsEarned ?? 0);
       unresolved.current = null;
       return r.result;
     } catch (e) {
@@ -356,7 +362,8 @@ export default function EnglishRecords({
           <p className="english-storage-notice">
             本机家庭存档 · 首答与提示分别保存{" "}
             <a href="/subjects/english?view=review">到期复习</a> ·{" "}
-            <a href="/parent">家长查看</a>
+            <a href="/parent">家长查看</a> · <a href="/growth">成长家园</a>
+            {points > 0 && <span role="status"> · 获得 {points} 成长积分</span>}
             {state.active && !state.active.done && (
               <>
                 {" "}

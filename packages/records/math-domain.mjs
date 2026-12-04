@@ -26,7 +26,11 @@ export function runMath(raw,channel,input,requestId,now=Date.now()) {
   else if(channel==="session-draft")result=publicSession(saveSession(p,event,now));
   else if(channel==="help"){
     assert(input.kind!=="solution"||session?.selfChecks?.[input.taskId],"FIRST_ANSWER_REQUIRED",403);result=revealHelp(p,event,now);
-  }else if(channel==="self-check")result=selfCheckTask(p,event,now);
+  }else if(channel==="self-check"){
+    result=selfCheckTask(p,event,now);
+    const first=session?.selfChecks?.[input.taskId]?.firstAnswer;
+    if(input.phase==="first"&&first)result={...result,firstAnswer:structuredClone(first)};
+  }
   else if(channel==="submit")result=submitTask(p,event,lessons,now);
   else if(channel==="note"){
     const id=event.id??requestId,old=p.studio.notes.find(n=>n.id===id);assert(!old||(old.lessonId===input.lessonId&&old.text===input.text?.trim()),"NOTE_ID_CONFLICT",409);result=saveNote(p,{...event,id},lessons,now);

@@ -2,6 +2,7 @@ import { worldPath } from "../../packages/world/rules.ts";
 import { lazy, Suspense } from "react";
 const ExplorePage = lazy(() => import("./explore/Explore.tsx"));
 const HomePage = lazy(() => import("./home/Home.tsx"));
+const GrowthPage = lazy(() => import("./growth/Garden.tsx"));
 const WorldPage = lazy(() => import("./world/World.tsx"));
 import { ExploreProvider } from "./explore/memory.tsx";
 const ReadingArticle = lazy(() => import("./reading/Article.tsx"));
@@ -512,6 +513,7 @@ function App() {
         {learningMap &&
           location.pathname !== "/" &&
           !world &&
+          location.pathname !== "/growth" &&
           !location.pathname.startsWith("/explore") && (
             <MapBreadcrumb
               map={learningMap}
@@ -519,7 +521,11 @@ function App() {
               title={lesson?.title}
             />
           )}
-        {world ? (
+        {location.pathname === "/growth" ? (
+          <Suspense fallback={<p role="status">正在打开成长家园…</p>}>
+            <GrowthPage />
+          </Suspense>
+        ) : world ? (
           <Suspense fallback={<p role="status">正在打开认识世界…</p>}>
             <WorldPage path={location.pathname} />
           </Suspense>

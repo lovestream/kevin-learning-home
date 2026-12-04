@@ -26,4 +26,4 @@ node scripts/local/service.mjs restart --json
 
 修改现有课程时保留课程 ID，提升课程的 `contentVersion` 以及课程包的 `edition`。增设领域或变更排序可编辑 `domains`。撤回后保留旧版本和历史学习记录，用 `node scripts/world/content.ts export 1.0.0` 可读取旧课程包。用 `node scripts/world/content.ts rollback 1.0.0` 并重启可重建上一版。
 
-职业地图项目已查到本地开发地址，稳定部署地址和内容许可仍待确认。成长家园发奖依赖统一账本。真实家庭授权及 Kevin 实际试学仍由家长完成，实体 iPad 验收待做。课程编辑界面提供条目与 JSON 编辑，发布和回撤经上述本机流程。
+职业地图项目已查到本地开发地址，稳定部署地址和内容许可仍待确认。认识世界可通过家长核对将合格的课堂思考记入成长家园统一积分。真实家庭授权及 Kevin 实际试学仍由家长完成，实体 iPad 验收待做。课程编辑界面提供条目与 JSON 编辑，发布和回撤经上述本机流程。

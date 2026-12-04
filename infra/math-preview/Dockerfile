@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 COPY apps/preview ./apps/preview
 COPY packages/explore ./packages/explore
 COPY packages/world ./packages/world
+COPY packages/growth ./packages/growth
 COPY content/world ./content/world
 COPY packages/english ./packages/english
 COPY packages/math-training/source ./packages/math-training/source

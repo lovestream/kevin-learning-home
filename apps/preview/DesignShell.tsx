@@ -124,16 +124,19 @@ export function MathIcon({ name, size = 24 }: { name: string; size?: number }) {
   );
 }
 function SubjectNavigation({ panel = false }: { panel?: boolean }) {
-  const active = location.pathname.startsWith("/subjects/english")
-    ? "english"
-    : worldPath(location.pathname)
-      ? "world"
-      : location.pathname.startsWith("/explore")
-        ? "explore"
-        : location.pathname.startsWith("/subjects/math") ||
-            location.pathname.startsWith("/lesson/")
-          ? "math"
-          : null;
+  const active =
+    location.pathname === "/growth"
+      ? "growth"
+      : location.pathname.startsWith("/subjects/english")
+        ? "english"
+        : worldPath(location.pathname)
+          ? "world"
+          : location.pathname.startsWith("/explore")
+            ? "explore"
+            : location.pathname.startsWith("/subjects/math") ||
+                location.pathname.startsWith("/lesson/")
+              ? "math"
+              : null;
   return (
     <nav
       className={panel ? "panel-subjects" : "preview-subjects"}
@@ -141,7 +144,10 @@ function SubjectNavigation({ panel = false }: { panel?: boolean }) {
     >
       {(panel
         ? learningSpaces.filter((space) => space.available && space.href)
-        : pinnedSpaces()
+        : [
+            ...pinnedSpaces(),
+            ...learningSpaces.filter((space) => space.id === "growth"),
+          ]
       ).map((space) => (
         <a
           key={space.id}
@@ -259,14 +265,18 @@ export default function DesignShell({
   const home = location.pathname === "/",
     explore = location.pathname.startsWith("/explore"),
     english = location.pathname.startsWith("/subjects/english"),
-    world = worldPath(location.pathname);
-  const currentSpace = world
-    ? "认识世界"
-    : explore
-      ? "探索与创造"
-      : english
-        ? "英语天地"
-        : "数学书房";
+    world = worldPath(location.pathname),
+    growth = location.pathname === "/growth";
+  const currentSpace =
+    location.pathname === "/growth"
+      ? "成长家园"
+      : world
+        ? "认识世界"
+        : explore
+          ? "探索与创造"
+          : english
+            ? "英语天地"
+            : "数学书房";
   useEffect(() => {
     const update = () => {
       setSearch(location.search);
@@ -362,6 +372,17 @@ export default function DesignShell({
                 <span>{title}</span>
               </a>
             ))}
+          </nav>
+        ) : growth ? (
+          <nav className="pathways" aria-label="成长家园导航">
+            <a href="#garden-friends">
+              <MathIcon name="heart" />
+              <span>我的伙伴</span>
+            </a>
+            <a href="#garden-rules">
+              <MathIcon name="book" />
+              <span>积分从哪里来</span>
+            </a>
           </nav>
         ) : world ? (
           <nav className="pathways" aria-label="认识世界导航">
@@ -480,7 +501,8 @@ export default function DesignShell({
             </>
           ) : (
             !explore &&
-            !world && (
+            !world &&
+            !growth && (
               <>
                 <p className="panel-label">数学学习</p>
                 <Pathways />
@@ -488,18 +510,18 @@ export default function DesignShell({
             )
           )}
         </aside>
-        {!world && (
+        {!world && !growth && (
           <details className="preview-banner">
             <summary>
               {recordMode === "preview"
-                ? "仅本页体验，不保存学习记录"
+                ? "本页体验与学习记录"
                 : recordMode === "synthetic-private"
                   ? "仅合成资料：探索项目会保存，原站数据不接入"
                   : "探索项目保存在家园，不发送给外部 AI"}
             </summary>
             <p>
               {recordMode === "preview"
-                ? "无需账号，无真实学习资料。刷新或离开页面会清空本次作答、操作和自查；正确反馈不代表长期掌握，解释请与家长核对。"
+                ? "无需孩子账号。课堂实验和本页手记会在刷新时清空。已授权的家庭档案设备会在练习区标明保存方式；解释可和家长一起核对。"
                 : "孩子使用家长授权过的设备自动进入；家长查看时才登录，不设孩子密码或第二个 PIN。保存失败会保留输入并提示重试；图片和语音不会发送给外部 AI。"}
             </p>
           </details>

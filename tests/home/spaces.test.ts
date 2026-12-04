@@ -23,11 +23,11 @@ test("30 future spaces remain discoverable without increasing the fixed navigati
   const allPinned = expanded.map((s) => ({ ...s, pinned: true }));
   assert.equal(pinnedSpaces(allPinned).length, 4);
 });
-test("unavailable growth spaces have no actionable route or fake installed curriculum", () => {
+test("growth is discoverable without occupying one of the four pinned subjects", () => {
   for (const id of ["growth"]) {
     const s = learningSpaces.find((v) => v.id === id)!;
-    assert.equal(s.available, false);
-    assert.equal(s.href, null);
+    assert.equal(s.available, true);
+    assert.equal(s.href, "/growth");
     assert(!pinnedSpaces().includes(s));
   }
   assert.equal(findSpaces("english")[0].id, "english");

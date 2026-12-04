@@ -30,7 +30,8 @@ export function recordsSummary(records: PrivateRecords, p: Principal, learner: s
       unknownFieldsRetained: true, coinsIssued: 0} as const;
   });
   const exploration = records.list(p, learner);
+  const growth = records.store.db.prepare("SELECT json_extract(fact,'$.state.enabled') AS enabled FROM private_events WHERE learner_id=? AND module_id='growth' ORDER BY rowid DESC LIMIT 1").get(learner);
   return {subjects, exploration: {projects: exploration.length, events: exploration.reduce((n, x) => n + x.events.length, 0)},
-    rewardsActive: false, coinsIssued: 0, evidencePolicy: "records-are-not-mastery-v1"} as const;
+    rewardsActive: growth?.enabled === 1, coinsIssued: 0, evidencePolicy: "records-are-not-mastery-v1"} as const;
 }
 export type RecordsSummary = ReturnType<typeof recordsSummary>;

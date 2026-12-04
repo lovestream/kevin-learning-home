@@ -16,6 +16,7 @@ import { PrivateEnglish } from "../../packages/records/english.ts";
 import { loadEnglish,type EnglishContent } from "../../packages/english/content.ts";
 import { recordsSummary } from "../../packages/records/summary.ts";
 import { rebuildAllReviewIndexes } from "../../packages/records/review.ts";
+import { PrivateGrowth } from "../../packages/records/growth.ts";
 import { PrivateWorld } from "../../packages/records/world.ts";
 import { inspectWorldEdition, readWorldEdition, readWorldRelease } from "../../packages/world/release.ts";
 import { worldPath } from "../../packages/world/rules.ts";
@@ -47,9 +48,10 @@ export async function startFamily(options:{root?:string;directory:string;synthet
   const root=options.root??ROOT,englishContent=options.englishContent??loadEnglish(root);
   const worldRoot=join(root,"content/world");
   const worldCatalog=readWorldRelease(worldRoot);
-  const store=new RecordsDatabase(options.directory,options.synthetic),records=new PrivateRecords(store),media=new PrivateMedia(records),math=new PrivateMath(records);
+  const store=new RecordsDatabase(options.directory,options.synthetic),records=new PrivateRecords(store),media=new PrivateMedia(records);
+  const growth=new PrivateGrowth(records),math=new PrivateMath(records,growth);
   const world=new PrivateWorld(records,worldCatalog);
-  const english=englishContent?new PrivateEnglish(records,englishContent,options.englishNow):null;
+  const english=englishContent?new PrivateEnglish(records,englishContent,options.englishNow,"Asia/Shanghai",growth):null;
   let preview:Awaited<ReturnType<typeof startPreview>>;
   try {
     if(options.requireConfigured&&(!records.access.configured()||!english))throw new AppError("LOCAL_FAMILY_SETUP_REQUIRED",503);
@@ -71,6 +73,7 @@ export async function startFamily(options:{root?:string;directory:string;synthet
           buildSha:options.localBuildSha,storage:"private-durable",configured:records.access.configured(),synthetic:store.synthetic,
         }:{})});return;
       }
+      if(path==="/preview-api/v1/family-mode"&&req.method==="GET"){send(200,{family:true});return;}
       const childName=cfg.secure?"__Host-klh-device":"klh-dev-device",parentName=cfg.secure?"__Host-klh-parent":"klh-dev-parent";
       const auth=(parent=false)=>records.access.session(cookie(req,parent?parentName:childName));
       const set=(name:string,c:string,maxAge:number)=>res.setHeader("Set-Cookie",sessionCookie({...cfg,cookieName:name},c,maxAge));
@@ -126,6 +129,9 @@ export async function startFamily(options:{root?:string;directory:string;synthet
           }
           return;
         }
+        const garden=/^\/(?:parent\/)?learners\/([a-f0-9-]{36})\/growth$/.exec(api);
+        if(garden&&req.method==="GET"){send(200,growth.view(p,garden[1]));return;}
+        if(garden&&req.method==="POST"){send(200,growth.dispatch(p,garden[1],await body(req)));return;}
         const worldMatch=/^\/(?:parent\/)?learners\/([a-f0-9-]{36})\/world\/records$/.exec(api);
         if(worldMatch&&req.method==="GET"){send(200,{observations:world.list(p,worldMatch[1])});return;}
         if(worldMatch&&req.method==="POST"){send(200,world.save(p,worldMatch[1],await body(req)));return;}
@@ -175,7 +181,7 @@ export async function startFamily(options:{root?:string;directory:string;synthet
         if(kind==="subjects"&&!id&&req.method==="POST")throw new AppError("SUBJECT_DOMAIN_COMMAND_REQUIRED",403);
         throw new AppError("NOT_FOUND",404);
       }
-      if(["GET","HEAD"].includes(req.method??"")&&(path==="/parent"||worldPath(path)||path==="/subjects/english"||path.startsWith("/explore")||path.startsWith("/family-assets/"))) {
+      if(["GET","HEAD"].includes(req.method??"")&&(path==="/parent"||path==="/growth"||worldPath(path)||path==="/subjects/english"||path.startsWith("/explore")||path.startsWith("/family-assets/"))) {
         const dist=join(root,"apps/family/dist"),key=path.startsWith("/family-assets/")?path:"/index.html";
         if(key!=="/index.html"&&!/^\/family-assets\/[A-Za-z0-9._-]+$/.test(key))throw new AppError("NOT_FOUND",404);
         const file=join(dist,key);if(!existsSync(file)||!realpathSync(file).startsWith(dist+"/"))throw new AppError("NOT_FOUND",404);

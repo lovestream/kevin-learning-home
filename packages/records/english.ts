@@ -18,6 +18,7 @@ import {
   type WordSchedule,
 } from "../english/review.ts";
 import type { Principal } from "./contracts.ts";
+import type { PrivateGrowth } from "./growth.ts";
 import type { PrivateRecords } from "./service.ts";
 import { editJSON } from "./lossless.ts";
 import { rebuildReviewIndex } from "./review.ts";
@@ -108,16 +109,19 @@ export class PrivateEnglish {
   readonly content: Content;
   readonly now: () => number;
   readonly timeZone: string;
+  readonly growth?: PrivateGrowth;
   constructor(
     records: PrivateRecords,
     content: Content,
     now = Date.now,
     timeZone = "Asia/Shanghai",
+    growth?: PrivateGrowth,
   ) {
     this.records = records;
     this.content = content;
     this.now = now;
     this.timeZone = timeZone;
+    this.growth = growth;
     localDay(now(), timeZone);
   }
   read(payload: string | null): State {
@@ -558,14 +562,21 @@ export class PrivateEnglish {
           },
           new Date(now).toISOString(),
         );
+        const witness = result.latestEvidence as AttemptEvidence | undefined;
+        const card = witness && this.content.cards.get(witness.wordId);
+        const pointsEarned =
+          witness?.attemptId === c.requestId && input.action === "answer"
+            ? (this.growth?.english(learner, witness, card, c.requestId) ?? 0)
+            : 0;
         // Receipts are JSON too: the original and an acknowledged replay must
         // have the same shape, including omission of optional undefined fields.
         return JSON.parse(
           JSON.stringify({
             result,
+            pointsEarned,
             state: this.projection(s, revision, current.payload, now),
           }),
-        ) as { result: any; state: EnglishRecordView };
+        ) as { result: any; state: EnglishRecordView; pointsEarned: number };
       },
     );
   }

@@ -399,6 +399,10 @@ export async function startPreview({
       send(a ? 200 : 404, JSON.stringify(a ?? { error: "UNKNOWN_ARTICLE" }));
       return;
     }
+    if (pathname === "/preview-api/v1/family-mode") {
+      send(200, '{"family":false}');
+      return;
+    }
     if (pathname === "/health/ready") {
       send(
         200,
@@ -515,6 +519,7 @@ export async function startPreview({
       ].includes(pathname) ||
       pathname === "/" ||
       worldPath(pathname) ||
+      pathname === "/growth" ||
       pathname === "/subjects/math" ||
       pathname === "/subjects/math/library" ||
       pathname === "/subjects/math/detective" ||
