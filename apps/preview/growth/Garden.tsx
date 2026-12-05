@@ -148,7 +148,7 @@ function Portrait({
 
 function Snack({ id, media }: { id: TreatId; media: boolean }) {
   return id === "icecream" && media ? (
-    <img src={localMedia + "icecream.png"} alt="" />
+    <img src={localMedia + "icecream.png"} alt="" draggable={false} />
   ) : (
     <>{treats[id].icon}</>
   );
@@ -287,7 +287,7 @@ export default function Garden({
     const favorite = id === pet.favorite;
     setSpeech(
       favorite
-        ? `你记得我最爱${treats[id].name}咩！`
+        ? `你还记得我最爱${treats[id].name}，谢谢你呀！`
         : `啊呜，${treats[id].name}吃完啦！`,
     );
     animate("munch", "成长 +" + (treats[id].growth + Number(favorite)));
@@ -627,7 +627,7 @@ export default function Garden({
               aria-expanded={showTray}
               aria-controls="pet-feeding-tray"
               onClick={() => {
-                setSpeech(`我最喜欢${treats[pet.favorite].name}咩！`);
+                setSpeech(`我最喜欢${treats[pet.favorite].name}，你想喂我什么呀？`);
                 setShowTray(!showTray);
               }}
             >

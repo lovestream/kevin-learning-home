@@ -93,7 +93,16 @@ try {
       await expect(wallet).toHaveText("4");
       await page.getByRole("button",{name:"喂点好吃的"}).click();
       const snack=page.locator("#pet-feeding-tray").getByRole("button",{name:"拿起莓果，背包有 1 份"});
-      await snack.dragTo(pet);
+      await snack.scrollIntoViewIfNeeded();
+      const from=await snack.boundingBox();
+      const room=await page.locator(".companion-stage").boundingBox();
+      assert(from && room);
+      const drop={x:room.x+room.width/2,y:room.y+room.height*0.6};
+      await page.mouse.move(from.x+from.width-12,from.y+from.height/2);
+      await page.mouse.down();
+      await page.mouse.move(drop.x,drop.y,{steps:20});
+      await page.mouse.move(drop.x+1,drop.y);
+      await page.mouse.up();
       const meals=page.getByText(/一起吃过\s*1\s*份点心/);
       await expect(meals).toBeVisible();
       await page.reload();
