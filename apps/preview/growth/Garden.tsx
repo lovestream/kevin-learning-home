@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
+  Coins,
   Gift,
   Heart,
   Home,
@@ -200,6 +201,7 @@ export default function Garden({
   const [audioMode, setAudioMode] = useState(false);
   const [media, setMedia] = useState(false);
   const [audioStatus, setAudioStatus] = useState("");
+  const [showTray, setShowTray] = useState(false);
   const [selectedFood, setSelectedFood] = useState<TreatId | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [stars, setStars] = useState(0);
@@ -345,6 +347,12 @@ export default function Garden({
     touch.current?.focus({ preventScroll: true });
   }
 
+  function dragFood(event: React.DragEvent, id: TreatId) {
+    event.dataTransfer.setData(foodMime, id);
+    event.dataTransfer.effectAllowed = "move";
+    setSelectedFood(id);
+  }
+
   return (
     <div className="companion-page" data-growth-page>
       <header className="companion-heading">
@@ -356,21 +364,29 @@ export default function Garden({
           </h1>
           <p>一点新发现，一点小成长。来窗边坐一会儿吧。</p>
         </div>
-        <button
-          className="pet-sound-button"
-          aria-pressed={audioMode}
-          disabled={!media}
-          title={media ? undefined : "这台设备还没有安装角色原声"}
-          onClick={() => {
-            audio.current?.pause();
-            setAudioMode(!audioMode);
-            setAudioStatus("");
-          }}
-          aria-label={audioMode ? "关闭宠物声音" : "开启宠物声音"}
-        >
-          {audioMode ? <Volume2 size={19} /> : <VolumeX size={19} />}
-          <span>{audioMode ? "声音开着" : "安静陪伴"}</span>
-        </button>
+        <div className="pet-header-tools">
+          {enabled && (
+            <span className="pet-header-wallet">
+              <Coins size={17} aria-hidden="true" />
+              <b data-growth-balance>{state.balance}</b> 学习积分
+            </span>
+          )}
+          <button
+            className="pet-sound-button"
+            aria-pressed={audioMode}
+            disabled={!media}
+            title={media ? undefined : "这台设备还没有安装角色原声"}
+            onClick={() => {
+              audio.current?.pause();
+              setAudioMode(!audioMode);
+              setAudioStatus("");
+            }}
+            aria-label={audioMode ? "关闭宠物声音" : "开启宠物声音"}
+          >
+            {audioMode ? <Volume2 size={19} /> : <VolumeX size={19} />}
+            <span>{audioMode ? "声音开着" : "安静陪伴"}</span>
+          </button>
+        </div>
       </header>
       <section ref={stage} className="companion-home" aria-label="宠物互动小屋">
         <div
@@ -608,9 +624,11 @@ export default function Garden({
               <span>{selectedFood ? "分享美食" : "摸摸脑袋"}</span>
             </button>
             <button
+              aria-expanded={showTray}
+              aria-controls="pet-feeding-tray"
               onClick={() => {
                 setSpeech(`我最喜欢${treats[pet.favorite].name}咩！`);
-                openTab("bag");
+                setShowTray(!showTray);
               }}
             >
               <span className="action-emoji">🍦</span>
@@ -619,6 +637,46 @@ export default function Garden({
             <button disabled={playing || busy} onClick={startPlay}>
               <Star />
               <span>一起接星星</span>
+            </button>
+          </div>
+          <div
+            id="pet-feeding-tray"
+            className="pet-feeding-tray"
+            hidden={!showTray}
+          >
+            {foodIds.some((id) => portions(id) > 0) ? (
+              <>
+                <p>挑一份零食，拖给伙伴或点击喂食。</p>
+                <div>
+                  {foodIds
+                    .filter((id) => portions(id) > 0)
+                    .map((id) => (
+                      <button
+                        key={id}
+                        draggable={!busy}
+                        disabled={busy}
+                        aria-label={`拿起${treats[id].name}，背包有 ${portions(id)} 份`}
+                        onDragStart={(event) => dragFood(event, id)}
+                        onDragEnd={() => setDragOver(false)}
+                        onClick={() => chooseFood(id)}
+                      >
+                        <span aria-hidden="true">
+                          <Snack id={id} media={media} />
+                        </span>
+                        {treats[id].name} ×{portions(id)}
+                      </button>
+                    ))}
+                </div>
+              </>
+            ) : (
+              <p>背包空了，去零食背包看看吧。</p>
+            )}
+            <button
+              type="button"
+              className="see-pantry"
+              onClick={() => openTab("bag")}
+            >
+              打开零食背包 <ArrowRight size={14} />
             </button>
           </div>
           <div className="pet-care-note">
@@ -724,7 +782,7 @@ export default function Garden({
             ✦{" "}
             {enabled ? (
               <>
-                <b data-growth-balance>{state.balance}</b> 学习积分
+                <b>{state.balance}</b> 学习积分
               </>
             ) : (
               "体验小屋"
@@ -756,10 +814,7 @@ export default function Garden({
                         aria-label={`拿起${item.name}，背包有 ${count} 份`}
                         disabled={busy || !count}
                         draggable={!busy && count > 0}
-                        onDragStart={(event) => {
-                          event.dataTransfer.setData(foodMime, id);
-                          setSelectedFood(id);
-                        }}
+                        onDragStart={(event) => dragFood(event, id)}
                         onDragEnd={() => setDragOver(false)}
                         onClick={() => chooseFood(id)}
                       >

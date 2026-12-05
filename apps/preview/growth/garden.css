@@ -645,7 +645,7 @@
   color: #df9b28;
   box-shadow: 0 4px 13px #675b2c30;
   transform: translate(-50%, -50%);
-  animation: snack-hover 1.6s ease-in-out infinite;
+  animation: catch-star-glow 1.6s ease-in-out infinite alternate;
   transition:
     left 0.3s,
     top 0.3s;
@@ -1201,6 +1201,16 @@
   }
   50% {
     margin-top: -7px;
+  }
+}
+@keyframes catch-star-glow {
+  from {
+    box-shadow: 0 4px 13px #675b2c30;
+  }
+  to {
+    box-shadow:
+      0 4px 18px #d89b4980,
+      0 0 0 5px #fff0ba75;
   }
 }
 @keyframes windmill {
@@ -1803,4 +1813,72 @@
 }
 .preview-app .companion-page .catch-star:active:not(:disabled) {
   transform: translate(-50%, -50%);
+}
+
+.pet-header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.625rem;
+}
+.pet-header-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid #ebe2bf;
+  border-radius: 999px;
+  background: #fff9e5;
+  color: #655022;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.pet-header-wallet b {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pet-feeding-tray {
+  background: #eff3e9;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.pet-feeding-tray p {
+  color: #48644e;
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+}
+.pet-feeding-tray > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.preview-app .pet-feeding-tray button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.5rem;
+  color: #315940;
+  font-size: 0.75rem;
+}
+.pet-feeding-tray button[draggable="true"] {
+  cursor: grab;
+}
+.pet-feeding-tray button span {
+  font-size: 1.25rem;
+}
+.pet-feeding-tray img {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+.preview-app .pet-feeding-tray button.see-pantry {
+  margin-top: 0.25rem;
+  min-height: 2rem;
+  padding-left: 0;
+  border-color: transparent;
+  background: transparent;
 }
