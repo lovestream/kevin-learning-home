@@ -1,0 +1,93 @@
+{
+  "scope": "english-durable-review-candidate-20261128",
+  "status": "PASS_LOCAL_SYNTHETIC",
+  "measurement": {
+    "baseHead": "ed018d58b3bb80d2706fd75c4711ecc2826c30f7",
+    "worktreeDirty": true,
+    "inputSha256": {
+      "packages/english/review.ts": "c07b206e1fd1ac147c61771b9b93f090d78722a78fd17af203516eccaa6362fe",
+      "packages/english/training.ts": "645aad8bc132bd6e1f098d51057770f4cc4b210a33298b5a6b0dce65d2ac8152",
+      "packages/english/contract.ts": "044f54a0746ad071f9276ae76755f17d955a9f9d039cd8bd3834e340f630ab0c",
+      "packages/records/english.ts": "7afe2568f5e1233e7172511691deb302f2ba677ed67af0cf961682a0841ae41c",
+      "packages/records/review.ts": "dc4ff644306f1b1fbe6ae91409f00b381aa9fd053a2704d2bc09435a38f58605",
+      "packages/records/summary.ts": "7fd39409534b2ef078426445ad9fc2b9b8e275170f2ac1b6819088dc6e6613f5",
+      "apps/family/server.ts": "0cf18b49cf989087affac8f3d65880f0099b57a2a2b416887df6b46009be5800",
+      "apps/family/main.tsx": "3068d1d6bf440f6dca9f2b3294ecb7cc312955556be52fdfa6f8ecf508ef8dc8",
+      "apps/family/EnglishRecords.tsx": "8180354d61b35e3fc334d07a6d5b6d207e042b596c6c6c651a50e490a0a1549a",
+      "apps/family/RecordsSummary.tsx": "7d334332b1a586711d023c5d20cc281368bdf173decd544a6c3a3c1975797c1e",
+      "apps/preview/english/English.tsx": "3a6c431a1cdb98b539147a758ac94306ec89cb7c6e851caddd1d118eaa376470",
+      "apps/preview/english/persistence.tsx": "20550444ff3e2afe3c0b30687ac6e647d7bc724a47d7bda9680f4e7f179eb155",
+      "apps/preview/english/word-quest.css": "468d2d424e8cced30b37aa55fc5f101b5e5b3cdeda497f15c1b084a4c5fe03a8",
+      "apps/preview/DesignShell.tsx": "537514c0427c05466744f70b6bd2dccea73ac9476a2dbd7af42665859aa75f52",
+      "scripts/local/family.ts": "ecb476fc8bf7204e1b0547165d6d23a3ccce875f834bcd479bb82dedc51e44aa",
+      "tests/records/english.test.ts": "59556475886fb7580e1da85146c81d59cb0f9027cd8a5ad4f618ac534a12571d",
+      "tests/records/english-http.test.ts": "71026e551a3a65fb6939c3f98867ead756bd8c5603a01801a1fa5da7e31bf83c",
+      "tests/records/english-browser.mjs": "02f4dec3d2606712109a2b6838f19b0455e141b43aeb1e3083add6ed72e0db4a",
+      ".github/workflows/private-records.yml": "0b44f78c819220d7c510b82c246de01dd9c63ea8914fe066bc57d32fcd8313f4"
+    }
+  },
+  "tests": {
+    "recordsNode": 44,
+    "englishNode": 25,
+    "sourcePython": 8,
+    "newBrowserWidths": [
+      390,
+      768,
+      1440
+    ],
+    "originalPrivateBrowserWidths": [
+      360,
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "anonymousEnglishFlows": 3,
+    "sprintAndMyWordsFlows": 3,
+    "robotPkFlows": 3,
+    "mathClassroomFlows": 210,
+    "mathPracticeTasks": 849,
+    "mathPracticeFlows": 84,
+    "mathLibraryFlows": 255
+  },
+  "invariants": [
+    "immutable-first-answer",
+    "assistance-survives-refresh",
+    "draft-saved-on-spa-departure",
+    "replay-original-revision-envelope",
+    "no-familiar-repeat-stage-farming",
+    "must-start-after-due",
+    "old-v1-v2-unknown-fields-and-wallet-preserved",
+    "sqlite-reopen",
+    "encrypted-restore-revokes-old-devices",
+    "stale-tab-409",
+    "parent-cannot-impersonate-child",
+    "source-spelling-oracle-on-restore",
+    "archive-workbook-and-sprint-before-replacement",
+    "post-answer-study-does-not-rewrite-history",
+    "due-list-refreshes-without-reloading-the-page",
+    "only-server-issued-due-trials-advance-existing-stages"
+  ],
+  "screenshotsAndTrace": ".evidence/records/english-browser (uploaded by private-records CI at the executed PR head)",
+  "deployment": {
+    "defaultOrigin": "http://127.0.0.1:38444/",
+    "defaultMode": "anonymous-page-memory",
+    "candidateOrigin": "http://127.0.0.1:38445/subjects/english",
+    "candidateMode": "explicit-new-family-setup-and-foreground-serve",
+    "realFamilyInitialized": false,
+    "authenticRecordsReadOrChanged": false,
+    "coinsIssued": 0,
+    "nasUsed": false
+  },
+  "unfinished": [
+    "original-weekly-check",
+    "cross-bank-lexeme-deduplication",
+    "favorites-mywords-wordpack-persistence",
+    "long-term-parent-teaching-report",
+    "family-background-cutover",
+    "authentic-record-dry-run-and-import",
+    "unified-rewards-and-pet-home",
+    "physical-iPad-and-Kevin-trial"
+  ],
+  "ci": "See PR38 current exact-head checks; local dirty measurements are not relabelled as a final-head CI run."
+}

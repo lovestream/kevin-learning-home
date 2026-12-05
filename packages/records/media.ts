@@ -5,9 +5,9 @@ import { AppError,sha256 } from "../contracts/index.ts";
 import type { Principal } from "./contracts.ts";
 import type { PrivateRecords } from "./service.ts";
 let active=0;
-async function image(bytes:Buffer):Promise<{bytes:Buffer;thumb:Buffer;width:number;height:number}> {
+async function image(bytes:Buffer,packMime?:string):Promise<{bytes:Buffer;thumb:Buffer;width:number;height:number}> {
   return await new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL("./image-worker.ts",import.meta.url),{workerData:bytes,resourceLimits:{maxOldGenerationSizeMb:48}});
+    const worker=new Worker(new URL("./image-worker.ts",import.meta.url),{workerData:packMime?{bytes,packMime}:bytes,resourceLimits:{maxOldGenerationSizeMb:48}});
     let done=false;
     const finish=(error?:Error,value?:{bytes:Uint8Array;thumb:Uint8Array;width:number;height:number})=>{
       if(done)return;done=true;clearTimeout(timer);void worker.terminate();
@@ -18,6 +18,14 @@ async function image(bytes:Buffer):Promise<{bytes:Buffer;thumb:Buffer;width:numb
     worker.on("exit",()=>{if(!done)finish(new AppError("IMAGE_INVALID",422));});
     worker.on("message",value=>value.error?finish(new AppError("IMAGE_INVALID",422)):finish(undefined,value));
   });
+}
+export async function normalizeWordPackImage(dataURL:string) {
+  const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/i.exec(dataURL);
+  if (!match || match[2].length > 32768) throw new AppError("IMAGE_INVALID",422);
+  if (active >= 2) throw new AppError("MEDIA_BUSY",429);
+  active++;
+  try { return (await image(Buffer.from(match[2],"base64"),match[1].toLowerCase())).bytes; }
+  finally { active--; }
 }
 async function audio(bytes:Buffer):Promise<{bytes:Buffer;duration:number}> {
   return await new Promise((resolve,reject)=>{

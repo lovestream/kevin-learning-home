@@ -1,0 +1,836 @@
+{
+  "format": "kevin-world-concept-seed",
+  "seedVersion": "1.0.0",
+  "status": "planning-draft",
+  "note": "用户认可的2026-11-30初始知识框架；非已审课程、非生产schema。域名/图标和ID为实现建议，概念ID冻结后不可重编号。每项需按WORLD-00/05补适用条件、反例、来源核验、类型与适龄课程再发布。WC-0049将事实表达微调为可核查的事实性主张；不将可核查等同已证实。",
+  "foundations": [
+    "需求",
+    "稀缺",
+    "利益",
+    "差异",
+    "信息",
+    "协作",
+    "规则",
+    "时间"
+  ],
+  "domains": [
+    {
+      "id": "human-nature",
+      "title": "人性与人的行为",
+      "childTitle": "人性的秘密",
+      "question": "人为什么会做出某种行为？",
+      "icon": "brain",
+      "order": 1
+    },
+    {
+      "id": "relationships",
+      "title": "人际关系与社会交往",
+      "childTitle": "友谊与交往",
+      "question": "人与人为什么能够建立并长期维持关系？",
+      "icon": "handshake",
+      "order": 2
+    },
+    {
+      "id": "communication",
+      "title": "表达、沟通与影响力",
+      "childTitle": "表达训练营",
+      "question": "如何让自己的思想和能力被别人理解？",
+      "icon": "messages-square",
+      "order": 3
+    },
+    {
+      "id": "economics",
+      "title": "金钱、经济与财富",
+      "childTitle": "金钱实验室",
+      "question": "财富是如何产生、流动和积累的？",
+      "icon": "coins",
+      "order": 4
+    },
+    {
+      "id": "career",
+      "title": "能力、职业与个人价值",
+      "childTitle": "职业体验馆",
+      "question": "一个人凭什么在社会中立足？",
+      "icon": "briefcase",
+      "order": 5
+    },
+    {
+      "id": "cooperation",
+      "title": "竞争、合作与博弈",
+      "childTitle": "合作竞技场",
+      "question": "当不同的人拥有不同目标时，会发生什么？",
+      "icon": "users",
+      "order": 6
+    },
+    {
+      "id": "institutions",
+      "title": "组织、权力与社会结构",
+      "childTitle": "社会运行中心",
+      "question": "为什么社会需要组织，为什么人与人的影响力不同？",
+      "icon": "building-2",
+      "order": 7
+    },
+    {
+      "id": "rules",
+      "title": "法律、规则与道德",
+      "childTitle": "规则研究所",
+      "question": "一个人为什么不能只按照自己的利益行动？",
+      "icon": "scale",
+      "order": 8
+    },
+    {
+      "id": "judgment",
+      "title": "信息、认知与独立判断",
+      "childTitle": "真相侦探局",
+      "question": "怎样判断别人告诉自己的事情是不是真的？",
+      "icon": "search",
+      "order": 9
+    },
+    {
+      "id": "decision",
+      "title": "决策、概率与风险",
+      "childTitle": "决策实验室",
+      "question": "在无法完全预知未来的情况下，如何作出选择？",
+      "icon": "git-fork",
+      "order": 10
+    },
+    {
+      "id": "growth",
+      "title": "时间、成长与长期主义",
+      "childTitle": "时间与成长",
+      "question": "为什么人与人的发展会随着时间逐渐产生差异？",
+      "icon": "hourglass",
+      "order": 11
+    },
+    {
+      "id": "self",
+      "title": "自我认识与独立人格",
+      "childTitle": "认识我自己",
+      "question": "理解社会之后，自己应该成为怎样的人？",
+      "icon": "compass",
+      "order": 12
+    }
+  ],
+  "concepts": [
+    {
+      "id": "WC-0001",
+      "version": "1.0.0",
+      "title": "需求驱动行为",
+      "domainIds": [
+        "human-nature"
+      ],
+      "corePrinciple": "理解一个人，首先要理解他想获得什么、害怕失去什么。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0002",
+      "version": "1.0.0",
+      "title": "广义利益",
+      "domainIds": [
+        "human-nature"
+      ],
+      "corePrinciple": "金钱、情感、认同、尊严、安全感、成就感都可能构成行为动力。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0003",
+      "version": "1.0.0",
+      "title": "激励改变行为",
+      "domainIds": [
+        "human-nature"
+      ],
+      "corePrinciple": "不仅要听一个人说什么，还要看他做这件事会得到什么。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0004",
+      "version": "1.0.0",
+      "title": "趋利避害",
+      "domainIds": [
+        "human-nature"
+      ],
+      "corePrinciple": "人倾向于获取收益、规避损失，但也可能为了信念和他人承担损失。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0005",
+      "version": "1.0.0",
+      "title": "有限理性",
+      "domainIds": [
+        "human-nature"
+      ],
+      "corePrinciple": "人并非完全理性，情绪、经验、认知偏差都会影响决策。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0006",
+      "version": "1.0.0",
+      "title": "个体差异",
+      "domainIds": [
+        "human-nature"
+      ],
+      "corePrinciple": "不要用自己的需求、价值观和思维方式去推断所有人。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0007",
+      "version": "1.0.0",
+      "title": "价值交换",
+      "domainIds": [
+        "relationships"
+      ],
+      "corePrinciple": "健康的关系通常能够为彼此提供某种价值，不限于物质。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0008",
+      "version": "1.0.0",
+      "title": "互惠原则",
+      "domainIds": [
+        "relationships"
+      ],
+      "corePrinciple": "长期单方面索取而缺乏回应，容易破坏关系。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0009",
+      "version": "1.0.0",
+      "title": "信任积累",
+      "domainIds": [
+        "relationships"
+      ],
+      "corePrinciple": "信任来自持续可靠的行为，而不是一次承诺。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0010",
+      "version": "1.0.0",
+      "title": "个人边界",
+      "domainIds": [
+        "relationships"
+      ],
+      "corePrinciple": "尊重别人，也有权拒绝不合理的要求。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0011",
+      "version": "1.0.0",
+      "title": "换位思考",
+      "domainIds": [
+        "relationships"
+      ],
+      "corePrinciple": "理解对方的立场、信息和需求，不等于必须认同对方。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0012",
+      "version": "1.0.0",
+      "title": "关系筛选",
+      "domainIds": [
+        "relationships"
+      ],
+      "corePrinciple": "不必让所有人喜欢自己，应选择值得信任、能够共同成长的人。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0013",
+      "version": "1.0.0",
+      "title": "能力与价值传递",
+      "domainIds": [
+        "communication"
+      ],
+      "corePrinciple": "拥有能力不等于别人能够认识到你的能力。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0014",
+      "version": "1.0.0",
+      "title": "表达是信息传递",
+      "domainIds": [
+        "communication"
+      ],
+      "corePrinciple": "表达的目的不是使用复杂语言，而是让对方准确理解。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0015",
+      "version": "1.0.0",
+      "title": "听懂比说完重要",
+      "domainIds": [
+        "communication"
+      ],
+      "corePrinciple": "沟通的结果取决于对方理解了什么，而不只是自己说了什么。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0016",
+      "version": "1.0.0",
+      "title": "观点需要证据",
+      "domainIds": [
+        "communication"
+      ],
+      "corePrinciple": "不能仅凭声音大、态度坚定或者身份权威证明自己正确。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0017",
+      "version": "1.0.0",
+      "title": "理解沟通对象",
+      "domainIds": [
+        "communication"
+      ],
+      "corePrinciple": "面对不同的人，需要采用不同的表达方式。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0018",
+      "version": "1.0.0",
+      "title": "谈判与共同利益",
+      "domainIds": [
+        "communication"
+      ],
+      "corePrinciple": "解决分歧不一定要说服或战胜对方，也可以寻找双方都能接受的方案。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0019",
+      "version": "1.0.0",
+      "title": "资源稀缺",
+      "domainIds": [
+        "economics"
+      ],
+      "corePrinciple": "选择获得一样东西，通常意味着放弃其他东西。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0020",
+      "version": "1.0.0",
+      "title": "机会成本",
+      "domainIds": [
+        "economics"
+      ],
+      "corePrinciple": "一项选择的成本，还包括因此放弃的最佳替代机会。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0021",
+      "version": "1.0.0",
+      "title": "价值创造",
+      "domainIds": [
+        "economics"
+      ],
+      "corePrinciple": "通过解决真实需求、改善效率或提供服务，可以创造经济价值。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0022",
+      "version": "1.0.0",
+      "title": "供给与需求",
+      "domainIds": [
+        "economics"
+      ],
+      "corePrinciple": "商品和服务的价格受到稀缺程度、需求和市场结构影响。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0023",
+      "version": "1.0.0",
+      "title": "分工与交换",
+      "domainIds": [
+        "economics"
+      ],
+      "corePrinciple": "不需要每个人掌握所有技能，专业化与合作能够提高效率。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0024",
+      "version": "1.0.0",
+      "title": "资产与时间",
+      "domainIds": [
+        "economics"
+      ],
+      "corePrinciple": "储蓄、投资、复利和风险管理影响长期财富积累。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0025",
+      "version": "1.0.0",
+      "title": "社会需求",
+      "domainIds": [
+        "career"
+      ],
+      "corePrinciple": "职业存在的基础是社会中有人需要某种服务或能力。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0026",
+      "version": "1.0.0",
+      "title": "能力稀缺性",
+      "domainIds": [
+        "career"
+      ],
+      "corePrinciple": "能够解决重要问题且相对稀缺的能力，通常具有较高经济价值。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0027",
+      "version": "1.0.0",
+      "title": "比较优势",
+      "domainIds": [
+        "career"
+      ],
+      "corePrinciple": "不需要在所有方面都比别人强，可以发展自己的相对优势。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0028",
+      "version": "1.0.0",
+      "title": "能力组合",
+      "domainIds": [
+        "career"
+      ],
+      "corePrinciple": "专业知识、表达、协作、判断与创造力可以相互增强。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0029",
+      "version": "1.0.0",
+      "title": "杠杆效应",
+      "domainIds": [
+        "career"
+      ],
+      "corePrinciple": "技术、工具、资本、组织可以放大个人能力。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0030",
+      "version": "1.0.0",
+      "title": "持续适应",
+      "domainIds": [
+        "career"
+      ],
+      "corePrinciple": "社会需求和技术不断改变，持续学习比掌握某项固定技能更重要。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0031",
+      "version": "1.0.0",
+      "title": "利益一致与冲突",
+      "domainIds": [
+        "cooperation"
+      ],
+      "corePrinciple": "人与人有时目标一致，有时会争夺有限资源。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0032",
+      "version": "1.0.0",
+      "title": "零和与非零和",
+      "domainIds": [
+        "cooperation"
+      ],
+      "corePrinciple": "有些竞争是一方所得对应另一方所失，有些合作可以共同获益。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0033",
+      "version": "1.0.0",
+      "title": "重复博弈",
+      "domainIds": [
+        "cooperation"
+      ],
+      "corePrinciple": "长期交往中，诚信和合作往往比一次占便宜更有价值。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0034",
+      "version": "1.0.0",
+      "title": "规则影响策略",
+      "domainIds": [
+        "cooperation"
+      ],
+      "corePrinciple": "同样的人在不同规则和激励条件下，可能采取不同的行为。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0035",
+      "version": "1.0.0",
+      "title": "集体行动困境",
+      "domainIds": [
+        "cooperation"
+      ],
+      "corePrinciple": "每个人都追求眼前利益，可能导致所有人最终受损。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0036",
+      "version": "1.0.0",
+      "title": "退出权与替代选择",
+      "domainIds": [
+        "cooperation"
+      ],
+      "corePrinciple": "拥有其他选择的人，通常更有能力拒绝不合理的条件。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0037",
+      "version": "1.0.0",
+      "title": "组织协作",
+      "domainIds": [
+        "institutions"
+      ],
+      "corePrinciple": "组织使许多人能够围绕共同目标完成个体无法完成的事情。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0038",
+      "version": "1.0.0",
+      "title": "权力来源",
+      "domainIds": [
+        "institutions"
+      ],
+      "corePrinciple": "权力可能来自制度授权、资源控制、专业能力、信息或者他人的信任。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0039",
+      "version": "1.0.0",
+      "title": "权责一致",
+      "domainIds": [
+        "institutions"
+      ],
+      "corePrinciple": "拥有决策权的人应承担相应责任。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0040",
+      "version": "1.0.0",
+      "title": "委托代理",
+      "domainIds": [
+        "institutions"
+      ],
+      "corePrinciple": "被委托办事的人与委托人的利益不一定完全一致。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0041",
+      "version": "1.0.0",
+      "title": "权力制约",
+      "domainIds": [
+        "institutions"
+      ],
+      "corePrinciple": "缺乏监督和约束的权力存在被滥用的风险。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0042",
+      "version": "1.0.0",
+      "title": "社会结构差异",
+      "domainIds": [
+        "institutions"
+      ],
+      "corePrinciple": "家庭资源、教育机会、地域、制度和个人努力共同影响人生发展。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0043",
+      "version": "1.0.0",
+      "title": "自由的边界",
+      "domainIds": [
+        "rules"
+      ],
+      "corePrinciple": "一个人的自由需要尊重其他人的权利和自由。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0044",
+      "version": "1.0.0",
+      "title": "契约精神",
+      "domainIds": [
+        "rules"
+      ],
+      "corePrinciple": "承诺和协议需要被认真对待，才能降低合作的不确定性。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0045",
+      "version": "1.0.0",
+      "title": "法律与道德",
+      "domainIds": [
+        "rules"
+      ],
+      "corePrinciple": "合法不一定合理，不违法也不代表所有行为都值得提倡。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0046",
+      "version": "1.0.0",
+      "title": "公平的多种含义",
+      "domainIds": [
+        "rules"
+      ],
+      "corePrinciple": "机会公平、程序公平、结果公平并不完全相同。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0047",
+      "version": "1.0.0",
+      "title": "公共利益",
+      "domainIds": [
+        "rules"
+      ],
+      "corePrinciple": "社会需要保护无法完全依靠个人利益交换维持的公共资源。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0048",
+      "version": "1.0.0",
+      "title": "权利与责任",
+      "domainIds": [
+        "rules"
+      ],
+      "corePrinciple": "享有权利，同时也应尊重他人权利并承担相应责任。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0049",
+      "version": "1.0.0",
+      "title": "事实与观点",
+      "domainIds": [
+        "judgment"
+      ],
+      "corePrinciple": "事实性主张可以尝试通过证据核查，观点包含个人判断和价值选择。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0050",
+      "version": "1.0.0",
+      "title": "信息不对称",
+      "domainIds": [
+        "judgment"
+      ],
+      "corePrinciple": "不同的人知道的信息不同，也可能选择性地提供信息。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0051",
+      "version": "1.0.0",
+      "title": "相关不等于因果",
+      "domainIds": [
+        "judgment"
+      ],
+      "corePrinciple": "两件事同时发生，不代表其中一件导致另一件。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0052",
+      "version": "1.0.0",
+      "title": "确认偏误",
+      "domainIds": [
+        "judgment"
+      ],
+      "corePrinciple": "人容易寻找支持自己已有观点的信息，忽视反对证据。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0053",
+      "version": "1.0.0",
+      "title": "权威不等于真理",
+      "domainIds": [
+        "judgment"
+      ],
+      "corePrinciple": "老师、专家、父母、媒体和AI都可能犯错。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0054",
+      "version": "1.0.0",
+      "title": "可修正性",
+      "domainIds": [
+        "judgment"
+      ],
+      "corePrinciple": "当可靠的新证据出现时，应愿意重新检查和调整自己的观点。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0055",
+      "version": "1.0.0",
+      "title": "不确定性",
+      "domainIds": [
+        "decision"
+      ],
+      "corePrinciple": "现实中的许多问题没有唯一答案，未来也无法被完全预测。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0056",
+      "version": "1.0.0",
+      "title": "概率思维",
+      "domainIds": [
+        "decision"
+      ],
+      "corePrinciple": "判断一件事不能只看可能发生什么，还要看发生的可能性。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0057",
+      "version": "1.0.0",
+      "title": "决策与结果分离",
+      "domainIds": [
+        "decision"
+      ],
+      "corePrinciple": "好决策可能产生坏结果，坏决策也可能因为运气获得好结果。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0058",
+      "version": "1.0.0",
+      "title": "沉没成本",
+      "domainIds": [
+        "decision"
+      ],
+      "corePrinciple": "已经无法收回的成本，不应成为继续错误选择的主要理由。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0059",
+      "version": "1.0.0",
+      "title": "安全边际",
+      "domainIds": [
+        "decision"
+      ],
+      "corePrinciple": "面对不确定性，应为错误判断和意外事件保留空间。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0060",
+      "version": "1.0.0",
+      "title": "可逆与不可逆",
+      "domainIds": [
+        "decision"
+      ],
+      "corePrinciple": "容易纠正的决定可以适当尝试，难以挽回的决定需要更加谨慎。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0061",
+      "version": "1.0.0",
+      "title": "时间不可再生",
+      "domainIds": [
+        "growth"
+      ],
+      "corePrinciple": "时间具有不可逆性，因此如何分配时间是一项重要选择。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0062",
+      "version": "1.0.0",
+      "title": "积累效应",
+      "domainIds": [
+        "growth"
+      ],
+      "corePrinciple": "知识、能力、健康、信用与财富都可能通过长期积累产生巨大变化。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0063",
+      "version": "1.0.0",
+      "title": "延迟满足",
+      "domainIds": [
+        "growth"
+      ],
+      "corePrinciple": "为了更重要的长期目标，有时需要放弃部分即时享受。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0064",
+      "version": "1.0.0",
+      "title": "反馈循环",
+      "domainIds": [
+        "growth"
+      ],
+      "corePrinciple": "行动、观察结果、发现问题、调整方法，是持续进步的基本过程。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0065",
+      "version": "1.0.0",
+      "title": "环境影响",
+      "domainIds": [
+        "growth"
+      ],
+      "corePrinciple": "家庭、朋友、习惯和信息环境会持续影响人的行为。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0066",
+      "version": "1.0.0",
+      "title": "路径依赖",
+      "domainIds": [
+        "growth"
+      ],
+      "corePrinciple": "过去的选择会影响未来可以选择的范围，但并不完全决定未来。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0067",
+      "version": "1.0.0",
+      "title": "自我价值",
+      "domainIds": [
+        "self"
+      ],
+      "corePrinciple": "一个人的价值不能完全由成绩、财富、职业或他人的评价决定。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0068",
+      "version": "1.0.0",
+      "title": "独立判断",
+      "domainIds": [
+        "self"
+      ],
+      "corePrinciple": "可以接受他人的意见，但不能把思考和判断完全交给别人。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0069",
+      "version": "1.0.0",
+      "title": "情绪与行为分离",
+      "domainIds": [
+        "self"
+      ],
+      "corePrinciple": "情绪可以自然产生，但人可以选择如何回应和行动。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0070",
+      "version": "1.0.0",
+      "title": "可控与不可控",
+      "domainIds": [
+        "self"
+      ],
+      "corePrinciple": "将主要精力放在自己能够影响的事情上，同时认识客观限制。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0071",
+      "version": "1.0.0",
+      "title": "自由与选择",
+      "domainIds": [
+        "self"
+      ],
+      "corePrinciple": "真正的独立不仅是按照自己的意愿行动，还包括承担选择的后果。",
+      "status": "draft"
+    },
+    {
+      "id": "WC-0072",
+      "version": "1.0.0",
+      "title": "人生意义",
+      "domainIds": [
+        "self"
+      ],
+      "corePrinciple": "社会成功不是人生唯一目标，人可以主动寻找自己认可的生活意义。",
+      "status": "draft"
+    }
+  ]
+}

@@ -321,8 +321,15 @@ export default function Practice({
       <p className="practice-notice">
         {withdrawn
           ? "撤去教具五题 · 先留首答再自查，解释由家长核对"
-          : "本页临时作答，刷新清空 · 不记成绩或积分"}
+          : journey.durable
+            ? "作答保存在家庭档案。符合条件的首答会计入成长积分。"
+            : "本页临时作答，刷新清空 · 不记成绩或积分"}
       </p>
+      {journey.points > 0 && (
+        <p role="status">
+          获得 {journey.points} 成长积分。 <a href="/growth">去成长家园</a>
+        </p>
+      )}
       <nav aria-label="五组练习" className="practice-groups">
         {groupsShown.map((g) => (
           <button
@@ -427,7 +434,11 @@ export default function Practice({
             ) : (
               <section className="practice-self-check">
                 <h4>先当一次自己的小老师</h4>
-                <p>首答仅在本页保留。可以修改上面的答案，再提交终答。</p>
+                <p>
+                  {journey.durable
+                    ? "首答已存入家庭档案，可以修改答案再提交。"
+                    : "首答仅在本页保留。可以修改上面的答案，再提交终答。"}
+                </p>
                 <details>
                   <summary>看看我的独立首答</summary>
                   <p>{readableAnswer(task, attempt.first)}</p>

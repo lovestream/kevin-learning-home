@@ -266,7 +266,8 @@ try {
     "parent-authority-lifecycle",
     { width: 1280, height: 900 },
     async (f) => {
-      await f.page.clock.install({ time: new Date() });
+      await f.page.clock.install({ time: new Date(f.now()) });
+      await f.page.clock.pauseAt(new Date(f.now()));
       await step("locked DTO never exposes learner metadata", async () => {
         await f.login(true);
         await noPrivate(f);
@@ -649,7 +650,10 @@ try {
     "late-parent-expiry-response",
     { width: 1280, height: 900 },
     async (f) => {
-      await f.page.clock.install({ time: new Date() });
+      await f.page.clock.install({ time: new Date(f.now()) });
+      // Explicitly advance both clocks; rendering/CI load must not consume the
+      // two-second pre-expiry window before the held response is requested.
+      await f.page.clock.pauseAt(new Date(f.now()));
       await f.login(true);
       await f.unlock();
       await step(

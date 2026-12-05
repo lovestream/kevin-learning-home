@@ -1,6 +1,9 @@
+import { worldPath } from "../../packages/world/rules.ts";
 import { lazy, Suspense } from "react";
 const ExplorePage = lazy(() => import("./explore/Explore.tsx"));
 const HomePage = lazy(() => import("./home/Home.tsx"));
+const GrowthPage = lazy(() => import("./growth/Garden.tsx"));
+const WorldPage = lazy(() => import("./world/World.tsx"));
 import { ExploreProvider } from "./explore/memory.tsx";
 const ReadingArticle = lazy(() => import("./reading/Article.tsx"));
 const DetectiveTraining = lazy(() => import("./DetectiveTraining.tsx"));
@@ -419,6 +422,7 @@ function App() {
         !(
           u.pathname === "/" ||
           u.pathname.startsWith("/subjects/math") ||
+          worldPath(u.pathname) ||
           u.pathname === "/explore" ||
           u.pathname.startsWith("/explore/")
         ) ||
@@ -445,7 +449,8 @@ function App() {
       : location.pathname.startsWith("/lesson/")
         ? decodeURIComponent(location.pathname.slice(8))
         : null,
-    print = location.pathname === "/math-paper-folding/print-templates.html";
+    print = location.pathname === "/math-paper-folding/print-templates.html",
+    world = worldPath(location.pathname);
   useEffect(() => {
     setError(false);
     setLesson(null);
@@ -507,6 +512,8 @@ function App() {
       <main id="main-content" className="reading-area" tabIndex={-1}>
         {learningMap &&
           location.pathname !== "/" &&
+          !world &&
+          location.pathname !== "/growth" &&
           !location.pathname.startsWith("/explore") && (
             <MapBreadcrumb
               map={learningMap}
@@ -514,7 +521,15 @@ function App() {
               title={lesson?.title}
             />
           )}
-        {error ? (
+        {location.pathname === "/growth" ? (
+          <Suspense fallback={<p role="status">正在打开成长家园…</p>}>
+            <GrowthPage />
+          </Suspense>
+        ) : world ? (
+          <Suspense fallback={<p role="status">正在打开认识世界…</p>}>
+            <WorldPage path={location.pathname} />
+          </Suspense>
+        ) : error ? (
           <section role="alert">
             <h1>课堂暂时无法确认</h1>
             <p>内容或资源校验未通过，请返回目录或联系维护者。</p>

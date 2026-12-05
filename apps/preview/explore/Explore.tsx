@@ -9,6 +9,7 @@ import {
   deterministicCoach,
   type CoachLevel,
 } from "../../../packages/explore/coach.ts";
+import worldIndex from "virtual:world-search";
 import { useExplore } from "./memory.tsx";
 import type { Catalog } from "../contract.ts";
 import "./explore.css";
@@ -635,9 +636,16 @@ function Workspace({
             const lesson = catalog.lessons.find(
               (l) => ref.subjectId === "math" && l.lessonId === ref.contentId,
             );
+            const world = ref.subjectId === "world"
+              ? worldIndex.find((entry) => entry.id === ref.contentId &&
+                  (!ref.optionalTaskId || entry.conceptId === ref.optionalTaskId))
+              : undefined;
             return (
               <div key={i}>
-                {lesson ? (
+                {world ? <>
+                  <a href={"/world/lessons/" + world.id}>回到认识世界：{world.title}</a>
+                  <small>关联版本 {ref.contentVersion}{ref.contentVersion !== world.contentVersion ? " · 当前课已更新" : ""}</small>
+                </> : lesson ? (
                   <>
                     <a href={"/subjects/math/lessons/" + lesson.lessonId}>
                       回到数学：{lesson.title}
@@ -674,7 +682,11 @@ export default function Explore({ catalog }: { catalog: Catalog }) {
   const active = projects.find((p) => p.projectId === id);
   // Only a catalog-verified content ID travels in the URL; learner input never does.
   const lesson = catalog.lessons.find((l) => l.lessonId === query.get("from"));
-  const refs: SubjectRef[] = lesson
+  const world = worldIndex.find((entry) => entry.id === query.get("fromWorld"));
+  const refs: SubjectRef[] = world ? [{
+    subjectId: "world", contentId: world.id, contentVersion: world.contentVersion,
+    optionalTaskId: world.conceptId, relationship: "investigates",
+  }] : lesson
     ? [
         {
           subjectId: "math",
@@ -755,7 +767,12 @@ export default function Explore({ catalog }: { catalog: Catalog }) {
                   从数学课堂「{lesson.title}」接着想。问题由你来写。
                 </p>
               )}
-              {query.has("from") && !lesson && (
+              {world && (
+                <p className="linked-lesson">
+                  从认识世界「{world.title}」接着想。写下你愿意亲自观察的问题。
+                </p>
+              )}
+              {((query.has("from") && !lesson) || (query.has("fromWorld") && !world)) && (
                 <p role="alert">关联课程不可用，仍然可以自由提问。</p>
               )}
               <Composer refs={refs} onCreated={go} />

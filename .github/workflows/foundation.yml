@@ -17,6 +17,7 @@ on:
         codex/explore-01-preview,
         codex/home-navigation,
         codex/explore-02-records,
+        codex/english-full,
       ]
   pull_request:
     branches:
@@ -27,6 +28,7 @@ on:
         codex/math-full-03-capabilities,
         codex/explore-01-preview,
         codex/home-navigation,
+        codex/explore-02-records,
       ]
 permissions:
   contents: read
@@ -53,6 +55,13 @@ jobs:
           fc-cache -f ~/.local/share/fonts/klh-ci
       - name: NAS gate controller syntax only (no NAS connection)
         run: python3 tests/nas-gate/check-probes.py
+      - name: Local launcher ownership and readiness (no host service installation)
+        run: |
+          node --test tests/local/service.test.mjs tests/local/mac-bootstrap.test.mjs
+          node --check tests/local/lifecycle.mjs
+          node --check tests/local/family-lifecycle.mjs
+          node --check tests/local/browser.mjs
+          node --check tests/local/layout-browser.mjs
       - name: Trial tooling offline checks (no NAS access)
         run: |
           python3 -m py_compile infra/trial/controller.py
@@ -94,16 +103,22 @@ jobs:
       - run: node scripts/verify.ts
       - name: MATH-FULL-01 content-only preview and all 70 classrooms (no NAS access)
         run: |
+          set -euo pipefail
           npm run build:math-preview
-          python3 scripts/math-full-01/check.py
           node --test --test-concurrency=1 tests/math-full-01/*.test.*
           node tests/math-full-01/navigation.mjs
           node tests/math-full-01/browser.mjs --checkpoint
           node tests/math-full-01/browser.mjs
-          node --test tests/math-full-02/practice.test.mjs
+          node scripts/math-full-01/archive.mjs
+          python3 scripts/math-full-01/check.py
+          node --test --test-name-pattern='all 849 authored golden answers' tests/math-full-02/practice.test.mjs
           node tests/math-full-02/browser.mjs
-          node --test tests/math-full-remainder/library.test.mjs
+          node scripts/math-full-02/archive.mjs
+          node --test tests/math-full-02/practice.test.mjs
+          node --test --test-name-pattern='all 432 legacy questions' tests/math-full-remainder/library.test.mjs
           node tests/math-full-remainder/browser.mjs
+          node scripts/math-full-03/archive.mjs
+          node --test tests/math-full-remainder/library.test.mjs
       - name: Explore contracts and real browser privacy/flow checks
         run: |
           node --test tests/explore/*.test.ts
@@ -112,6 +127,26 @@ jobs:
         run: |
           node --test tests/home/*.test.ts
           node tests/home/browser.mjs
+      - name: World content validation and five-width sample browser
+        run: |
+          node scripts/world/content.ts check
+          node --test tests/world/*.test.ts
+          node tests/world/browser.mjs
+      - name: World sample browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-sample-browser
+          path: .evidence/world/
+          if-no-files-found: ignore
+      - name: English synthetic source boundary and real three-width browser
+        run: |
+          npm run test:english
+          python3 -m unittest discover -s tests/english -p 'test_*.py' -v
+          npm run test:english:browser
+          node tests/english/extras-browser.mjs
+      - name: Local robot PK timing, wrong-first, lost-response retry and result evidence
+        run: node tests/english/pk-browser.mjs
       - name: Compose 1.28.5 parser compatibility (no daemon or service start)
         run: |
           curl --fail --location --silent --show-error https://github.com/docker/compose/releases/download/1.28.5/docker-compose-Linux-x86_64 -o /tmp/klh-compose-v1
