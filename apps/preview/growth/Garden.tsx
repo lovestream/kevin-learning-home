@@ -63,19 +63,25 @@ const classicImages = {
 };
 const voiceLines: Partial<Record<PetId, { text: string; file: string }[]>> = {
   dongdong: [
+    { text: "DongDong 是你的冬日暖羊咩！", file: "dongdong-winter-lamb.mp3" },
     { text: "今天也会有好事发生咩！", file: "dongdong-good-day.mp3" },
     { text: "DongDong 今天也很喜欢你咩！", file: "dongdong-likes-you.mp3" },
     { text: "可以给 DongDong 买个冰淇淋咩？", file: "dongdong-icecream.mp3" },
+    { text: "DongDong 爱吃冰咩！", file: "dongdong-loves-ice.mp3" },
+    { text: "DongDong 很有主见的咩！", file: "dongdong-own-mind.mp3" },
   ],
   honey: [
     { text: "勤劳的小蜜蜂来了咩！", file: "honey-hello.mp3" },
     { text: "变成小蜜蜂，也很喜欢你咩！", file: "honey-likes-you.mp3" },
+    { text: "你和蜜糖一样甜呢！", file: "honey-sweet.mp3" },
+    { text: "DongDong 给你采了一枝花。", file: "honey-flower.mp3" },
   ],
   ducky: [
     { text: "做 DongDong 的旅行搭子咩？", file: "ducky-travel.mp3" },
     { text: "门前大桥下，游过一群咩～", file: "ducky-bridge.mp3" },
     { text: "DongDong 在蛋仔岛有很多好朋友呢～", file: "ducky-friends.mp3" },
     { text: "太阳公公把我热化了咩！", file: "ducky-sun.mp3" },
+    { text: "无论做什么，都不许放弃咩！", file: "ducky-keep-going.mp3" },
   ],
 };
 const tabs = [

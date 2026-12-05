@@ -70,7 +70,9 @@ try {
       const pet=page.getByRole("button",{name:"摸摸咚咚羊"});
       if(installed.available){
         await expect(pet.locator("img")).toHaveAttribute("src","/pet-media/dongdong.png");
-        const clip=page.waitForResponse(r=>r.url().endsWith("/pet-media/dongdong-good-day.mp3")&&r.ok());
+        const firstClip=installed.clips?.includes("dongdong-winter-lamb.mp3")
+          ? "dongdong-winter-lamb.mp3" : "dongdong-good-day.mp3";
+        const clip=page.waitForResponse(r=>r.url().endsWith("/pet-media/"+firstClip)&&r.ok());
         await pet.click();
         assert.equal((await clip).headers()["content-type"],"audio/mpeg");
         await expect.poll(()=>page.locator("audio").evaluate(a=>a.currentTime)).toBeGreaterThan(0);
@@ -81,7 +83,7 @@ try {
         await expect(page.getByRole("button",{name:"播放角色原声"})).toBeDisabled();
       }else{
         await pet.click();
-        await expect(page.getByText("今天也会有好事发生咩！")).toBeVisible();
+        await expect(page.locator(".companion-bubble")).toHaveText("DongDong 是你的冬日暖羊咩！");
       }
       await page.getByRole("button",{name:"一起接星星"}).click();
       for(let star=1;star<=5;star++)
