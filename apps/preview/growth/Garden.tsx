@@ -65,9 +65,18 @@ const voiceLines: Partial<Record<PetId, { text: string; file: string }[]>> = {
   dongdong: [
     { text: "今天也会有好事发生咩！", file: "dongdong-good-day.mp3" },
     { text: "DongDong 今天也很喜欢你咩！", file: "dongdong-likes-you.mp3" },
+    { text: "可以给 DongDong 买个冰淇淋咩？", file: "dongdong-icecream.mp3" },
   ],
-  honey: [{ text: "勤劳的小蜜蜂来了咩！", file: "honey-hello.mp3" }],
-  ducky: [{ text: "做 DongDong 的旅行搭子咩？", file: "ducky-travel.mp3" }],
+  honey: [
+    { text: "勤劳的小蜜蜂来了咩！", file: "honey-hello.mp3" },
+    { text: "变成小蜜蜂，也很喜欢你咩！", file: "honey-likes-you.mp3" },
+  ],
+  ducky: [
+    { text: "做 DongDong 的旅行搭子咩？", file: "ducky-travel.mp3" },
+    { text: "门前大桥下，游过一群咩～", file: "ducky-bridge.mp3" },
+    { text: "DongDong 在蛋仔岛有很多好朋友呢～", file: "ducky-friends.mp3" },
+    { text: "太阳公公把我热化了咩！", file: "ducky-sun.mp3" },
+  ],
 };
 const tabs = [
   { id: "bag", title: "零食背包", icon: Gift },
@@ -200,6 +209,10 @@ export default function Garden({
   const [speech, setSpeech] = useState(pet.line as string);
   const [audioMode, setAudioMode] = useState(false);
   const [media, setMedia] = useState(false);
+  const [availableClips, setAvailableClips] = useState<string[]>([]);
+  const localLines = voiceLines[active]?.filter(({ file }) =>
+    availableClips.includes(file),
+  );
   const [audioStatus, setAudioStatus] = useState("");
   const [showTray, setShowTray] = useState(false);
   const [selectedFood, setSelectedFood] = useState<TreatId | null>(null);
@@ -224,6 +237,7 @@ export default function Garden({
         if (result?.available && !controller.signal.aborted) {
           setMedia(true);
           setAudioMode(true);
+          if (Array.isArray(result.clips)) setAvailableClips(result.clips);
         }
       })
       .catch(() => {});
@@ -254,8 +268,8 @@ export default function Garden({
   }
 
   function speak() {
-    const lines = voiceLines[active];
-    if (!lines) {
+    const lines = media ? localLines : voiceLines[active];
+    if (!lines?.length) {
       setSpeech(pet.line);
       return;
     }
@@ -481,7 +495,7 @@ export default function Garden({
             <p role="status" aria-live="polite">
               {speech}
             </p>
-            {media && voiceLines[active] && (
+            {!!localLines?.length && (
               <button
                 type="button"
                 aria-label="播放角色原声"
@@ -627,7 +641,9 @@ export default function Garden({
               aria-expanded={showTray}
               aria-controls="pet-feeding-tray"
               onClick={() => {
-                setSpeech(`我最喜欢${treats[pet.favorite].name}，你想喂我什么呀？`);
+                setSpeech(
+                  `我最喜欢${treats[pet.favorite].name}，你想喂我什么呀？`,
+                );
                 setShowTray(!showTray);
               }}
             >

@@ -313,7 +313,19 @@ export async function startPreview({
     if (pathname.startsWith(mediaPath)) {
       const name = pathname.slice(mediaPath.length);
       if (name === "index.json") {
-        send(200, JSON.stringify({ available: petMedia.size > 0 }));
+        send(
+          200,
+          JSON.stringify({
+            available: petMedia.size > 0,
+            ...(petMedia.size
+              ? {
+                  clips: [...petMedia.keys()].filter((file) =>
+                    file.endsWith(".mp3"),
+                  ),
+                }
+              : {}),
+          }),
+        );
         return;
       }
       const bytes = petMedia.get(name);

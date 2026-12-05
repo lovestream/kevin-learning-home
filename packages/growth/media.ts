@@ -7,19 +7,23 @@ export const mediaPath = "/pet-media/";
 export const mediaFolder = ".local-runtime/pet-media";
 
 export function readPetMedia(directory: string, legacyTree = false) {
-  return new Map(
-    manifest.assets.map(({ file, sha256 }) => {
-      const name = file.split("/").at(-1)!;
-      const path = join(directory, legacyTree ? file : name);
+  const media = new Map<string, Buffer>();
+  for (const asset of manifest.assets) {
+    const name = asset.file.split("/").at(-1)!;
+    const path = join(directory, legacyTree ? asset.file : name);
+    try {
       const stat = lstatSync(path);
       if (!stat.isFile() || stat.size > 1024 * 1024)
         throw Error("蛋仔素材文件无效：" + name);
       const bytes = readFileSync(path);
-      if (createHash("sha256").update(bytes).digest("hex") !== sha256)
+      if (createHash("sha256").update(bytes).digest("hex") !== asset.sha256)
         throw Error("蛋仔素材校验未通过：" + name);
-      return [name, bytes];
-    }),
-  );
+      media.set(name, bytes);
+    } catch (error) {
+      if (!("optional" in asset && asset.optional)) throw error;
+    }
+  }
+  return media;
 }
 
 export function loadLocalPetMedia(root: string) {
