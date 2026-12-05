@@ -913,8 +913,9 @@
   position: relative;
   display: grid;
   place-items: center;
+  overflow: hidden;
 }
-.friend-card-art > span {
+.friend-card-title {
   position: absolute;
   top: 13px;
   left: 15px;
@@ -923,7 +924,10 @@
   color: #6c805c;
 }
 .friend-card-art .pet-image {
+  width: min(172px, 85%);
+  height: 172px;
   margin-top: 12px;
+  pointer-events: none;
   transition: transform 0.25s;
 }
 .real-friends article:hover .pet-image {

@@ -631,7 +631,9 @@ export default function Garden({
                 setShowTray(!showTray);
               }}
             >
-              <span className="action-emoji">🍦</span>
+              <span className="action-emoji" aria-hidden="true">
+                🍦
+              </span>
               <span>喂点好吃的</span>
             </button>
             <button disabled={playing || busy} onClick={startPlay}>
@@ -866,7 +868,7 @@ export default function Garden({
                       data-character={id}
                     >
                       <div className="friend-card-art">
-                        <span>{fixed.title}</span>
+                        <span className="friend-card-title">{fixed.title}</span>
                         <Portrait pet={id} media={media} />
                       </div>
                       <div className="friend-card-info">

@@ -282,8 +282,8 @@ try {
         page.getByRole("heading", { name: "今天，你好奇什么？" }),
       ).toBeVisible();
       assert.equal(await page.locator("#learning-navigation:not([hidden])").count(), 0);
-      await expect(page.locator("#learning-navigation .panel-subjects")).toContainText(
-        "成长家园 · 待接入",
+      await expect(page.locator('#learning-navigation .panel-subjects a[href="/growth"]')).toHaveText(
+        "蛋仔家园",
       );
     } else
       await page
