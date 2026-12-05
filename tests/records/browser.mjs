@@ -66,14 +66,44 @@ try {
       await page.goto(app.origin+"/growth");
       const wallet=page.locator("[data-growth-balance]");
       await expect(wallet).toHaveText("6");
-      const berry=page.locator(".garden-goods article").filter({has:page.getByRole("heading",{name:"莓果",exact:true})});
+      const installed=await (await page.request.get(app.origin+"/pet-media/index.json")).json();
+      const pet=page.getByRole("button",{name:"摸摸咚咚羊"});
+      if(installed.available){
+        await expect(pet.locator("img")).toHaveAttribute("src","/pet-media/dongdong.png");
+        const clip=page.waitForResponse(r=>r.url().endsWith("/pet-media/dongdong-good-day.mp3")&&r.ok());
+        await pet.click();
+        assert.equal((await clip).headers()["content-type"],"audio/mpeg");
+        await expect.poll(()=>page.locator("audio").evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+        const slice=await page.request.get(app.origin+"/pet-media/dongdong-likes-you.mp3",{headers:{range:"bytes=0-9"}});
+        assert.equal(slice.status(),206);
+        assert.equal((await slice.body()).length,10);
+        await page.getByRole("button",{name:"关闭宠物声音"}).click();
+        await expect(page.getByRole("button",{name:"播放角色原声"})).toBeDisabled();
+      }else{
+        await pet.click();
+        await expect(page.getByText("今天也会有好事发生咩！")).toBeVisible();
+      }
+      await page.getByRole("button",{name:"一起接星星"}).click();
+      for(let star=1;star<=5;star++)
+        await page.getByRole("button",{name:`接住第 ${star} 颗星星`}).click();
+      await expect(page.getByText(/五颗星星都接住啦/)).toBeVisible();
+      await expect(wallet).toHaveText("6");
+      const berry=page.locator(".snack-grid article").filter({has:page.getByRole("heading",{name:"莓果",exact:true})});
       await berry.getByRole("button",{name:"2 积分兑换"}).click();
       await expect(wallet).toHaveText("4");
-      await berry.getByRole("button",{name:"喂泡泡"}).click();
-      await expect(page.getByText(/一起吃过 1 份点心/)).toBeVisible();
+      await berry.getByRole("button",{name:"拿起莓果，背包有 1 份"}).dragTo(pet);
+      const meals=page.getByText(/一起吃过\s*1\s*份点心/);
+      await expect(meals).toBeVisible();
       await page.reload();
-      await expect(page.getByText(/一起吃过 1 份点心/)).toBeVisible();
+      await expect(meals).toBeVisible();
       await expect(wallet).toHaveText("4");
+      await page.getByRole("tab",{name:"伙伴图鉴"}).click();
+      await expect(page.getByRole("heading",{name:"蜜蜂 DongDong"})).toBeVisible();
+      await expect(page.getByRole("heading",{name:"鸭鸭 DongDong"})).toBeVisible();
+      await page.getByRole("tab",{name:"布置小屋"}).click();
+      await expect(page.getByRole("button",{name:/星夜小屋/})).toBeDisabled();
+      await page.getByRole("tab",{name:"我们的回忆"}).click();
+      await expect(page.getByText("咚咚羊吃了莓果")).toBeVisible();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       await page.screenshot({path:out+"/growth-1440.png",fullPage:true});
       await page.goto(app.origin+"/explore");

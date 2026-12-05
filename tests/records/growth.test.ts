@@ -8,6 +8,7 @@ import { PrivateEnglish } from "../../packages/records/english.ts";
 import { PrivateWorld } from "../../packages/records/world.ts";
 import { RecordsDatabase } from "../../packages/records/database.ts";
 import { PrivateRecords } from "../../packages/records/service.ts";
+import { placedDecorations } from "../../packages/growth/catalog.ts";
 import {
   restoreArchive,
   snapshotArchive,
@@ -309,6 +310,72 @@ test("invalid first result cannot earn later, Shanghai cap applies across subjec
     now += 20 * 60_000;
     assert.equal(score("math", "too-many"), 0);
     assert.equal(score("math", "new-day"), 2);
+  } finally {
+    f.close();
+  }
+});
+
+test("the original cottage keeps earlier points, pets, food and furnishings when new options are used", async () => {
+  const f = await fixture();
+  try {
+    const at = "2026-12-04T04:00:00.000Z";
+    f.records.fact(
+      "legacy-growth-state",
+      f.learnerId,
+      "growth",
+      "home",
+      7,
+      {
+        id: randomUUID(),
+        delta: 0,
+        label: "合成旧小屋",
+        kind: "decorate",
+        day: "2026-12-04",
+        at,
+        state: {
+          version: 1,
+          revision: 7,
+          enabled: true,
+          balance: 172,
+          active: "bubble",
+          friends: { bubble: { xp: 60, meals: 20 } },
+          pantry: { berry: 2 },
+          furnishings: ["plant"],
+          decoration: "plant",
+        },
+      },
+      at,
+    );
+    const g = new PrivateGrowth(f.records);
+    const read = () => g.view(f.child, f.learnerId).state;
+    const child = (action: object) =>
+      g.dispatch(f.child, f.learnerId, {
+        requestId: randomUUID(),
+        expectedRevision: read().revision,
+        ...action,
+      });
+    assert.deepEqual(placedDecorations(read()), ["plant"]);
+    child({ kind: "adopt", petId: "dongdong" });
+    assert.equal(read().balance, 172);
+    child({ kind: "adopt", petId: "honey" });
+    assert.equal(read().balance, 12);
+    assert.throws(
+      () => child({ kind: "adopt", petId: "ducky" }),
+      /GROWTH_BALANCE/,
+    );
+    child({ kind: "scene", sceneId: "sunset" });
+    assert.throws(
+      () => child({ kind: "scene", sceneId: "starlight" }),
+      /GROWTH_SCENE_LOCKED/,
+    );
+    child({ kind: "decorate", decorationId: "flowers", placed: true });
+    child({ kind: "decorate", decorationId: "flowers", placed: false });
+    child({ kind: "decorate", decorationId: "flowers", placed: true });
+    assert.deepEqual(placedDecorations(read()), ["plant", "flowers"]);
+    assert.equal(read().scene, "sunset");
+    assert.equal(read().balance, 2);
+    assert.deepEqual(read().friends.bubble, { xp: 60, meals: 20 });
+    assert.equal(read().pantry.berry, 2);
   } finally {
     f.close();
   }

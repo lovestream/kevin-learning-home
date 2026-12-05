@@ -171,7 +171,7 @@ function SubjectNavigation({ panel = false }: { panel?: boolean }) {
         .filter((s) => !s.available)
         .map((s) => (
           <span key={s.id} aria-disabled="true">
-            {s.id === "english" ? "英语 · 待迁入" : "成长家园 · 待接入"}
+            {s.id === "english" ? "英语 · 待迁入" : "蛋仔家园 · 待接入"}
           </span>
         ))}
     </nav>
@@ -269,7 +269,7 @@ export default function DesignShell({
     growth = location.pathname === "/growth";
   const currentSpace =
     location.pathname === "/growth"
-      ? "成长家园"
+      ? "蛋仔家园"
       : world
         ? "认识世界"
         : explore
@@ -374,10 +374,10 @@ export default function DesignShell({
             ))}
           </nav>
         ) : growth ? (
-          <nav className="pathways" aria-label="成长家园导航">
+          <nav className="pathways" aria-label="蛋仔家园导航">
             <a href="#garden-friends">
               <MathIcon name="heart" />
-              <span>我的伙伴</span>
+              <span>小屋和背包</span>
             </a>
             <a href="#garden-rules">
               <MathIcon name="book" />

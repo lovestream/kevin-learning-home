@@ -55,7 +55,7 @@ function App() {
   const mode=(child??parent)?.synthetic===false?"private":"synthetic-private";
   if(location.pathname==="/growth") return <DesignShell recordMode={mode}>
     <main id="main-content" className="reading-area" tabIndex={-1}>
-      <Suspense fallback={<p role="status">正在打开成长家园…</p>}>
+      <Suspense fallback={<p role="status">正在打开蛋仔家园…</p>}>
         <ChildGrowth key={child?.learners[0]?.id ?? "preview"} session={child} onDenied={denied}/>
       </Suspense>
     </main>

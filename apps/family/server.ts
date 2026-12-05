@@ -55,7 +55,7 @@ export async function startFamily(options:{root?:string;directory:string;synthet
   let preview:Awaited<ReturnType<typeof startPreview>>;
   try {
     if(options.requireConfigured&&(!records.access.configured()||!english))throw new AppError("LOCAL_FAMILY_SETUP_REQUIRED",503);
-    rebuildAllReviewIndexes(store);preview=await startPreview({root,enabled:true,port:0,...(options.englishContent?{englishContent:options.englishContent}:{})});
+    rebuildAllReviewIndexes(store);preview=await startPreview({root,enabled:true,port:0,localPetMedia:mode==="loopback-development",...(options.englishContent?{englishContent:options.englishContent}:{})});
   }catch(e){store.close();throw e;}
   const previewPort=(preview.address() as {port:number}).port;
   const server=http.createServer(async(req,res)=>{
@@ -193,6 +193,7 @@ export async function startFamily(options:{root?:string;directory:string;synthet
       const headers:Record<string,string>={host:"127.0.0.1:"+previewPort};
       if(req.headers.origin)headers.origin="http://127.0.0.1:"+previewPort;
       if(req.headers["content-type"])headers["content-type"]=req.headers["content-type"];
+      if(path.startsWith("/pet-media/")&&req.headers.range)headers.range=req.headers.range;
       const proxied=http.request({hostname:"127.0.0.1",port:previewPort,path:req.url,method:req.method,headers},r=>{res.writeHead(r.statusCode??502,r.headers);r.pipe(res);});
       proxied.on("error",()=>{if(!res.headersSent)send(502,{error:"CONTENT_UNAVAILABLE"});else res.destroy();});req.pipe(proxied);
     } catch(e) {

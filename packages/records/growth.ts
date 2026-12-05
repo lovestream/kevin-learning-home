@@ -7,7 +7,10 @@ import {
   decorations,
   initialGrowth,
   pets,
+  placedDecorations,
   rewardValues,
+  scenes,
+  sceneUnlocked,
   treats,
   type GrowthCandidate,
   type GrowthEntry,
@@ -20,9 +23,12 @@ import type { WorldObservation } from "../world/record.ts";
 import type { Principal } from "./contracts.ts";
 import type { PrivateRecords } from "./service.ts";
 
-const petId = z.enum(["bubble", "sprout", "nova"]);
-const treatId = z.enum(["berry", "leaf", "cookie"]);
-const decorationId = z.enum(["plant", "lantern"]);
+const petId = z.enum(Object.keys(pets) as (keyof typeof pets)[]);
+const treatId = z.enum(Object.keys(treats) as (keyof typeof treats)[]);
+const decorationId = z.enum(
+  Object.keys(decorations) as (keyof typeof decorations)[],
+);
+const sceneId = z.enum(Object.keys(scenes) as (keyof typeof scenes)[]);
 const base = {
   requestId: z.uuid(),
   expectedRevision: z.number().int().nonnegative(),
@@ -33,7 +39,13 @@ const command = z.discriminatedUnion("kind", [
   z.strictObject({ ...base, kind: z.literal("select"), petId }),
   z.strictObject({ ...base, kind: z.literal("buy"), treatId }),
   z.strictObject({ ...base, kind: z.literal("feed"), treatId, petId }),
-  z.strictObject({ ...base, kind: z.literal("decorate"), decorationId }),
+  z.strictObject({
+    ...base,
+    kind: z.literal("decorate"),
+    decorationId,
+    placed: z.boolean().optional(),
+  }),
+  z.strictObject({ ...base, kind: z.literal("scene"), sceneId }),
   z.strictObject({
     ...base,
     kind: z.literal("review"),
@@ -331,7 +343,8 @@ export class PrivateGrowth {
           case "enable":
             requireCondition(!s.enabled, "GROWTH_ENABLED");
             s.enabled = true;
-            entry.label = "开启成长家园 · 泡泡加入";
+            if (s.active === "dongdong") s.pantry.icecream = 1;
+            entry.label = "开启蛋仔家园 · " + pets[s.active].name + "加入";
             break;
           case "adopt":
             requireCondition(!s.friends[c.petId], "GROWTH_ALREADY_OWNED");
@@ -362,13 +375,32 @@ export class PrivateGrowth {
             entry.label = pets[c.petId].name + "吃了" + treats[c.treatId].name;
             break;
           }
-          case "decorate":
-            if (!s.furnishings.includes(c.decorationId)) {
-              s.furnishings.push(c.decorationId);
-              entry.delta = -decorations[c.decorationId].price;
+          case "decorate": {
+            const id = c.decorationId;
+            const placed = new Set(placedDecorations(s));
+            if (c.placed === false) {
+              requireCondition(placed.delete(id), "GROWTH_ITEM_NOT_PLACED");
+              entry.label = "收起" + decorations[id].name;
+              if (s.decoration === id) s.decoration = null;
+            } else {
+              if (!s.furnishings.includes(id)) {
+                s.furnishings.push(id);
+                entry.delta = -decorations[id].price;
+              }
+              placed.add(id);
+              s.decoration = id;
+              entry.label = "布置" + decorations[id].name;
             }
-            s.decoration = c.decorationId;
-            entry.label = "布置" + decorations[c.decorationId].name;
+            s.placed = [...placed];
+            break;
+          }
+          case "scene":
+            requireCondition(
+              sceneUnlocked(s, c.sceneId),
+              "GROWTH_SCENE_LOCKED",
+            );
+            s.scene = c.sceneId;
+            entry.label = "换到" + scenes[c.sceneId].name;
             break;
           case "review": {
             const candidate = this.candidates(principal, learner).find(

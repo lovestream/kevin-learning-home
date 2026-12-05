@@ -20,9 +20,14 @@ import { join, dirname, extname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadContent, hash } from "./content.ts";
 import { runtimeBoundary, type PreviewRuntime } from "./runtime.ts";
+import {
+  audioRange,
+  loadLocalPetMedia,
+  mediaPath,
+} from "../../packages/growth/media.ts";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const CSP =
-  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 const mimes: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -37,17 +42,23 @@ export async function startPreview({
   port = 4179,
   enabled = false,
   englishContent,
+  localPetMedia = false,
   ...runtime
 }: {
   root?: string;
   port?: number;
   enabled?: boolean;
   englishContent?: EnglishContent;
+  localPetMedia?: boolean;
 } & PreviewRuntime = {}) {
   if (!enabled) throw Error("EXPLICIT_CONTENT_PREVIEW_ENABLE_REQUIRED");
   if (!Number.isInteger(port) || port < 0 || port > 65535)
     throw Error("INVALID_PREVIEW_PORT");
   const boundary = runtimeBoundary(runtime);
+  const petMedia =
+    localPetMedia && !boundary.origin
+      ? loadLocalPetMedia(root)
+      : new Map<string, Buffer>();
   const { catalog, lessons, learningMap } = loadContent(root),
     dist = join(root, "apps/preview/dist");
   const seal = JSON.parse(readFileSync(join(dist, "seal.json"), "utf8")) as {
@@ -297,6 +308,49 @@ export async function startPreview({
       pathname = new URL(req.url ?? "/", "http://" + host).pathname;
     } catch {
       send(400, '{"error":"INVALID_PATH"}');
+      return;
+    }
+    if (pathname.startsWith(mediaPath)) {
+      const name = pathname.slice(mediaPath.length);
+      if (name === "index.json") {
+        send(200, JSON.stringify({ available: petMedia.size > 0 }));
+        return;
+      }
+      const bytes = petMedia.get(name);
+      if (!bytes) {
+        send(404, '{"error":"PET_MEDIA_NOT_AVAILABLE"}');
+        return;
+      }
+      if (!name.endsWith(".mp3")) {
+        send(200, bytes, "image/png");
+        return;
+      }
+      const range = req.headers.range;
+      const span = range ? audioRange(range, bytes.length) : undefined;
+      const audioHeaders = {
+        ...headers,
+        "Content-Type": "audio/mpeg",
+        "Accept-Ranges": "bytes",
+      };
+      if (range && !span) {
+        res
+          .writeHead(416, {
+            ...audioHeaders,
+            "Content-Range": "bytes */" + bytes.length,
+          })
+          .end();
+        return;
+      }
+      const payload = span ? bytes.subarray(span.start, span.end + 1) : bytes;
+      res
+        .writeHead(span ? 206 : 200, {
+          ...audioHeaders,
+          "Content-Length": payload.length,
+          ...(span && {
+            "Content-Range": `bytes ${span.start}-${span.end}/${bytes.length}`,
+          }),
+        })
+        .end(req.method === "HEAD" ? undefined : payload);
       return;
     }
     if (pathname.startsWith("/preview-api/v1/english/")) {
@@ -553,6 +607,7 @@ if (
 ) {
   const server = await startPreview({
     enabled: process.env.KLH_CONTENT_PREVIEW === "1",
+    localPetMedia: true,
     port: Number(process.env.KLH_PREVIEW_PORT ?? 4179),
     runtime: process.env.KLH_PREVIEW_RUNTIME as PreviewRuntime["runtime"],
     bindAddress: process.env.KLH_PREVIEW_BIND,

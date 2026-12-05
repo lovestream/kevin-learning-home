@@ -362,7 +362,7 @@ export default function EnglishRecords({
           <p className="english-storage-notice">
             本机家庭存档 · 首答与提示分别保存{" "}
             <a href="/subjects/english?view=review">到期复习</a> ·{" "}
-            <a href="/parent">家长查看</a> · <a href="/growth">成长家园</a>
+            <a href="/parent">家长查看</a> · <a href="/growth">蛋仔家园</a>
             {points > 0 && <span role="status"> · 获得 {points} 成长积分</span>}
             {state.active && !state.active.done && (
               <>

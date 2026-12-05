@@ -53,11 +53,11 @@ function useGrowth(
   }, [load]);
 
   async function manage(action: Action) {
-    if (lock.current || !view || !session || !learner) return;
+    if (lock.current || !view || !session || !learner) return false;
     const old = pending.current;
     if (old && JSON.stringify(old.action) !== JSON.stringify(action)) {
       setMessage("上一次操作的结果尚未确认，请先重试原操作。");
-      return;
+      return false;
     }
     const entry = old ?? {
       action,
@@ -82,6 +82,7 @@ function useGrowth(
       setView(next);
       setMessage(next.entries[0]?.label ?? "已保存。");
       await load();
+      return true;
     } catch (error) {
       if (error instanceof PrivateAPIError) {
         if (error.status !== 408 && error.status < 500) pending.current = null;
@@ -95,6 +96,7 @@ function useGrowth(
           await load();
         } else setMessage("这次操作暂未完成，请重试。");
       } else setMessage("连接中断，重新点同一个操作可以安全重试。");
+      return false;
     } finally {
       lock.current = false;
       setBusy(false);
@@ -115,7 +117,7 @@ export function ChildGrowth({
     <Garden
       familyAvailable
       view={g.view}
-      manage={(a) => void g.manage(a)}
+      manage={g.manage}
       message={g.message}
       busy={g.busy}
     />
@@ -144,7 +146,7 @@ export function ParentGrowth({
             <p>
               余额 {data.state.balance} 分，今日获得 {data.earnedToday} 分。
             </p>
-            <a href="/growth">打开成长家园</a>
+            <a href="/growth">打开蛋仔家园</a>
             <h3>待核对的学习过程</h3>
             {data.candidates.length ? (
               data.candidates.map((candidate) => (

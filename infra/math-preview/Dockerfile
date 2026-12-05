@@ -39,6 +39,7 @@ COPY packages/contracts/math-training.ts ./packages/contracts/math-training.ts
 COPY packages/math-training/engine.mjs ./packages/math-training/engine.mjs
 COPY packages/math-training/source ./packages/math-training/source
 COPY packages/world/rules.ts ./packages/world/rules.ts
+COPY packages/growth/media.ts packages/growth/eggy-media.json ./packages/growth/
 COPY packages/english/content.ts packages/english/contract.ts packages/english/id.ts packages/english/training.ts packages/english/source-grading.mjs packages/english/sprint.ts ./packages/english/
 COPY apps/preview/training.ts ./apps/preview/training.ts
 COPY apps/preview/server.ts apps/preview/content.ts apps/preview/contract.ts apps/preview/registry-meta.ts apps/preview/runtime.ts apps/preview/learning-map.ts ./apps/preview/
