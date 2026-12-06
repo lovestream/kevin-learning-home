@@ -9,3 +9,10 @@ declare module "virtual:world-search" {
   >;
   export default index;
 }
+
+declare module "virtual:world-archive" {
+  const archive: ReturnType<
+    typeof import("../../../packages/world/release.ts").readWorldArchive
+  >;
+  export default archive;
+}

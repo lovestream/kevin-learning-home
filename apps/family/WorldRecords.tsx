@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { worldLessonHistoryPath } from "../../packages/world/rules.ts";
 import World from "../preview/world/World.tsx";
 import { request, PrivateAPIError, type FamilySession } from "./client.ts";
 import type {
@@ -133,6 +134,16 @@ export function ParentWorldRecords({
                 <p>
                   课程版本 {row.contentVersion}，本次学习保存第 {row.revision}{" "}
                   批。
+                </p>
+                <p>
+                  <a
+                    href={worldLessonHistoryPath(
+                      row.lessonId,
+                      row.contentVersion,
+                    )}
+                  >
+                    回看这一版课堂
+                  </a>
                 </p>
                 <ol>
                   {row.descriptions.map((line, index) => (

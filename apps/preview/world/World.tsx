@@ -13,6 +13,7 @@ import {
   Search,
   Speech,
 } from "lucide-react";
+import { worldLessonHistoryRoute } from "../../../packages/world/rules.ts";
 import type { Lesson } from "../../../packages/world/schema.ts";
 import Activity, { Choice, WorldActivityLog } from "./Activity.tsx";
 import type {
@@ -470,18 +471,40 @@ function SavedWork({
 function LessonPage({
   lesson,
   persistence,
+  historical,
+  draftPreview = false,
 }: {
   lesson: Lesson;
   persistence?: WorldPersistence;
+  draftPreview?: boolean;
+  historical?: {
+    concept: (typeof catalog.concepts)[number];
+    domain?: (typeof catalog.domains)[number];
+  };
 }) {
   const [log, setLog] = useState<WorldAction[]>([]);
   const record = persistence
     ? (action: WorldAction) => setLog((current) => [...current, action])
     : undefined;
-  const concept = conceptById.get(lesson.conceptId)!;
-  const domain = domainById.get(concept.domainIds[0]);
+  const concept = historical?.concept ?? conceptById.get(lesson.conceptId)!;
+  const domain = historical?.domain ?? domainById.get(concept.domainIds[0]);
   return (
     <WorldActivityLog.Provider value={record}>
+      {historical && (
+        <aside className="world-block">
+          <strong>
+            {draftPreview ? "草稿预览" : "课堂存档"} · {lesson.contentVersion}
+          </strong>
+          <p>
+            {draftPreview
+              ? "可以试做这节课，操作只留在预览里。"
+              : "你正在回看关联的课程版本。可以在本页试做。"}
+          </p>
+          {!draftPreview && lessonById.has(lesson.id) && (
+            <a href={"/world/lessons/" + lesson.id}>打开目前的课堂</a>
+          )}
+        </aside>
+      )}
       <header className="world-lesson-hero">
         <div>
           {domain && (
@@ -577,16 +600,20 @@ function LessonPage({
           onSaved={(count) => setLog((current) => current.slice(count))}
         />
       )}
-      <section className="world-block world-explore">
-        <h2>把这个问题带到生活里</h2>
-        <p>选一个你能亲自观察的小问题，记下第一次想法和看到的证据。</p>
-        <a
-          className="world-jump"
-          href={"/explore/questions?fromWorld=" + encodeURIComponent(lesson.id)}
-        >
-          打开探索本 <ArrowRight size={17} aria-hidden="true" />
-        </a>
-      </section>
+      {!historical && (
+        <section className="world-block world-explore">
+          <h2>把这个问题带到生活里</h2>
+          <p>选一个你能亲自观察的小问题，记下第一次想法和看到的证据。</p>
+          <a
+            className="world-jump"
+            href={
+              "/explore/questions?fromWorld=" + encodeURIComponent(lesson.id)
+            }
+          >
+            打开探索本 <ArrowRight size={17} aria-hidden="true" />
+          </a>
+        </section>
+      )}
       <footer className="world-footer">
         {lesson.english && <EnglishLink reference={lesson.english} />}
         <p>作答和观察只留在当前页，离开或刷新后清空。</p>
@@ -595,7 +622,9 @@ function LessonPage({
             {lesson.math.label} →
           </a>
         )}
-        <a href={"/world/concepts/" + concept.id}>了解「{concept.title}」</a>
+        {!historical && (
+          <a href={"/world/concepts/" + concept.id}>了解「{concept.title}」</a>
+        )}
         <a href="/world/discoveries">继续挑一节课 →</a>
       </footer>
     </WorldActivityLog.Provider>
@@ -619,6 +648,57 @@ function Collection({
   );
 }
 
+export function WorldLessonPreview({
+  lesson,
+  concept,
+}: {
+  lesson: Lesson;
+  concept: (typeof catalog.concepts)[number];
+}) {
+  return (
+    <div className="world-page">
+      <LessonPage lesson={lesson} historical={{ concept }} draftPreview />
+    </div>
+  );
+}
+
+function HistoricalLesson({ id, version }: { id: string; version: string }) {
+  type Entry = (typeof import("virtual:world-archive").default)[string];
+  const [entry, setEntry] = useState<Entry | null | undefined>();
+  useEffect(() => {
+    let active = true;
+    const current = lessonById.get(id);
+    if (current?.contentVersion === version) {
+      const concept = conceptById.get(current.conceptId)!;
+      setEntry({
+        lesson: current,
+        concept,
+        domain: domainById.get(concept.domainIds[0]),
+      });
+    } else {
+      void import("virtual:world-archive")
+        .then(({ default: archive }) => {
+          if (active) setEntry(archive[id + "/" + version] ?? null);
+        })
+        .catch(() => {
+          if (active) setEntry(null);
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [id, version]);
+  if (entry === undefined) return <p role="status">正在打开课堂存档…</p>;
+  if (entry === null)
+    return (
+      <Collection title="这个课程版本暂时无法打开">
+        <p>记录里仍保留原来的课程编号和版本。</p>
+        <a href="/world/discoveries">查看课程目录</a>
+      </Collection>
+    );
+  return <LessonPage lesson={entry.lesson} historical={entry} />;
+}
+
 function Page({
   path,
   persistence,
@@ -626,6 +706,8 @@ function Page({
   path: string;
   persistence?: WorldPersistence;
 }) {
+  const history = worldLessonHistoryRoute(path);
+  if (history) return <HistoricalLesson key={path} {...history} />;
   if (path === "/world" || path === "/subjects/world") return <MapPage />;
   if (path === "/world/discoveries")
     return (

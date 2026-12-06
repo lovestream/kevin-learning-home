@@ -18,7 +18,8 @@ import { recordsSummary } from "../../packages/records/summary.ts";
 import { rebuildAllReviewIndexes } from "../../packages/records/review.ts";
 import { PrivateGrowth } from "../../packages/records/growth.ts";
 import { PrivateWorld } from "../../packages/records/world.ts";
-import { inspectWorldEdition, readWorldEdition, readWorldRelease } from "../../packages/world/release.ts";
+import { activateWorldRelease, inspectWorldEdition, publishWorldRelease, readWorldEdition, readWorldRelease, worldEditionIds } from "../../packages/world/release.ts";
+import { editionSchema, version } from "../../packages/world/schema.ts";
 import { worldPath } from "../../packages/world/rules.ts";
 import { startPreview } from "../preview/server.ts";
 
@@ -38,15 +39,15 @@ async function body(req:IncomingMessage,max=16384,json=true):Promise<unknown> {
   try{return JSON.parse(data.toString());}catch{throw new AppError("JSON_INVALID",400);}
 }
 function cookie(req:IncomingMessage,name:string){const rows=(req.headers.cookie??"").split(";").map(s=>s.trim()).filter(s=>s.startsWith(name+"="));if(rows.length!==1)throw new AppError("SESSION_REQUIRED",401);return rows[0].slice(name.length+1);}
-export async function startFamily(options:{root?:string;directory:string;synthetic:boolean;port?:number;origin?:string;mode?:AuthConfig["mode"];deploymentAuthorized?:boolean;trustedLocalTLSProxy?:boolean;englishContent?:EnglishContent;englishNow?:()=>number;requireConfigured?:boolean;localBuildSha?:string}) {
+export async function startFamily(options:{root?:string;directory:string;synthetic:boolean;port?:number;origin?:string;mode?:AuthConfig["mode"];deploymentAuthorized?:boolean;trustedLocalTLSProxy?:boolean;englishContent?:EnglishContent;englishNow?:()=>number;worldDirectory?:string;requireConfigured?:boolean;localBuildSha?:string}) {
   if(!options.synthetic&&!options.deploymentAuthorized)throw new AppError("PRIVATE_DEPLOYMENT_REVIEW_REQUIRED",403);
-  if((options.englishContent||options.englishNow)&&!options.synthetic)throw new AppError("SYNTHETIC_CONTENT_ONLY",403);
+  if((options.englishContent||options.englishNow||options.worldDirectory)&&!options.synthetic)throw new AppError("SYNTHETIC_CONTENT_ONLY",403);
   const mode=options.mode??"loopback-development";
   if(mode==="production"&&(!options.origin||!options.trustedLocalTLSProxy))throw new AppError("EXPLICIT_TRUSTED_TLS_PROXY_REQUIRED",503);
   let config:AuthConfig|undefined=options.origin?authConfig(options.origin,mode):undefined;
   if(!config&&mode!=="loopback-development")throw new AppError("AUTH_ORIGIN_CONFIG",503);
   const root=options.root??ROOT,englishContent=options.englishContent??loadEnglish(root);
-  const worldRoot=join(root,"content/world");
+  const worldRoot=options.worldDirectory??join(root,"content/world");
   const worldCatalog=readWorldRelease(worldRoot);
   const store=new RecordsDatabase(options.directory,options.synthetic),records=new PrivateRecords(store),media=new PrivateMedia(records);
   const growth=new PrivateGrowth(records),math=new PrivateMath(records,growth);
@@ -128,6 +129,24 @@ export async function startFamily(options:{root?:string;directory:string;synthet
             send(422,{error:"WORLD_EDITION_INVALID",message});
           }
           return;
+        }
+        if(api==="/parent/world/releases"&&req.method==="GET"){
+          send(200,{running:worldCatalog.edition,selected:readWorldEdition(worldRoot).edition,versions:worldEditionIds(worldRoot)});return;
+        }
+        if((api==="/parent/world/publish"||api==="/parent/world/rollback")&&req.method==="POST"){
+          // Only the local launcher can apply a newly selected package on restart.
+          if(mode!=="loopback-development")throw new AppError("WORLD_LOCAL_RELEASE_REQUIRED",403);
+          const publishing=api.endsWith("/publish");
+          const change=parse(z.strictObject({expected:version,...(publishing?{edition:editionSchema}:{target:version})}),await body(req,2_000_000));
+          if(readWorldEdition(worldRoot).edition!==change.expected)throw new AppError("WORLD_RELEASE_CONFLICT",409);
+          const catalog="edition" in change?inspectWorldEdition(worldRoot,change.edition).catalog:readWorldRelease(worldRoot,change.target);
+          const math=JSON.parse(readFileSync(join(root,"apps/preview/content/catalog.json"),"utf8")).lessons as {lessonId:string;contentVersion:string}[];
+          if(catalog.lessons.some(lesson=>lesson.math&&!math.some(row=>row.lessonId===lesson.math?.lessonId&&row.contentVersion===lesson.math.contentVersion)))
+            throw new AppError("WORLD_MATH_REFERENCE_INVALID",422);
+          if(publishing&&worldEditionIds(worldRoot).includes(catalog.edition))throw new AppError("WORLD_EDITION_ALREADY_EXISTS",409);
+          if("edition" in change)publishWorldRelease(worldRoot,change.edition);
+          else activateWorldRelease(worldRoot,catalog.edition);
+          send(200,{running:worldCatalog.edition,selected:catalog.edition,versions:worldEditionIds(worldRoot)});return;
         }
         const ledger=/^\/(?:parent\/)?learners\/([a-f0-9-]{36})\/growth\/ledger(?:\/([0-9]{1,16}))?$/.exec(api);
         if(ledger&&req.method==="GET"){send(200,growth.ledger(p,ledger[1],ledger[2]?Number(ledger[2]):undefined));return;}

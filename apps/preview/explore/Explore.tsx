@@ -9,6 +9,7 @@ import {
   deterministicCoach,
   type CoachLevel,
 } from "../../../packages/explore/coach.ts";
+import { worldLessonHistoryPath } from "../../../packages/world/rules.ts";
 import worldIndex from "virtual:world-search";
 import { useExplore } from "./memory.tsx";
 import type { Catalog } from "../contract.ts";
@@ -642,9 +643,11 @@ function Workspace({
               : undefined;
             return (
               <div key={i}>
-                {world ? <>
-                  <a href={"/world/lessons/" + world.id}>回到认识世界：{world.title}</a>
-                  <small>关联版本 {ref.contentVersion}{ref.contentVersion !== world.contentVersion ? " · 当前课已更新" : ""}</small>
+                {ref.subjectId === "world" ? <>
+                  <a href={worldLessonHistoryPath(ref.contentId, ref.contentVersion)}>
+                    {world ? "回到认识世界：" + world.title : "回看认识世界课堂"}
+                  </a>
+                  <small>关联版本 {ref.contentVersion}</small>
                 </> : lesson ? (
                   <>
                     <a href={"/subjects/math/lessons/" + lesson.lessonId}>

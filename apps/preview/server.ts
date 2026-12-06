@@ -66,6 +66,7 @@ export async function startPreview({
     trainingSources: Record<string, string>;
     readingSha256: string;
     buildSha: string;
+    worldInputsSha256?: string;
     catalogSha256: string;
     files: Record<string, string>;
     practiceBankSha256: string;
@@ -481,6 +482,7 @@ export async function startPreview({
         200,
         JSON.stringify({
           buildSha: seal.buildSha,
+          worldInputsSha256: seal.worldInputsSha256,
           catalogSha256: seal.catalogSha256,
           contentOnly: true,
           english: english

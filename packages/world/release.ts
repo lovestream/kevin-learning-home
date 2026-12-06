@@ -4,6 +4,7 @@ import {
   linkSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   renameSync,
   unlinkSync,
   writeFileSync,
@@ -38,6 +39,65 @@ export function readWorldRelease(root: string, requested?: string) {
   );
 }
 
+export function worldEditionIds(root: string) {
+  return readdirSync(join(root, "releases"), { withFileTypes: true })
+    .filter((file) => file.isFile() && /^\d+\.\d+\.\d+\.json$/.test(file.name))
+    .map((file) => file.name.slice(0, -5))
+    .sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
+}
+
+export function worldInputsDigest(root: string) {
+  const files = [
+    "current",
+    "seed.json",
+    ...worldEditionIds(root).map((id) => "releases/" + id + ".json"),
+  ];
+  return worldDigest(
+    JSON.stringify(
+      files.map((file) => [
+        file,
+        worldDigest(readFileSync(join(root, file), "utf8")),
+      ]),
+    ),
+  );
+}
+
+export function readWorldArchive(root: string) {
+  const current = readWorldRelease(root);
+  const catalogs = [
+    current,
+    ...worldEditionIds(root)
+      .filter((id) => id !== current.edition)
+      .map((id) => readWorldRelease(root, id)),
+  ];
+  const archive = new Map<
+    string,
+    {
+      lesson: (typeof current.lessons)[number];
+      concept: (typeof current.concepts)[number];
+      domain?: (typeof current.domains)[number];
+    }
+  >();
+  const seen = new Set<string>();
+  for (const catalog of catalogs) {
+    const concepts = new Map(catalog.concepts.map((item) => [item.id, item]));
+    const domains = new Map(catalog.domains.map((item) => [item.id, item]));
+    for (const lesson of catalog.lessons) {
+      const key = lesson.id + "/" + lesson.contentVersion;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (catalog === current) continue;
+      const concept = concepts.get(lesson.conceptId)!;
+      archive.set(key, {
+        lesson,
+        concept,
+        domain: domains.get(concept.domainIds[0]),
+      });
+    }
+  }
+  return Object.fromEntries(archive);
+}
+
 export function inspectWorldEdition(root: string, input: unknown) {
   const current = readWorldEdition(root);
   const edition = editionSchema.parse(input);
@@ -61,6 +121,25 @@ export function inspectWorldEdition(root: string, input: unknown) {
       return true;
     })
     .map(({ id }) => id);
+  const published = new Map<string, string>();
+  for (const id of worldEditionIds(root)) {
+    for (const { status, ...lesson } of readWorldEdition(root, id).lessons) {
+      if (status === "trial")
+        published.set(
+          lesson.id + "/" + lesson.contentVersion,
+          worldDigest(JSON.stringify(lesson)),
+        );
+    }
+  }
+  for (const { status, ...lesson } of edition.lessons) {
+    const oldDigest = published.get(lesson.id + "/" + lesson.contentVersion);
+    if (
+      status === "trial" &&
+      oldDigest &&
+      oldDigest !== worldDigest(JSON.stringify(lesson))
+    )
+      throw Error("WORLD_PUBLISHED_VERSION_IMMUTABLE " + lesson.id);
+  }
   const activeBefore = new Set(
     current.lessons
       .filter(({ status }) => status === "trial")

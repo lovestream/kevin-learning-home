@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync,rmSync,realpathSync } from "node:fs";
+import { cpSync,mkdtempSync,rmSync,realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -8,7 +8,9 @@ import http from "node:http";
 import { startFamily } from "../../apps/family/server.ts";
 import { PASSWORD } from "./helpers.ts";
 test("real HTTP family/device authorization, CSRF, parent role, no anonymous writes and no identity self-report",async()=>{
-  const root=realpathSync(mkdtempSync(join(tmpdir(),"klh-records-http-"))),app=await startFamily({directory:join(root,"records"),synthetic:true}),origin=app.origin;
+  const root=realpathSync(mkdtempSync(join(tmpdir(),"klh-records-http-"))),worldDirectory=join(root,"world");
+  cpSync(new URL("../../content/world/",import.meta.url),worldDirectory,{recursive:true});
+  const app=await startFamily({directory:join(root,"records"),worldDirectory,synthetic:true}),origin=app.origin;
   try {
     const ids=await app.records.access.setup("synthetic-parent",PASSWORD,"合成学习者");
     const call=async(path:string,method="GET",body?:unknown,headers:Record<string,string>={})=>await fetch(origin+"/private-api/v1"+path,{method,headers:{origin,...(body!==undefined?{"content-type":"application/json"}:{}),...headers},body:body===undefined?undefined:JSON.stringify(body)});
@@ -62,6 +64,18 @@ test("real HTTP family/device authorization, CSRF, parent role, no anonymous wri
     assert.equal(worldEdition.lessons.length,72);
     assert.equal((await call("/parent/world/preview","POST",{...worldEdition,edition:"1.2.0"},parentHeaders)).status,200);
     assert.equal((await call("/parent/world/preview","POST",{...worldEdition,lessons:[{id:"../invalid"}]},parentHeaders)).status,422);
+    const release={expected:worldEdition.edition,edition:{...worldEdition,edition:"1.2.0"}};
+    assert.equal((await call("/parent/world/publish","POST",release,childHeaders)).status,401);
+    assert.equal((await call("/parent/world/publish","POST",release,{...parentHeaders,"x-csrf-token":""})).status,403);
+    assert.equal((await call("/parent/world/publish","POST",{...release,expected:"99.0.0"},parentHeaders)).status,409);
+    const publication=await call("/parent/world/publish","POST",release,parentHeaders);
+    assert.equal(publication.status,200);
+    assert.deepEqual(await publication.json(),{running:"1.1.0",selected:"1.2.0",versions:["1.2.0","1.1.0","1.0.0"]});
+    assert.equal((await call("/parent/world/rollback","POST",{expected:"1.1.0",target:"1.0.0"},parentHeaders)).status,409);
+    const rollback=await call("/parent/world/rollback","POST",{expected:"1.2.0",target:"1.1.0"},parentHeaders);
+    assert.equal(rollback.status,200);
+    const afterRollback=await rollback.json() as {selected:string};
+    assert.equal(afterRollback.selected,"1.1.0");
     const worldPublic=await fetch(origin+"/world/lessons/trust-the-clock");
     assert.equal(worldPublic.status,200);
     assert.match(await worldPublic.text(),/family-assets/);

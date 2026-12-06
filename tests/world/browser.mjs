@@ -275,7 +275,29 @@ try {
           .fill("怎样在家检查一张纸桥能承受多重？");
         await page.locator(".question-composer button[type=submit]").click();
         await page.getByRole("link", { name: /回到认识世界/ }).click();
-        await expect(page).toHaveURL(/world\/lessons\/test-paper-again$/);
+        await expect(page).toHaveURL(
+          /world\/lessons\/test-paper-again\/versions\/1\.0\.0$/,
+        );
+        await expect(page.getByText("课堂存档 · 1.0.0")).toBeVisible();
+        await expect(
+          page.getByRole("link", { name: "打开探索本" }),
+        ).toHaveCount(0);
+        await page.goto(
+          origin + "/world/lessons/show-a-paper-bridge/versions/1.0.0",
+        );
+        await expect(page.getByText("课堂存档 · 1.0.0")).toBeVisible();
+        await expect(
+          page.getByRole("heading", { name: "纸桥做得好，怎样让别人看懂？" }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole("link", { name: "打开目前的课堂" }),
+        ).toBeVisible();
+        await page.goto(
+          origin + "/world/lessons/test-paper-again/versions/99.0.0",
+        );
+        await expect(
+          page.getByRole("heading", { name: "这个课程版本暂时无法打开" }),
+        ).toBeVisible();
         await page.goto(origin + "/world/concepts/WC-0099");
         await expect(
           page.getByRole("heading", { name: "这个页面暂时没有开放" }),

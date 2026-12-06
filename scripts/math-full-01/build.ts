@@ -1,3 +1,4 @@
+import { worldInputsDigest } from "../../packages/world/release.ts";
 // Offline preview build seal. Does not read or execute an old repository.
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -141,6 +142,7 @@ writeFileSync(
       practiceBankSha256: practice.bankSha256,
       practicePublicSha256: practice.publicSha256,
       buildSha,
+      worldInputsSha256: worldInputsDigest(join(root, "content/world")),
       catalogSha256: hash(
         readFileSync(join(root, "apps/preview/content/catalog.json")),
       ),

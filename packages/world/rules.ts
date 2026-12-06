@@ -46,8 +46,26 @@ export function budgetResult(
 export function worldPath(pathname: string) {
   return (
     pathname === "/subjects/world" ||
+    !!worldLessonHistoryRoute(pathname) ||
     /^\/world(?:\/?|\/(?:discoveries|(?:domains|concepts|lessons)\/[A-Za-z0-9-]+)\/?)$/.test(
       pathname,
     )
   );
+}
+
+export function worldLessonHistoryPath(id: string, version: string) {
+  return (
+    "/world/lessons/" +
+    encodeURIComponent(id) +
+    "/versions/" +
+    encodeURIComponent(version)
+  );
+}
+
+export function worldLessonHistoryRoute(pathname: string) {
+  const match =
+    /^\/world\/lessons\/([a-z0-9-]+)\/versions\/(\d+\.\d+\.\d+)\/?$/.exec(
+      pathname,
+    );
+  return match ? { id: match[1], version: match[2] } : null;
 }

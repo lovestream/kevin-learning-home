@@ -10,6 +10,8 @@ import {
 } from "../../packages/world/catalog.ts";
 import {
   readWorldRelease,
+  readWorldArchive,
+  worldInputsDigest,
   publishWorldRelease,
   inspectWorldEdition,
   activateWorldRelease,
@@ -276,6 +278,7 @@ test("release failure leaves the old pointer and rollback recovers the original 
     };
     assert.throws(() => publishWorldRelease(local, invalid), /Duplicate/);
     assert.equal(readWorldRelease(local).edition, "1.0.0");
+    const originalDigest = worldInputsDigest(local);
     const next = load();
     next.edition = "1.1.0";
     const invalidRevision = load();
@@ -296,6 +299,25 @@ test("release failure leaves the old pointer and rollback recovers the original 
     ]);
     publishWorldRelease(local, next);
     assert.equal(readWorldRelease(local).lessons.length, 7);
+    assert.notEqual(worldInputsDigest(local), originalDigest);
+    const [original] = snapshot.lessons;
+    const key = original.id + "/" + original.contentVersion;
+    assert.equal(readWorldArchive(local)[key].lesson.title, original.title);
+    const newer = load();
+    newer.edition = "1.2.0";
+    newer.lessons[0].contentVersion = "1.0.1";
+    newer.lessons[0].title = "这节课的新版本";
+    publishWorldRelease(local, newer);
+    assert.equal(readWorldArchive(local)[key].lesson.title, original.title);
+    activateWorldRelease(local, "1.0.0");
+    const reused = structuredClone(newer);
+    reused.edition = "1.3.0";
+    reused.lessons[0].title = "冲突的版本内容";
+    assert.throws(
+      () => publishWorldRelease(local, reused),
+      /WORLD_PUBLISHED_VERSION_IMMUTABLE/,
+    );
+    activateWorldRelease(local, "1.1.0");
     assert.throws(() => publishWorldRelease(local, next), /EEXIST/);
     assert.throws(() => activateWorldRelease(local, "99.0.0"));
     assert.deepEqual(

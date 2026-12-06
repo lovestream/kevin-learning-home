@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { Edition } from "../../packages/world/schema.ts";
 import { request, PrivateAPIError, type FamilySession } from "./client.ts";
+
+const WorldLessonPreview = lazy(() =>
+  import("../preview/world/World.tsx").then(({ WorldLessonPreview }) => ({
+    default: WorldLessonPreview,
+  })),
+);
 
 const collections = [
   ["domains", "街区"],
@@ -25,6 +31,7 @@ type Preview = {
   lessons: number;
   domains: number;
 };
+type Releases = { running: string; selected: string; versions: string[] };
 const keyOf = (entry: Edition[Collection][number]) =>
   "id" in entry ? entry.id : entry.from;
 
@@ -41,11 +48,21 @@ export default function WorldEditor({
   const [input, setInput] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<Preview | null>(null);
+  const [releases, setReleases] = useState<Releases | null>(null);
+  const [rollback, setRollback] = useState("");
+  const [checked, setChecked] = useState<{
+    draft: Edition;
+    preview: Preview;
+  } | null>(null);
+  const result = checked?.draft === draft ? (checked?.preview ?? null) : null;
+  const lesson =
+    result && collection === "lessons" ? draft?.lessons[index] : undefined;
+  const concept =
+    lesson && draft?.concepts.find(({ id }) => id === lesson.conceptId);
   const setRecord = (content: Edition, key: Collection, at: number) => {
     setIndex(at);
     setInput(JSON.stringify(content[key][at] ?? {}, null, 2));
-    setResult(null);
+    setChecked(null);
   };
   function install(edition: Edition) {
     if (
@@ -66,6 +83,8 @@ export default function WorldEditor({
   function deny(error: unknown) {
     if (error instanceof PrivateAPIError && [401, 403].includes(error.status))
       onDenied();
+    else if (error instanceof PrivateAPIError && error.status === 409)
+      setMessage("目标版本已存在或当前版本已改变。请先刷新版本列表。");
     else setMessage("无法读取或校验。请检查版本、编号和引用后重试。");
   }
   async function load() {
@@ -103,16 +122,57 @@ export default function WorldEditor({
   async function validate() {
     if (!draft) return;
     setBusy(true);
-    setResult(null);
+    setChecked(null);
     try {
-      setResult(
-        await request<Preview>("/parent/world/preview", {
-          method: "POST",
-          body: draft,
-          session,
-        }),
-      );
+      const preview = await request<Preview>("/parent/world/preview", {
+        method: "POST",
+        body: draft,
+        session,
+      });
+      setChecked({ draft, preview });
       setMessage("草稿通过结构及版本校验，可导出给发布流程。");
+    } catch (error) {
+      deny(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function refreshReleases() {
+    try {
+      const current = await request<Releases>("/parent/world/releases", {
+        session,
+      });
+      setReleases(current);
+      setRollback("");
+    } catch (error) {
+      deny(error);
+    }
+  }
+  async function changeRelease(action: "publish" | "rollback") {
+    const publishing = action === "publish";
+    const target = publishing ? result?.changes.to : rollback;
+    const expected = publishing ? result?.changes.from : releases?.selected;
+    if (!target || !expected || (publishing && !draft)) return;
+    if (
+      !window.confirm(
+        (publishing ? "发布" : "回退至") +
+          " " +
+          target +
+          "？新版会在学习家园下次重启后生效。",
+      )
+    )
+      return;
+    setBusy(true);
+    try {
+      const current = await request<Releases>("/parent/world/" + action, {
+        method: "POST",
+        session,
+        body: publishing ? { expected, edition: draft } : { expected, target },
+      });
+      setReleases(current);
+      setRollback("");
+      setChecked(null);
+      setMessage("课程包已选为 " + current.selected + "，重启学习家园后生效。");
     } catch (error) {
       deny(error);
     } finally {
@@ -136,7 +196,7 @@ export default function WorldEditor({
     <details className="parent-project">
       <summary>编辑认识世界课程包</summary>
       <p>
-        可以修改单条街区、原理或课程。导出前先检查版本与关联，发布和回撤通过本机发布工具执行。
+        修改街区、原理或课程后，先校验并查看差异，再确认发布。学习家园下次重启时加载所选版本。
       </p>
       <button
         type="button"
@@ -164,6 +224,42 @@ export default function WorldEditor({
           }}
         />
       </label>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void refreshReleases()}
+      >
+        查看发布与回退版本
+      </button>
+      {releases && (
+        <div>
+          <p>
+            运行中 {releases.running} · 下次启动 {releases.selected}
+          </p>
+          <label>
+            回退目标版本
+            <select
+              value={rollback}
+              onChange={(event) => setRollback(event.target.value)}
+              disabled={busy}
+            >
+              <option value="">请选择</option>
+              {releases.versions
+                .filter((id) => id !== releases.selected)
+                .map((id) => (
+                  <option key={id}>{id}</option>
+                ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            disabled={busy || !rollback}
+            onClick={() => void changeRelease("rollback")}
+          >
+            确认回退
+          </button>
+        </div>
+      )}
       {draft && (
         <>
           <label>
@@ -172,7 +268,7 @@ export default function WorldEditor({
               value={draft.edition}
               onChange={(event) => {
                 setDraft({ ...draft, edition: event.target.value });
-                setResult(null);
+                setChecked(null);
               }}
             />
           </label>
@@ -217,7 +313,7 @@ export default function WorldEditor({
               value={input}
               onChange={(event) => {
                 setInput(event.target.value);
-                setResult(null);
+                setChecked(null);
               }}
             />
           </label>
@@ -266,8 +362,27 @@ export default function WorldEditor({
                     .join("、") || "无"}
                 </dd>
               </dl>
+              {lesson && concept && (
+                <details>
+                  <summary>按学生页面预览本课</summary>
+                  <Suspense fallback={<p role="status">正在打开课堂预览…</p>}>
+                    <WorldLessonPreview
+                      key={lesson.id + "/" + lesson.contentVersion}
+                      lesson={lesson}
+                      concept={concept}
+                    />
+                  </Suspense>
+                </details>
+              )}
               <button type="button" onClick={download}>
                 导出校验后的草稿
+              </button>
+              <button
+                type="button"
+                disabled={busy || result.changes.from === result.changes.to}
+                onClick={() => void changeRelease("publish")}
+              >
+                确认发布
               </button>
             </>
           )}

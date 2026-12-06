@@ -14,6 +14,7 @@ import {
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { worldInputsDigest } from "../../packages/world/release.ts";
 import { sealFamilyBuild, verifyFamilyBuild } from "./family-release.ts";
 
 export const LABEL = "com.lovestream.kevin-learning-home.local";
@@ -141,6 +142,9 @@ function listeners(port = PORT) {
     throw Error("无法核对端口归属，未操作后台服务。");
   return [...new Set(r.stdout.trim().split(/\s+/).filter(Boolean).map(Number))];
 }
+function worldInputsCurrent(built = seal().worldInputsSha256) {
+  return built === worldInputsDigest(join(ROOT, "content/world"));
+}
 function seal() {
   return JSON.parse(
     readFileSync(join(ROOT, "apps/preview/dist/seal.json"), "utf8"),
@@ -251,7 +255,11 @@ async function status() {
     origin: ORIGIN,
     buildSha: running ? runtime.buildSha : null,
     checkoutSha: head(),
-    currentBuild: running ? runtime.buildSha === head() : false,
+    currentBuild: running
+      ? runtime.buildSha === head() &&
+        typeof runtime.worldInputsSha256 === "string" &&
+        worldInputsCurrent(runtime.worldInputsSha256)
+      : false,
     mode,
     storage:
       running && mode === "family" ? "private-durable" : "page-memory-only",
@@ -294,7 +302,8 @@ async function start() {
     throw Error(`端口 ${PORT} 被其他进程占用，没有停止该进程。`);
   if (
     !existsSync(join(ROOT, "apps/preview/dist/seal.json")) ||
-    seal().buildSha !== head()
+    seal().buildSha !== head() ||
+    !worldInputsCurrent()
   )
     build(mode);
   else if (mode === "family") {
@@ -377,7 +386,8 @@ async function changeMode(target) {
     throw Error("请双击「启用家庭存档.command」完成家长设置。原后台仍在使用。");
   if (
     !existsSync(join(ROOT, "apps/preview/dist/seal.json")) ||
-    seal().buildSha !== head()
+    seal().buildSha !== head() ||
+    !worldInputsCurrent()
   )
     build("preview");
   if (target === "family") {
