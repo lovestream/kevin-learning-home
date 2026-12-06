@@ -24,6 +24,6 @@ node scripts/world/content.ts publish world-draft.json
 node scripts/local/service.mjs restart --json
 ```
 
-修改现有课程时保留课程 ID，提升课程的 `contentVersion` 以及课程包的 `edition`。增设领域或变更排序可编辑 `domains`。撤回后保留旧版本和历史学习记录，用 `node scripts/world/content.ts export 1.0.0` 可读取旧课程包。探索本和家长课堂记录可打开当时的课程版本，包括后来撤回的课堂。回看时可以试做，操作留在页面内。用 `node scripts/world/content.ts rollback 1.0.0` 并重启可重建上一版。
+修改现有课程时保留课程 ID，提升课程的 `contentVersion` 以及课程包的 `edition`。如果修改原理的解释、适用边界或反例，也要提升相关课程的内容版本。增设领域或变更排序可编辑 `domains`。撤回后保留旧版本和历史学习记录，用 `node scripts/world/content.ts export 1.0.0` 可读取旧课程包。探索本和家长课堂记录可打开当时的课程版本，包括后来撤回的课堂。回看时可以试做，操作留在页面内。用 `node scripts/world/content.ts rollback 1.0.0` 并重启可重建上一版。
 
 职业地图项目已查到本地开发地址，稳定部署地址和内容许可仍待确认。认识世界可通过家长核对将合格的课堂思考记入成长家园统一积分。真实家庭授权及 Kevin 实际试学仍由家长完成，实体 iPad 验收待做。家长中心支持课程数据条目与 JSON 编辑，插画可从课程已有素材中选用。

@@ -293,6 +293,21 @@ test("release failure leaves the old pointer and rollback recovers the original 
       inspectWorldEdition(local, invalidRevision).changes.updated,
       [invalidRevision.lessons[0].id],
     );
+    const revisedPrinciple = load();
+    revisedPrinciple.edition = "1.1.0";
+    const concept = revisedPrinciple.concepts.find(
+      ({ id }) => id === revisedPrinciple.lessons[0].conceptId,
+    )!;
+    concept.principle = "修改了课堂会展示的原理。";
+    assert.throws(
+      () => inspectWorldEdition(local, revisedPrinciple),
+      /WORLD_PUBLISHED_VERSION_IMMUTABLE/,
+    );
+    revisedPrinciple.lessons[0].contentVersion = "1.0.1";
+    assert.equal(
+      inspectWorldEdition(local, revisedPrinciple).changes.updated.length,
+      1,
+    );
     next.lessons[0].status = "withdrawn";
     assert.deepEqual(inspectWorldEdition(local, next).changes.removed, [
       next.lessons[0].id,

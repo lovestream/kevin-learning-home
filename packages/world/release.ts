@@ -121,24 +121,35 @@ export function inspectWorldEdition(root: string, input: unknown) {
       return true;
     })
     .map(({ id }) => id);
+  function publishedLessons(source: typeof edition) {
+    const concepts = new Map(
+      source.concepts.map((concept) => [concept.id, concept]),
+    );
+    return source.lessons.flatMap(({ status, ...lesson }) => {
+      if (status !== "trial") return [];
+      const concept = concepts.get(lesson.conceptId)!;
+      const explanation = [
+        concept.title,
+        concept.principle,
+        concept.boundary,
+        concept.counterexample,
+        concept.type,
+      ];
+      const digest = worldDigest(JSON.stringify({ lesson, explanation }));
+      return [
+        { key: lesson.id + "/" + lesson.contentVersion, id: lesson.id, digest },
+      ];
+    });
+  }
   const published = new Map<string, string>();
   for (const id of worldEditionIds(root)) {
-    for (const { status, ...lesson } of readWorldEdition(root, id).lessons) {
-      if (status === "trial")
-        published.set(
-          lesson.id + "/" + lesson.contentVersion,
-          worldDigest(JSON.stringify(lesson)),
-        );
-    }
+    for (const item of publishedLessons(readWorldEdition(root, id)))
+      published.set(item.key, item.digest);
   }
-  for (const { status, ...lesson } of edition.lessons) {
-    const oldDigest = published.get(lesson.id + "/" + lesson.contentVersion);
-    if (
-      status === "trial" &&
-      oldDigest &&
-      oldDigest !== worldDigest(JSON.stringify(lesson))
-    )
-      throw Error("WORLD_PUBLISHED_VERSION_IMMUTABLE " + lesson.id);
+  for (const item of publishedLessons(edition)) {
+    const oldDigest = published.get(item.key);
+    if (oldDigest && oldDigest !== item.digest)
+      throw Error("WORLD_PUBLISHED_VERSION_IMMUTABLE " + item.id);
   }
   const activeBefore = new Set(
     current.lessons
