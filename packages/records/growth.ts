@@ -14,6 +14,7 @@ import {
   treats,
   type GrowthCandidate,
   type GrowthEntry,
+  type GrowthLedgerPage,
   type GrowthSource,
   type GrowthState,
   type GrowthView,
@@ -39,6 +40,7 @@ const command = z.discriminatedUnion("kind", [
   z.strictObject({ ...base, kind: z.literal("select"), petId }),
   z.strictObject({ ...base, kind: z.literal("buy"), treatId }),
   z.strictObject({ ...base, kind: z.literal("feed"), treatId, petId }),
+  z.strictObject({ ...base, kind: z.literal("buy-and-feed"), treatId, petId }),
   z.strictObject({
     ...base,
     kind: z.literal("decorate"),
@@ -288,20 +290,7 @@ export class PrivateGrowth {
         "SELECT fact FROM private_events WHERE learner_id=? AND module_id='growth' ORDER BY rowid DESC LIMIT 30",
       )
       .all(learner)
-      .map(({ fact }) => {
-        const { id, kind, label, delta, at, source, reversalOf } = JSON.parse(
-          String(fact),
-        ) as Entry;
-        return {
-          id,
-          kind,
-          label,
-          delta,
-          at,
-          ...(source ? { source } : {}),
-          ...(reversalOf ? { reversalOf } : {}),
-        };
-      });
+      .map(({ fact }) => publicEntry(String(fact)));
     return {
       state,
       entries,
@@ -310,6 +299,44 @@ export class PrivateGrowth {
         live.role === "parent" && state.enabled
           ? this.candidates(live, learner)
           : [],
+    };
+  }
+
+  ledger(
+    principal: Principal,
+    learner: string,
+    before?: number,
+  ): GrowthLedgerPage {
+    this.records.access.authorize(principal, learner);
+    requireCondition(
+      before === undefined || (Number.isSafeInteger(before) && before > 0),
+      "GROWTH_CURSOR",
+      422,
+    );
+    const pageSize = 20;
+    // Sequence cursors keep older pages stable when another device makes a new entry.
+    const rows = this.records.store.db
+      .prepare(
+        `
+      SELECT e.rowid AS position, e.fact, EXISTS (
+        SELECT 1 FROM private_events AS correction
+        WHERE correction.learner_id=e.learner_id AND correction.module_id='growth'
+          AND json_extract(correction.fact,'$.reversalOf')=json_extract(e.fact,'$.id')
+      ) AS reversed
+      FROM private_events AS e
+      WHERE e.learner_id=? AND e.module_id='growth'
+        AND e.rowid < ? AND json_extract(e.fact,'$.delta')<>0
+      ORDER BY e.rowid DESC LIMIT ?
+    `,
+      )
+      .all(learner, before ?? Number.MAX_SAFE_INTEGER, pageSize + 1);
+    const page = rows.slice(0, pageSize);
+    return {
+      entries: page.map((row) => ({
+        ...publicEntry(String(row.fact)),
+        reversed: row.reversed === 1,
+      })),
+      nextCursor: rows.length > pageSize ? Number(page.at(-1)!.position) : null,
     };
   }
 
@@ -363,16 +390,26 @@ export class PrivateGrowth {
             entry.delta = -treats[c.treatId].price;
             entry.label = "兑换" + treats[c.treatId].name;
             break;
-          case "feed": {
+          case "feed":
+          case "buy-and-feed": {
             const friend = s.friends[c.petId];
             const count = s.pantry[c.treatId] ?? 0;
-            requireCondition(friend && count > 0, "GROWTH_TREAT_REQUIRED");
+            requireCondition(friend, "GROWTH_NOT_OWNED");
+            if (c.kind === "feed") {
+              requireCondition(count > 0, "GROWTH_TREAT_REQUIRED");
+              s.pantry[c.treatId] = count - 1;
+            } else {
+              entry.delta = -treats[c.treatId].price;
+            }
             friend!.meals++;
             friend!.xp +=
               treats[c.treatId].growth +
               (pets[c.petId].favorite === c.treatId ? 1 : 0);
-            s.pantry[c.treatId] = count - 1;
-            entry.label = pets[c.petId].name + "吃了" + treats[c.treatId].name;
+            entry.label =
+              (c.kind === "buy-and-feed" ? "兑换并喂食 · " : "") +
+              pets[c.petId].name +
+              "吃了" +
+              treats[c.treatId].name;
             break;
           }
           case "decorate": {
@@ -468,4 +505,19 @@ export class PrivateGrowth {
       },
     );
   }
+}
+
+function publicEntry(fact: string): GrowthEntry {
+  const { id, kind, label, delta, at, source, reversalOf } = JSON.parse(
+    fact,
+  ) as Entry;
+  return {
+    id,
+    kind,
+    label,
+    delta,
+    at,
+    ...(source ? { source } : {}),
+    ...(reversalOf ? { reversalOf } : {}),
+  };
 }

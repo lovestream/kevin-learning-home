@@ -380,3 +380,103 @@ test("the original cottage keeps earlier points, pets, food and furnishings when
     f.close();
   }
 });
+
+test("direct feeding charges and raises growth once, and old point entries stay visible after room activity", async () => {
+  const f = await fixture();
+  try {
+    const g = new PrivateGrowth(f.records);
+    const learner = f.learnerId;
+    const child = (action: object) =>
+      g.dispatch(f.child, learner, {
+        requestId: randomUUID(),
+        expectedRevision: g.view(f.child, learner).state.revision,
+        ...action,
+      });
+    g.dispatch(f.parent, learner, {
+      kind: "enable",
+      requestId: randomUUID(),
+      expectedRevision: 0,
+    });
+    const purchase = {
+      kind: "buy-and-feed",
+      petId: "dongdong",
+      treatId: "icecream",
+      requestId: randomUUID(),
+      expectedRevision: 1,
+    };
+    assert.throws(
+      () => g.dispatch(f.child, learner, purchase),
+      /GROWTH_BALANCE/,
+    );
+    assert.equal(g.view(f.child, learner).state.friends.dongdong?.xp, 0);
+    assert.equal(g.view(f.child, learner).state.pantry.icecream, 1);
+    const award = f.store.transaction(() => {
+      const ids = Array.from({ length: 5 }, () => randomUUID());
+      for (const id of ids)
+        assert.equal(
+          g.learn(learner, "math", id, true, id, "独立完成数学题"),
+          2,
+        );
+      return ids[0];
+    });
+    const command = {
+      ...purchase,
+      expectedRevision: g.view(f.child, learner).state.revision,
+    };
+    const first = g.dispatch(f.child, learner, command);
+    assert.deepEqual(g.dispatch(f.child, learner, command), first);
+    assert.equal(first.state.balance, 5);
+    assert.deepEqual(first.state.friends.dongdong, { xp: 6, meals: 1 });
+    assert.equal(first.state.pantry.icecream, 1);
+    assert.throws(
+      () => g.dispatch(f.child, learner, { ...command, treatId: "berry" }),
+      /IDEMPOTENCY_CONFLICT/,
+    );
+    for (let i = 0; i < 32; i++) child({ kind: "select", petId: "dongdong" });
+    assert.ok(
+      !g.view(f.child, learner).entries.some((row) => row.id === award),
+    );
+    g.dispatch(f.parent, learner, {
+      kind: "reverse",
+      reason: "核对发现重复登记",
+      id: award,
+      requestId: randomUUID(),
+      expectedRevision: g.view(f.parent, learner).state.revision,
+    });
+    assert.equal(
+      g.ledger(f.parent, learner).entries.find((row) => row.id === award)
+        ?.reversed,
+      true,
+    );
+    let now = Date.now() + 86_400_000;
+    const future = new PrivateGrowth(f.records, () => now);
+    for (let day = 0; day < 2; day++, now += 86_400_000) {
+      for (let i = 0; i < 10; i++) {
+        const id = randomUUID();
+        assert.equal(
+          f.store.transaction(() =>
+            future.learn(learner, "english", id, true, id, "独立完成英语词卡"),
+          ),
+          2,
+        );
+      }
+    }
+    const head = g.ledger(f.child, learner);
+    assert.equal(head.entries.length, 20);
+    assert.ok(head.nextCursor);
+    const history = g.ledger(f.child, learner, head.nextCursor);
+    assert.equal(history.entries.length, 7);
+    assert.ok(
+      history.entries.some((entry) => entry.id === award && entry.reversed),
+    );
+    assert.equal(
+      new Set([...head.entries, ...history.entries].map((entry) => entry.id))
+        .size,
+      27,
+    );
+    assert.throws(() => g.ledger(f.child, learner, 0), /GROWTH_CURSOR/);
+    assert.throws(() => g.ledger(f.child, randomUUID()));
+  } finally {
+    f.close();
+  }
+});

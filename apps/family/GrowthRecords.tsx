@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Garden, { type GardenAction } from "../preview/growth/Garden.tsx";
 import {
   rewardValues,
+  dailyLimit,
+  type GrowthLedgerPage,
   sources,
   type GrowthView,
 } from "../../packages/growth/catalog.ts";
@@ -102,7 +104,134 @@ function useGrowth(
       setBusy(false);
     }
   }
-  return { view, message, busy, manage, load };
+  const retry = pending.current
+    ? () => {
+        const action = pending.current?.action;
+        if (action) void manage(action);
+      }
+    : undefined;
+  return {
+    view,
+    message,
+    busy,
+    manage,
+    load,
+    retry,
+    ledgerPath: endpoint + "/ledger",
+  };
+}
+
+const ledgerDate = new Intl.DateTimeFormat("zh-CN", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "Asia/Shanghai",
+});
+
+function PointsLedger({
+  path,
+  session,
+  onDenied,
+  chooseCorrection,
+}: {
+  path: string;
+  session: FamilySession;
+  onDenied: () => void;
+  chooseCorrection?: (id: string, label: string) => void;
+}) {
+  const [pages, setPages] = useState<GrowthLedgerPage[]>([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+
+  async function load(cursor?: number) {
+    if (controller.current) return;
+    const next = new AbortController();
+    controller.current = next;
+    setLoading(true);
+    setError("");
+    try {
+      const page = await request<GrowthLedgerPage>(
+        path + (cursor === undefined ? "" : "/" + cursor),
+        { session, signal: next.signal },
+      );
+      if (!next.signal.aborted)
+        setPages((old) => (cursor === undefined ? [page] : [...old, page]));
+    } catch (failure) {
+      if (next.signal.aborted) return;
+      if (
+        failure instanceof PrivateAPIError &&
+        [401, 403].includes(failure.status)
+      )
+        onDenied();
+      else setError("积分明细暂时读不到。");
+    } finally {
+      controller.current = null;
+      if (!next.signal.aborted) setLoading(false);
+    }
+  }
+
+  const last = pages.at(-1);
+  const entries = pages.flatMap((page) => page.entries);
+  return (
+    <details
+      className="pet-points-ledger"
+      onToggle={(event) => {
+        if (event.currentTarget.open && !last) void load();
+      }}
+    >
+      <summary>查看积分明细</summary>
+      {entries.length > 0 ? (
+        <ul>
+          {entries.map((entry) => (
+            <li key={entry.id}>
+              <time dateTime={entry.at}>
+                {ledgerDate.format(new Date(entry.at))}
+              </time>
+              <span>
+                {entry.source ? sources[entry.source] + " · " : ""}
+                {entry.label}
+                {entry.reversed ? "（已更正）" : ""}
+              </span>
+              <strong>
+                {entry.delta > 0 ? "+" : "−"}
+                {Math.abs(entry.delta)} 分
+              </strong>
+              {chooseCorrection &&
+                entry.kind === "award" &&
+                !entry.reversed && (
+                  <button
+                    type="button"
+                    onClick={() => chooseCorrection(entry.id, entry.label)}
+                  >
+                    选择更正
+                  </button>
+                )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        last && <p>获得或使用积分后，明细会出现在这里。</p>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {loading && <p role="status">正在读取积分明细…</p>}
+      {last?.nextCursor != null && (
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => void load(last.nextCursor!)}
+        >
+          查看更早记录
+        </button>
+      )}
+      {error && last?.nextCursor == null && (
+        <button type="button" disabled={loading} onClick={() => void load()}>
+          重新读取积分明细
+        </button>
+      )}
+    </details>
+  );
 }
 
 export function ChildGrowth({
@@ -120,6 +249,17 @@ export function ChildGrowth({
       manage={g.manage}
       message={g.message}
       busy={g.busy}
+      retry={g.retry}
+      ledger={
+        g.view?.state.enabled && session ? (
+          <PointsLedger
+            key={g.view.state.revision}
+            path={g.ledgerPath}
+            session={session}
+            onDenied={onDenied}
+          />
+        ) : undefined
+      }
     />
   );
 }
@@ -135,7 +275,7 @@ export function ParentGrowth({
 }) {
   const g = useGrowth(session, learner, onDenied);
   const [reason, setReason] = useState("");
-  const [reversal, setReversal] = useState("");
+  const [reversal, setReversal] = useState<{ id: string; label: string }>();
   const data = g.view;
   return (
     <section className="parent-project" aria-label="成长积分管理">
@@ -144,9 +284,20 @@ export function ParentGrowth({
         data.state.enabled ? (
           <>
             <p>
-              余额 {data.state.balance} 分，今日获得 {data.earnedToday} 分。
+              余额 {data.state.balance} 分，今日获得 {data.earnedToday} /{" "}
+              {dailyLimit} 分。
             </p>
             <a href="/growth">打开蛋仔家园</a>
+            <PointsLedger
+              key={learner + "/" + data.state.revision}
+              path={g.ledgerPath}
+              session={session}
+              onDenied={onDenied}
+              chooseCorrection={(id, label) => {
+                setReversal({ id, label });
+                setReason("");
+              }}
+            />
             <h3>待核对的学习过程</h3>
             {data.candidates.length ? (
               data.candidates.map((candidate) => (
@@ -177,54 +328,51 @@ export function ParentGrowth({
             ) : (
               <p>有新的课堂思考或独立探索记录时，会在这里供你核对。</p>
             )}
-            <details>
-              <summary>积分更正</summary>
-              <label>
-                选择一笔发放
-                <select
-                  value={reversal}
-                  onChange={(e) => setReversal(e.target.value)}
-                >
-                  <option value="">请选择</option>
-                  {data.entries
-                    .filter(
-                      (entry) =>
-                        entry.kind === "award" &&
-                        !data.entries.some(
-                          (row) => row.reversalOf === entry.id,
-                        ),
-                    )
-                    .map((entry) => (
-                      <option key={entry.id} value={entry.id}>
-                        {entry.label} · {entry.delta} 分
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label>
-                更正理由
-                <input
-                  value={reason}
-                  maxLength={160}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </label>
-              <button
-                type="button"
-                disabled={g.busy || !reversal || !reason.trim()}
-                onClick={() =>
-                  void g.manage({ kind: "reverse", id: reversal, reason })
-                }
+            {reversal && (
+              <form
+                className="pet-points-correction"
+                onSubmit={async (event) => {
+                  event.preventDefault();
+                  if (
+                    await g.manage({ kind: "reverse", id: reversal.id, reason })
+                  ) {
+                    setReversal(undefined);
+                    setReason("");
+                  }
+                }}
               >
-                更正该笔积分
-              </button>
-            </details>
+                <h3>更正积分</h3>
+                <p>{reversal.label}</p>
+                <label>
+                  更正理由
+                  <input
+                    value={reason}
+                    maxLength={160}
+                    onChange={(event) => setReason(event.target.value)}
+                    required
+                  />
+                </label>
+                <button type="submit" disabled={g.busy || !reason.trim()}>
+                  更正该笔积分
+                </button>
+                <button
+                  type="button"
+                  disabled={g.busy}
+                  onClick={() => {
+                    setReversal(undefined);
+                    setReason("");
+                  }}
+                >
+                  取消
+                </button>
+              </form>
+            )}
           </>
         ) : (
           <>
             <p>
               为当前孩子开启统一积分。账户从 0
-              分起算，泡泡会加入家园，之后的新学习证据按规则计分。
+              分起算，咚咚羊会加入家园，之后的新学习证据按规则计分。
             </p>
             <button
               type="button"
@@ -241,6 +389,11 @@ export function ParentGrowth({
         </button>
       )}
       {g.message && <p role="status">{g.message}</p>}
+      {g.retry && (
+        <button type="button" disabled={g.busy} onClick={g.retry}>
+          重试上一次操作
+        </button>
+      )}
     </section>
   );
 }

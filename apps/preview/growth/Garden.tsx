@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   Check,
@@ -130,7 +130,7 @@ const foodMime = "application/kevin-food";
 export type GardenAction =
   | { kind: "select" | "adopt"; petId: PetId }
   | { kind: "buy"; treatId: TreatId }
-  | { kind: "feed"; petId: PetId; treatId: TreatId }
+  | { kind: "feed" | "buy-and-feed"; petId: PetId; treatId: TreatId }
   | { kind: "decorate"; decorationId: DecorationId; placed: boolean }
   | { kind: "scene"; sceneId: SceneId };
 
@@ -174,12 +174,16 @@ export default function Garden({
   manage,
   busy = false,
   message,
+  retry,
+  ledger,
   familyAvailable = false,
 }: {
   view?: GrowthView;
   manage?: (action: GardenAction) => Promise<boolean>;
   busy?: boolean;
   message?: string;
+  retry?: () => void;
+  ledger?: ReactNode;
   familyAvailable?: boolean;
 }) {
   const state = view?.state ?? initialGrowth();
@@ -295,11 +299,19 @@ export default function Garden({
     });
   }
 
-  async function feed(id: TreatId) {
-    if (busy || !portions(id)) return;
+  async function feed(id: TreatId, purchase = false) {
+    if (
+      busy ||
+      (purchase ? !enabled || state.balance < treats[id].price : !portions(id))
+    )
+      return;
     if (
       enabled &&
-      !(await manage?.({ kind: "feed", petId: active, treatId: id }))
+      !(await manage?.({
+        kind: purchase ? "buy-and-feed" : "feed",
+        petId: active,
+        treatId: id,
+      }))
     )
       return;
     if (!enabled) setFedInPreview(active);
@@ -386,10 +398,29 @@ export default function Garden({
         </div>
         <div className="pet-header-tools">
           {enabled && (
-            <span className="pet-header-wallet">
+            <button
+              type="button"
+              className="pet-header-wallet"
+              aria-label={state.balance + " 学习积分，查看积分明细"}
+              onClick={() => {
+                openTab("memories");
+                requestAnimationFrame(() => {
+                  const details =
+                    pantry.current?.querySelector<HTMLDetailsElement>(
+                      ".pet-points-ledger",
+                    );
+                  if (!details) return;
+                  details.open = true;
+                  details
+                    .querySelector("summary")
+                    ?.focus({ preventScroll: true });
+                  details.scrollIntoView({ block: "nearest" });
+                });
+              }}
+            >
               <Coins size={17} aria-hidden="true" />
               <b data-growth-balance>{state.balance}</b> 学习积分
-            </span>
+            </button>
           )}
           <button
             className="pet-sound-button"
@@ -718,6 +749,16 @@ export default function Garden({
           {message}
         </p>
       )}
+      {retry && (
+        <button
+          className="pet-safe-retry"
+          type="button"
+          disabled={busy}
+          onClick={retry}
+        >
+          重试上一次操作
+        </button>
+      )}
       {!enabled && (
         <div className="pet-preview-note">
           <span>
@@ -869,6 +910,19 @@ export default function Garden({
                         >
                           {item.price} 积分兑换
                         </button>
+                        {enabled && (
+                          <button
+                            className="snack-quick-feed"
+                            type="button"
+                            aria-label={
+                              item.price + " 积分兑换并喂" + item.name
+                            }
+                            disabled={busy || state.balance < item.price}
+                            onClick={() => void feed(id, true)}
+                          >
+                            {item.price} 分直接喂
+                          </button>
+                        )}
                       </div>
                     </article>
                   );
@@ -1052,6 +1106,7 @@ export default function Garden({
           {tab === "memories" && (
             <div className="pet-memory-book">
               <h2>我们的回忆</h2>
+              {ledger}
               {enabled && view.entries.length ? (
                 <ul>
                   {view.entries.map((entry) => (

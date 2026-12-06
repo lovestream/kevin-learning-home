@@ -140,3 +140,8 @@ export type GrowthView = {
   earnedToday: number;
   candidates: GrowthCandidate[];
 };
+
+export type GrowthLedgerPage = {
+  entries: (GrowthEntry & { reversed: boolean })[];
+  nextCursor: number | null;
+};

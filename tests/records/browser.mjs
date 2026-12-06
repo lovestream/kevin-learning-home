@@ -117,6 +117,26 @@ try {
       await expect(page.getByRole("button",{name:/星夜小屋/})).toBeDisabled();
       await page.getByRole("tab",{name:"我们的回忆"}).click();
       await expect(page.getByText("咚咚羊吃了莓果")).toBeVisible();
+      await page.getByText("查看积分明细",{exact:true}).click();
+      await expect(page.locator(".pet-points-ledger")).toContainText("数学书房");
+      await expect(page.locator(".pet-points-ledger")).toContainText("认识世界");
+      await page.getByRole("tab",{name:"零食背包"}).click();
+      let lost = false;
+      await page.route("**/private-api/v1/learners/*/growth",async route=>{
+        if (!lost && route.request().method()==="POST") {
+          const response=await route.fetch();
+          assert.equal(response.status(),200);
+          lost=true;
+          await route.abort("connectionreset");
+        } else await route.continue();
+      });
+      await page.getByRole("button",{name:"2 积分兑换并喂莓果"}).click();
+      await page.getByRole("button",{name:"重试上一次操作"}).click();
+      await expect(wallet).toHaveText("2");
+      await expect(page.getByText(/一起吃过\s*2\s*份点心/)).toBeVisible();
+      await page.getByRole("button",{name:"2 学习积分，查看积分明细"}).click();
+      await expect(page.locator(".pet-points-ledger")).toContainText("兑换并喂食");
+      await expect(page.locator(".pet-points-ledger summary")).toBeFocused();
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       await page.screenshot({path:out+"/growth-1440.png",fullPage:true});
       await page.goto(app.origin+"/explore");

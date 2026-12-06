@@ -129,6 +129,8 @@ export async function startFamily(options:{root?:string;directory:string;synthet
           }
           return;
         }
+        const ledger=/^\/(?:parent\/)?learners\/([a-f0-9-]{36})\/growth\/ledger(?:\/([0-9]{1,16}))?$/.exec(api);
+        if(ledger&&req.method==="GET"){send(200,growth.ledger(p,ledger[1],ledger[2]?Number(ledger[2]):undefined));return;}
         const garden=/^\/(?:parent\/)?learners\/([a-f0-9-]{36})\/growth$/.exec(api);
         if(garden&&req.method==="GET"){send(200,growth.view(p,garden[1]));return;}
         if(garden&&req.method==="POST"){send(200,growth.dispatch(p,garden[1],await body(req)));return;}

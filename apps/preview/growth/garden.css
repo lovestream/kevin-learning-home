@@ -1886,3 +1886,52 @@
   border-color: transparent;
   background: transparent;
 }
+
+.pet-points-ledger {
+  margin-block: 1rem;
+  border: 1px solid #d4dfce;
+  border-radius: 10px;
+  padding: 0 0.9rem;
+  background: #fbfdf7;
+}
+.pet-points-ledger summary {
+  cursor: pointer;
+  padding-block: 0.7rem;
+  min-height: 44px;
+  font-weight: 700;
+}
+.pet-points-ledger ul {
+  padding: 0;
+  margin: 0 0 0.7rem;
+  list-style: none;
+}
+.pet-points-ledger li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid #dce6d8;
+}
+.pet-points-ledger li span {
+  flex: 1;
+  min-width: 8em;
+  overflow-wrap: anywhere;
+}
+.pet-points-ledger time {
+  color: #536b54;
+}
+.pet-points-ledger strong {
+  white-space: nowrap;
+}
+.pet-points-ledger button {
+  margin-block: 0.4rem;
+}
+.pet-safe-retry {
+  margin-block: 0.45rem;
+}
+.snack-buttons .snack-quick-feed {
+  flex-basis: 100%;
+  background: #e1eddc;
+  color: #25452d;
+}
