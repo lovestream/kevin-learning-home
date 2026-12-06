@@ -93,17 +93,18 @@ export function PageLearning({ children }: { children: ReactNode }) {
     </Context>
   );
 }
+export const practiceAttemptHref = (a: PageAttempt) =>
+  (a.source === "primary"
+    ? "/subjects/math/lessons/" + a.lessonId
+    : "/subjects/math/library?kind=legacy&id=" + a.lessonId) +
+  (a.source === "primary" ? "?" : "&") +
+  new URLSearchParams({ practice: a.group, task: a.taskId });
+
 export function PageNotebook() {
   const m = usePageLearning(),
     wrong = m.attempts.filter((x) => x.status === "incorrect"),
     pending = m.attempts.filter((x) => x.status === "pendingReview"),
     corrected = m.attempts.filter((x) => x.corrections > 0);
-  const link = (a: PageAttempt) =>
-    (a.source === "primary"
-      ? "/subjects/math/lessons/" + a.lessonId
-      : "/subjects/math/library?kind=legacy&id=" + a.lessonId) +
-    (a.source === "primary" ? "?" : "&") +
-    new URLSearchParams({ practice: a.group, task: a.taskId });
   return (
     <section className="page-notebook">
       <h2>本页学习手记</h2>
@@ -136,7 +137,7 @@ export function PageNotebook() {
             <p>首次想法：{a.firstText}</p>
             <p>最近想法：{a.answerText}</p>
             <p>{a.message}</p>
-            <a href={link(a)}>回原题核对条件、订正</a>
+            <a href={practiceAttemptHref(a)}>回原题核对条件、订正</a>
           </article>
         ))
       ) : (

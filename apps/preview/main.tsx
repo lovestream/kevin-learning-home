@@ -118,6 +118,9 @@ function Lesson({
   const neighbors = neighborLessons(map, catalog, lesson.lessonId);
   const currentUnit = lessonLocation(map, lesson.lessonId);
   const [reading, setReading] = useState(false);
+  const [practiceOpened, setPracticeOpened] = useState(() =>
+    new URLSearchParams(location.search).has("practice"),
+  );
   const [step, setStep] = useState(
       new URLSearchParams(location.search).has("practice") ? 5 : 0,
     ),
@@ -137,22 +140,10 @@ function Lesson({
     "自己验证",
   ];
   function move(n: number) {
+    if (n === 5) setPracticeOpened(true);
     setStep(n);
     requestAnimationFrame(() => stage.current?.focus());
   }
-  if (reading)
-    return (
-      <Suspense fallback={<p role="status">正在展开教案…</p>}>
-        <ReadingArticle
-          lesson={lesson}
-          onBack={() => setReading(false)}
-          onPractice={() => {
-            setReading(false);
-            move(5);
-          }}
-        />
-      </Suspense>
-    );
   const current = currentClassroomExperiment(lesson, value),
     core = lesson.conceptScenes[0]?.textbookSpec;
   const mission = lesson.mathScenes.length
@@ -160,20 +151,18 @@ function Lesson({
     : core?.cases
       ? coreSceneMission(core, value)
       : null;
-  return (
+  const classroom = (
     <article
+      key="classroom"
+      hidden={reading}
       className="math-lesson child-classroom"
       data-lesson-id={lesson.lessonId}
       data-state-revision={revision}
     >
       <header className="math-heading">
-        <p>数学课堂 · {lesson.lessonId}</p>
+        <p>{currentUnit?.returnTitle ?? "数学课堂"}</p>
         <h1>{lesson.title}</h1>
         <p>{lesson.subtitle}</p>
-        <p className="math-readonly">
-          课堂探索 · {staticOnly ? "静态关系图与纸笔指导" : "交互教具"} ·
-          体验模式不会保存
-        </p>
       </header>
       <div className="lesson-tools">
         <a
@@ -352,15 +341,12 @@ function Lesson({
             </details>
           </section>
         )}
-        {step === 5 && (
-          <section>
+        {practiceOpened && (
+          <section hidden={step !== 5}>
             <h2>自己验证</h2>
             <p>回到开头的问题，用图、实物或口头说明验证你的发现。</p>
             <p>{c.retell}</p>
-            <Practice
-              key={lesson.lessonId + ":" + revision}
-              lessonId={lesson.lessonId}
-            />
+            <Practice lessonId={lesson.lessonId} />
             <button onClick={() => move(2)}>回实验再试一次</button>
           </section>
         )}
@@ -395,6 +381,19 @@ function Lesson({
       </nav>
     </article>
   );
+  const reader = reading ? (
+    <Suspense key="reading" fallback={<p role="status">正在展开教案…</p>}>
+      <ReadingArticle
+        lesson={lesson}
+        onBack={() => setReading(false)}
+        onPractice={() => {
+          setReading(false);
+          move(5);
+        }}
+      />
+    </Suspense>
+  ) : null;
+  return [reader, classroom];
 }
 function App() {
   const [route, setRoute] = useState(location.href);

@@ -58,6 +58,23 @@ try {
   }
   await article.locator(".classroom-route button").nth(2).click();
   await page.screenshot({ path: out + "/math-1440.png", fullPage: true });
+  await page.goto(ORIGIN + "/subjects/math");
+  await page.getByRole("link", { name: "练几道", exact: true }).click();
+  const firstChoice = page
+    .locator(".practice-panel")
+    .getByRole("radio")
+    .first();
+  await firstChoice.check();
+  await page.getByRole("button", { name: "完成首答，开始自查" }).click();
+  await expect(
+    page.locator(".practice-panel").getByRole("checkbox"),
+  ).toHaveCount(3);
+  await page.locator(".classroom-route button").nth(2).click();
+  await expect(page.locator(".practice-panel")).toBeHidden();
+  await page.locator(".classroom-route button").nth(5).click();
+  await expect(
+    page.locator(".practice-panel").getByRole("checkbox").first(),
+  ).toBeVisible();
   let flows = 0;
   for (const bank of content.catalog.banks) {
     const g = content.bundle.groups.find((g) => g.bankId === bank.id),

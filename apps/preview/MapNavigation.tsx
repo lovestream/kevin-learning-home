@@ -1,5 +1,6 @@
 import { useState } from "react";
-import HomeSketch from "./HomeSketch.tsx";
+import { usePageLearning, practiceAttemptHref } from "./PageLearning.tsx";
+import "./math-front.css";
 import { MathIcon } from "./DesignShell.tsx";
 import type { Catalog } from "./contract.ts";
 import {
@@ -142,12 +143,91 @@ function LessonLink({ entry }: { entry: Entry }) {
       <span>{entry.title}</span>
       <small>
         {trackNames[trackOf(entry)]} ·{" "}
-        {entry.interactionStatus === "verified" ? "动手探索" : "图示与纸笔"} ·
-        draft
+        {entry.interactionStatus === "verified" ? "动手探索" : "图示与纸笔"}
       </small>
     </a>
   );
 }
+function MathStart({ catalog, map }: { catalog: Catalog; map: LearningMap }) {
+  const { attempts } = usePageLearning();
+  const wrong = attempts.filter((attempt) => attempt.status === "incorrect");
+  const latest = attempts.at(-1);
+  const first =
+    catalog.lessons.find((lesson) => lesson.lessonId === "G3-U01-B01") ??
+    catalog.lessons[0];
+  const subject =
+    latest &&
+    (catalog.lessons.find((lesson) => lesson.lessonId === latest.lessonId)
+      ?.title ??
+      "专题练习");
+  return (
+    <div className="math-start">
+      <header className="math-start-title">
+        <div>
+          <h1>数学实验室</h1>
+          <p>选一课动手试，或回头把没想通的题做一遍。</p>
+        </div>
+        <a href="/subjects/math?term=upper">
+          按课本找课 <MathIcon name="arrow" size={18} />
+        </a>
+      </header>
+      <div className="math-start-options">
+        <article className="math-start-main">
+          <MathIcon name={latest ? "repeat" : "book"} size={29} />
+          <div>
+            <p>
+              {latest
+                ? "本次做过的题"
+                : lessonLocation(map, first.lessonId)?.returnTitle}
+            </p>
+            <h2>{subject ?? first.title}</h2>
+            <a
+              href={
+                latest
+                  ? practiceAttemptHref(latest)
+                  : lessonHref(first.lessonId)
+              }
+            >
+              {latest ? "回到这道题" : "进入课堂"}{" "}
+              <MathIcon name="arrow" size={17} />
+            </a>
+            {!latest && (
+              <a
+                className="math-start-exercises"
+                href={lessonHref(first.lessonId) + "?practice=warmup"}
+              >
+                练几道
+              </a>
+            )}
+          </div>
+        </article>
+        <div className="math-start-shortcuts">
+          <a href="/subjects/math/library?kind=review">
+            <MathIcon name="repeat" size={23} />
+            <span>
+              <strong>{wrong.length ? "本次错题再试" : "复习站"}</strong>
+              <small>
+                {wrong.length
+                  ? wrong.length + " 道题待再试"
+                  : "按单元选一道复习题"}
+              </small>
+            </span>
+            <MathIcon name="arrow" size={17} />
+          </a>
+          <a href="/subjects/math/detective">
+            <MathIcon name="search" size={23} />
+            <span>
+              <strong>数学小侦探</strong>
+              <small>找出第一处错误</small>
+            </span>
+            <MathIcon name="arrow" size={17} />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function CatalogPage({
   catalog,
   map,
@@ -179,35 +259,7 @@ export function CatalogPage({
   return (
     <section className="learning-map" data-learning-map>
       {!term && !query.trim() ? (
-        <div className="home-hero">
-          <header className="map-heading">
-            <p className="intro-note">
-              <MathIcon name="bulb" size={18} /> Kevin 的数学实验室
-            </p>
-            <h1>
-              数学，
-              <br />
-              动手就明白。
-            </h1>
-            <p>
-              翻开课本，摆一摆、画一画。
-              <br />
-              今天的发现，从一个小问题开始。
-            </p>
-            <div className="hero-actions">
-              <a className="hero-link" href="/subjects/math?term=upper">
-                翻开我的课本 <MathIcon name="arrow" size={20} />
-              </a>
-              <a
-                className="hero-first-lesson"
-                href="/subjects/math/lessons/G3-U01-B01"
-              >
-                先试一课：观察物体
-              </a>
-            </div>
-          </header>
-          <HomeSketch />
-        </div>
+        <MathStart catalog={catalog} map={map} />
       ) : (
         <>
           <header className="map-heading">

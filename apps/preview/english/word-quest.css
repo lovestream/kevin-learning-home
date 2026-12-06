@@ -478,3 +478,159 @@ body:has(.english-shell) {
     display: contents;
   }
 }
+
+/* Start with the next learning action, then keep all four books close by. */
+.english-shell .english-start-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: clamp(18px, 2.5vw, 30px);
+  background: #173f3a;
+  color: #fff9e8;
+  border-radius: 18px 18px 18px 6px;
+}
+.english-shell .english-start-copy h1 {
+  color: inherit;
+  margin: 0 0 4px;
+  font-size: clamp(1.85rem, 3.7vw, 2.85rem);
+}
+.english-start-copy p {
+  color: #e2ead3;
+  margin: 0 0 13px;
+}
+.english-start-cta {
+  display: flex;
+  align-items: center;
+  gap: 7px 15px;
+  flex-wrap: wrap;
+}
+.english-shell .english-start-cta a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff9e8;
+}
+.english-shell .english-start-cta a:first-child {
+  color: #163b36;
+  background: #ffca4b;
+  text-decoration: none;
+  padding: 7px 13px;
+  border-radius: 7px;
+  font-weight: 750;
+}
+.english-study-steps {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.english-study-steps > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #719287;
+  border-radius: 9px;
+  color: #fff9e8;
+  font-size: 0.91rem;
+}
+.english-study-steps svg {
+  color: #ffdc81;
+}
+.english-start-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-block: 13px 22px;
+}
+.english-shell .english-start-actions a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 7px 9px;
+  color: #173f3a;
+  text-decoration: none;
+  background: #fff9eb;
+  border: 1px solid #ccbfa5;
+  border-radius: 7px;
+  font-weight: 680;
+}
+.english-start-actions a:hover {
+  text-decoration: underline;
+}
+.english-start-actions svg {
+  flex: none;
+}
+.english-start-actions svg:last-child {
+  margin-left: auto;
+}
+.english-shell .english-library-title {
+  margin: 0 0 9px;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+}
+.english-shell .english-start .english-banks {
+  gap: 9px;
+}
+.english-shell .english-start .english-bank {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 11px;
+  min-height: 103px;
+  padding: 12px 14px;
+  border-radius: 11px 11px 11px 5px;
+}
+.english-shell .english-start .english-bank-icon {
+  width: 43px;
+  height: 43px;
+  grid-row: span 2;
+}
+.english-shell .english-start .english-bank h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.english-shell .english-start .english-bank p {
+  margin: 1px 0 0;
+  font-size: 0.87rem;
+}
+.english-shell .english-start .english-bank-action {
+  grid-column: 2;
+  display: inline-flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: #315d50;
+  font-size: 0.82rem;
+}
+@media (max-width: 850px) {
+  .english-shell .english-start-banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .english-study-steps {
+    justify-content: start;
+  }
+  .english-study-steps > div {
+    flex-direction: row;
+    padding: 5px 8px;
+  }
+  .english-study-steps > div svg {
+    width: 16px;
+  }
+  .english-start-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 570px) {
+  .english-shell .english-start .english-banks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

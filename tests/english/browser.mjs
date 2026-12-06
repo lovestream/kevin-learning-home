@@ -15,7 +15,20 @@ try{
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(origin)&&!r.url().startsWith('blob:'))external.push(r.url());if(packPhase&&r.method()==='POST')packPosts.push(r.url());});
   const fit=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'ENGLISH_OVERFLOW_'+width);
   try{
-   await page.goto(origin+'/subjects/english');await expect(page.getByRole('heading',{name:/打开一本书/})).toBeVisible();await page.getByRole('button',{name:'学习导航',exact:true}).click();assert.equal(await page.getByRole('complementary',{name:'学习导航面板'}).getByRole('navigation',{name:'学习路径',exact:true}).count(),0);await page.getByRole('button',{name:'关闭学习导航',exact:true}).click();await fit();await page.screenshot({path:out+'/books-'+width+'.png',fullPage:true});
+   await page.goto(origin+'/subjects/english');await expect(page.getByRole('heading',{name:"今天学英语"})).toBeVisible();await page.getByRole('button',{name:'学习导航',exact:true}).click();assert.equal(await page.getByRole('complementary',{name:'学习导航面板'}).getByRole('navigation',{name:'学习路径',exact:true}).count(),0);await page.getByRole('button',{name:'关闭学习导航',exact:true}).click();await fit();await page.screenshot({path:out+'/books-'+width+'.png',fullPage:true});
+   if(width===1280){
+    await page.getByRole('link',{name:'看一组词卡',exact:true}).click();
+    await expect(page.locator('[data-word-card] h2')).toBeVisible();
+    await page.getByRole('button',{name:'下一张',exact:true}).click();
+    const currentWord=await page.locator('[data-word-card] h2').textContent();
+    await page.getByRole('link',{name:'英语天地',exact:true}).last().click();
+    await page.getByRole('link',{name:'继续看词卡'}).click();
+    await expect(page.locator('[data-word-card] h2')).toHaveText(currentWord);
+    await page.getByRole('link',{name:'英语天地',exact:true}).last().click();
+    await page.getByRole('link',{name:'直接拼写这一组'}).click();
+    await expect(page.locator('[data-english-quiz]')).toBeVisible();
+    await page.getByRole('link',{name:'英语天地',exact:true}).last().click();
+   }
    await page.locator('.english-bank').first().click();await page.locator('.english-groups a').first().click();await expect(page.locator('[data-word-card] h2')).toHaveText('candy');await expect(page.locator('[data-word-card] img')).toBeVisible();assert(await page.locator('[data-word-card] img').evaluate(e=>e.naturalWidth>0));
    await page.getByRole('button',{name:'听单词',exact:true}).click();await expect(page.locator('.english-speech-status')).toContainText(/英语语音|系统发音/);await page.screenshot({path:out+'/card-'+width+'.png',fullPage:true});
    await page.getByRole('button',{name:'加入本次收藏',exact:true}).click();await expect(page.getByRole('button',{name:'移出本次收藏',exact:true})).toHaveAttribute('aria-pressed','true');

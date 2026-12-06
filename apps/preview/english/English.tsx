@@ -1,3 +1,14 @@
+import {
+  ArrowRight,
+  BookOpen,
+  BookOpenCheck,
+  Bookmark,
+  Headphones,
+  History,
+  LibraryBig,
+  PenLine,
+  Zap,
+} from "lucide-react";
 import { Pk } from "./Pk.tsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { englishUUID } from "../../../packages/english/id.ts";
@@ -49,6 +60,7 @@ const memory = {
   events: [] as AttemptEvidence[],
   seen: new Set<string>(),
   localEvents: new Map<string, AttemptEvidence>(),
+  lastCard: null as { group: string; word: string } | null,
 };
 function useFamilyLibrary() {
   const persistence = useEnglishPersistence();
@@ -150,6 +162,122 @@ function useSpeech() {
     },
   };
 }
+function EnglishStart({ catalog }: { catalog: EnglishCatalog }) {
+  const persistence = useEnglishPersistence();
+  const cursor = memory.lastCard;
+  const recent = cursor && catalog.groups.find(({ id }) => id === cursor.group);
+  const group =
+    recent ??
+    catalog.groups.find(
+      ({ bankId, book, unit }) =>
+        bankId === "core2000" && book === 1 && unit === 1,
+    ) ??
+    catalog.groups[0];
+  const study =
+    group &&
+    path({
+      bank: group.bankId,
+      group: group.id,
+      ...(group.book ? { book: String(group.book) } : {}),
+      ...(recent ? { word: cursor!.word } : {}),
+    });
+  const practice =
+    group &&
+    path({
+      bank: group.bankId,
+      group: group.id,
+      ...(group.book ? { book: String(group.book) } : {}),
+      practice: "full",
+    });
+  const actions = [
+    {
+      label: persistence ? "到期复习" : "本次回顾",
+      view: "review",
+      icon: History,
+    },
+    { label: "我的生词本", view: "mywords", icon: Bookmark },
+    { label: "考试冲刺", view: "sprint", icon: Zap },
+    { label: "机器人 PK", view: "pk", icon: Headphones },
+  ];
+  const icons = [BookOpen, LibraryBig, BookOpenCheck, PenLine];
+  return (
+    <section className="english-start">
+      <div className="english-start-banner">
+        <div className="english-start-copy">
+          <h1>今天学英语</h1>
+          {group && (
+            <p>
+              {catalog.banks.find(({ id }) => id === group.bankId)?.title} ·{" "}
+              {group.title}
+            </p>
+          )}
+          <div className="english-start-cta">
+            {study && (
+              <a href={study}>
+                <BookOpen size={19} aria-hidden="true" />
+                {recent ? "继续看词卡" : "看一组词卡"}{" "}
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            )}
+            {practice && <a href={practice}>直接拼写这一组</a>}
+          </div>
+        </div>
+        <div className="english-study-steps" aria-label="单词学习顺序">
+          <div>
+            <BookOpen size={20} aria-hidden="true" />
+            看词卡
+          </div>
+          <ArrowRight aria-hidden="true" size={15} />
+          <div>
+            <Headphones size={20} aria-hidden="true" />
+            听发音
+          </div>
+          <ArrowRight aria-hidden="true" size={15} />
+          <div>
+            <PenLine size={20} aria-hidden="true" />
+            自己拼写
+          </div>
+        </div>
+      </div>
+      <nav className="english-start-actions" aria-label="英语常用活动">
+        {actions.map(({ label, view, icon: Icon }) => (
+          <a key={view} href={path({ view })}>
+            <Icon size={19} aria-hidden="true" />
+            {label}
+            <ArrowRight size={15} aria-hidden="true" />
+          </a>
+        ))}
+      </nav>
+      <h2 className="english-library-title">选择词库</h2>
+      <div className="english-banks">
+        {catalog.banks.map((bank, index) => {
+          const Icon = icons[index] ?? LibraryBig;
+          return (
+            <a
+              key={bank.id}
+              href={path({ bank: bank.id })}
+              className={"english-bank bank-" + index}
+            >
+              <span className="english-bank-icon" aria-hidden="true">
+                <Icon size={25} />
+              </span>
+              <div>
+                <h3>{bank.title}</h3>
+                <p>
+                  {bank.count} 张词卡 · {bank.groups} 个学习组
+                </p>
+              </div>
+              <span className="english-bank-action">
+                选择学习组 <ArrowRight size={16} aria-hidden="true" />
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export default function English() {
   const persistence = useEnglishPersistence();
   const [catalog, setCatalog] = useState<EnglishCatalog | null>(null),
@@ -183,6 +311,7 @@ export default function English() {
         e.metaKey ||
         e.ctrlKey ||
         e.shiftKey ||
+        e.altKey ||
         a.target ||
         a.hasAttribute("download")
       )
@@ -194,8 +323,11 @@ export default function English() {
         !u.hash
       ) {
         e.preventDefault();
-        history.pushState(null, "", u);
-        update();
+        if (u.href !== location.href) {
+          history.pushState(null, "", u);
+          window.scrollTo(0, 0);
+          update();
+        }
       }
     };
     document.addEventListener("click", click);
@@ -222,6 +354,9 @@ export default function English() {
     );
   if (!catalog) return <p role="status">正在打开英语书架…</p>;
   const selected = catalog.banks.find((x) => x.id === bank);
+  const selectedGroup = catalog.groups.find(
+    (g) => g.id === group && g.bankId === selected?.id,
+  );
   return (
     <div
       className="english-page"
@@ -236,13 +371,22 @@ export default function English() {
         {selected && (
           <>
             <span>/</span>
-            <a href={path({ bank: selected.id })}>{selected.title}</a>
+            <a
+              href={path({
+                bank: selected.id,
+                ...(selectedGroup?.book
+                  ? { book: String(selectedGroup.book) }
+                  : {}),
+              })}
+            >
+              {selected.title}
+            </a>
           </>
         )}
-        {group && (
+        {selectedGroup && (
           <>
             <span>/</span>
-            <span>学习组</span>
+            <span>{selectedGroup.title}</span>
           </>
         )}
       </nav>
@@ -291,10 +435,10 @@ export default function English() {
         )
       ) : view === "pack" ? (
         <WordPack />
-      ) : group && selected ? (
+      ) : selectedGroup ? (
         <Group
           key={group + ":" + q.get("word") + ":" + q.get("practice")}
-          id={group}
+          id={selectedGroup.id}
           wordId={q.get("word")}
           practice={q.get("practice")}
           refresh={refresh}
@@ -323,55 +467,15 @@ export default function English() {
               ))}
             </nav>
           )}
-          <GroupPicker catalog={catalog} bank={selected.id} book={book} />
+          <GroupPicker
+            key={selected.id + "/" + book}
+            catalog={catalog}
+            bank={selected.id}
+            book={book}
+          />
         </section>
       ) : (
-        <section>
-          <header className="english-heading">
-            <div>
-              <h1>打开一本书，认识一个新词。</h1>
-              <p>看词卡，听一听，再合上词卡自己拼写。</p>
-            </div>
-            <div className="english-welcome" aria-hidden="true">
-              <span>🦊</span>
-              <p>Ready, Kevin?</p>
-            </div>
-          </header>
-          <div className="english-banks">
-            {catalog.banks.map((b, i) => (
-              <a
-                key={b.id}
-                href={path({ bank: b.id })}
-                className={"english-bank bank-" + i}
-              >
-                <span className="english-bank-icon" aria-hidden="true">
-                  {["📚", "🔎", "🧭", "⛰️"][i]}
-                </span>
-                <span className="english-bank-tag">
-                  {
-                    [
-                      "基础词汇 · 四册教材",
-                      "图像联想 · 看图学词",
-                      "A2 词汇",
-                      "B1 词汇",
-                    ][i]
-                  }
-                </span>
-                <h2>{b.title}</h2>
-                <p>
-                  {b.count} 张词卡<span> / </span>
-                  {b.groups} 个学习组
-                </p>
-                <span className="english-bank-action">
-                  选择学习组 <span aria-hidden="true">↗</span>
-                </span>
-              </a>
-            ))}
-          </div>
-          <p className="english-footnote">
-            每次选一组就好。休息不会扣分，也不需要赶完所有单词。
-          </p>
-        </section>
+        <EnglishStart catalog={catalog} />
       )}
     </div>
   );
@@ -408,7 +512,14 @@ function GroupPicker({
       </label>
       <div className="english-groups">
         {groups.map((g) => (
-          <a key={g.id} href={path({ bank, group: g.id })}>
+          <a
+            key={g.id}
+            href={path({
+              bank,
+              group: g.id,
+              ...(g.book ? { book: String(g.book) } : {}),
+            })}
+          >
             <b>{g.book ? "Unit " + g.unit : "第 " + g.unit + " 组"}</b>
             <span>{g.half ? "Set " + g.half.toUpperCase() : "10词以内"}</span>
             <small>
@@ -445,6 +556,12 @@ function Group({
     [session, setSession] = useState<QuizView | null>(null),
     [busy, setBusy] = useState(false);
   const speech = useSpeech();
+  const activeCardId = data?.cards[index]?.id;
+  useEffect(() => {
+    if (mode === "cards" && activeCardId)
+      memory.lastCard = { group: id, word: activeCardId };
+  }, [mode, id, activeCardId]);
+
   useEffect(() => {
     let live = true;
     get<PageGroup>("/groups/" + encodeURIComponent(id))
