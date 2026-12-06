@@ -91,7 +91,7 @@ try {
       await expect(page.getByText(/五颗星星都接住啦/)).toBeVisible();
       await expect(wallet).toHaveText("6");
       const berry=page.locator(".snack-grid article").filter({has:page.getByRole("heading",{name:"莓果",exact:true})});
-      await berry.getByRole("button",{name:"2 积分兑换"}).click();
+      await berry.getByRole("button",{name:"2 积分兑换",exact:true}).click();
       await expect(wallet).toHaveText("4");
       await page.getByRole("button",{name:"喂点好吃的"}).click();
       const snack=page.locator("#pet-feeding-tray").getByRole("button",{name:"拿起莓果，背包有 1 份"});
