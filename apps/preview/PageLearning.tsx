@@ -1,4 +1,18 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
+import type { WidgetState } from "./adapters/source/src/studio/types.ts";
+export type ClassroomVisit = {
+  lessonId: string;
+  step: number;
+  prediction: string;
+  thought: string;
+  value: WidgetState;
+};
 export type PageAttempt = {
   lessonId: string;
   taskId: string;
@@ -16,6 +30,8 @@ export type PageAttempt = {
 };
 type Notes = { lessonId: string; title: string; text: string; at: string }[];
 type Memory = {
+  latestClassroom: ClassroomVisit | null;
+  saveClassroom: (visit: ClassroomVisit) => void;
   attempts: PageAttempt[];
   notes: Notes;
   reading: Record<string, string>;
@@ -25,6 +41,8 @@ type Memory = {
   clear: () => void;
 };
 const Context = createContext<Memory>({
+  latestClassroom: null,
+  saveClassroom: () => {},
   attempts: [],
   notes: [],
   reading: {},
@@ -35,6 +53,13 @@ const Context = createContext<Memory>({
 });
 export const usePageLearning = () => useContext(Context);
 export function PageLearning({ children }: { children: ReactNode }) {
+  const [latestClassroom, setLatestClassroom] = useState<ClassroomVisit | null>(
+    null,
+  );
+  const saveClassroom = useCallback(
+    (visit: ClassroomVisit) => setLatestClassroom(visit),
+    [],
+  );
   const [attempts, setAttempts] = useState<PageAttempt[]>([]),
     [notes, setNotes] = useState<Notes>([]),
     [reading, setReading] = useState<Record<string, string>>({});
@@ -60,6 +85,8 @@ export function PageLearning({ children }: { children: ReactNode }) {
   return (
     <Context
       value={{
+        latestClassroom,
+        saveClassroom,
         attempts,
         notes,
         reading,
@@ -83,6 +110,7 @@ export function PageLearning({ children }: { children: ReactNode }) {
             return next;
           }),
         clear: () => {
+          setLatestClassroom(null);
           setAttempts([]);
           setNotes([]);
           setReading({});

@@ -115,3 +115,39 @@
   background: transparent;
   text-decoration: underline;
 }
+
+.preview-app .math-classroom-mission {
+  margin-block: 22px 0;
+  padding: 13px 19px;
+  border-left: 4px solid #c18d28;
+  background: #fbf3df;
+  border-radius: 0 9px 9px 0;
+}
+.preview-app .math-classroom-mission h3,
+.preview-app .math-compare-notebook h3 {
+  margin-top: 0;
+  margin-bottom: 6px;
+  color: #214746;
+}
+.preview-app .math-classroom-mission p,
+.preview-app .math-compare-notebook p {
+  margin-block: 0 6px;
+}
+.math-compare-notebook {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.math-compare-notebook > section {
+  padding: 15px 17px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 1px solid #cadae0;
+  border-radius: 10px;
+  background: #edf7f6;
+}
+.math-compare-notebook > section:first-child:has(+ section) {
+  border-color: #dfd7c4;
+  background: #fffaf0;
+}

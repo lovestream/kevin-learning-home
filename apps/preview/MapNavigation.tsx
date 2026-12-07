@@ -149,12 +149,17 @@ function LessonLink({ entry }: { entry: Entry }) {
   );
 }
 function MathStart({ catalog, map }: { catalog: Catalog; map: LearningMap }) {
-  const { attempts } = usePageLearning();
+  const { attempts, latestClassroom } = usePageLearning();
   const wrong = attempts.filter((attempt) => attempt.status === "incorrect");
   const latest = attempts.at(-1);
   const first =
     catalog.lessons.find((lesson) => lesson.lessonId === "G3-U01-B01") ??
     catalog.lessons[0];
+  const classroom =
+    latestClassroom &&
+    catalog.lessons.find(
+      ({ lessonId }) => lessonId === latestClassroom.lessonId,
+    );
   const subject =
     latest &&
     (catalog.lessons.find((lesson) => lesson.lessonId === latest.lessonId)
@@ -173,28 +178,42 @@ function MathStart({ catalog, map }: { catalog: Catalog; map: LearningMap }) {
       </header>
       <div className="math-start-options">
         <article className="math-start-main">
-          <MathIcon name={latest ? "repeat" : "book"} size={29} />
+          <MathIcon name={classroom || latest ? "repeat" : "book"} size={29} />
           <div>
             <p>
-              {latest
-                ? "本次做过的题"
-                : lessonLocation(map, first.lessonId)?.returnTitle}
+              {classroom
+                ? "本次课堂 · 第 " + (latestClassroom.step + 1) + " 步"
+                : latest
+                  ? "本次做过的题"
+                  : lessonLocation(map, first.lessonId)?.returnTitle}
             </p>
-            <h2>{subject ?? first.title}</h2>
+            <h2>{classroom?.title ?? subject ?? first.title}</h2>
             <a
               href={
-                latest
-                  ? practiceAttemptHref(latest)
-                  : lessonHref(first.lessonId)
+                classroom
+                  ? lessonHref(classroom.lessonId) + "?resume=1"
+                  : latest
+                    ? practiceAttemptHref(latest)
+                    : lessonHref(first.lessonId)
               }
             >
-              {latest ? "回到这道题" : "进入课堂"}{" "}
+              {classroom ? "接着上这节课" : latest ? "回到这道题" : "进入课堂"}{" "}
               <MathIcon name="arrow" size={17} />
             </a>
-            {!latest && (
+            {latest ? (
               <a
                 className="math-start-exercises"
-                href={lessonHref(first.lessonId) + "?practice=warmup"}
+                href={practiceAttemptHref(latest)}
+              >
+                回最近做过的题
+              </a>
+            ) : (
+              <a
+                className="math-start-exercises"
+                href={
+                  lessonHref(classroom?.lessonId ?? first.lessonId) +
+                  "?practice=warmup"
+                }
               >
                 练几道
               </a>

@@ -57,6 +57,33 @@ try {
     await expect(article.locator(".classroom-stage")).toBeVisible();
   }
   await article.locator(".classroom-route button").nth(2).click();
+  await article.locator(".classroom-route button").nth(1).click();
+  const firstPrediction = article.locator(".prediction-cards button").first();
+  const prediction = (await firstPrediction.textContent()).trim();
+  await firstPrediction.click();
+  await article
+    .getByRole("textbox", { name: /想留一句话/ })
+    .fill("我想先比较两个面。");
+  await article.locator(".classroom-route button").nth(3).click();
+  await expect(article.locator(".math-compare-notebook")).toContainText(
+    prediction,
+  );
+  await expect(article.locator(".math-compare-notebook")).toContainText(
+    "我想先比较两个面。",
+  );
+  await page.locator('a[href="/subjects/math"]:visible').first().click();
+  await page.getByRole("link", { name: "接着上这节课" }).click();
+  await expect(
+    article.locator(".classroom-route button").nth(3),
+  ).toHaveAttribute("aria-current", "step");
+  await expect(article.locator(".math-compare-notebook")).toContainText(
+    "我想先比较两个面。",
+  );
+  await page.screenshot({
+    path: out + "/math-compare-1440.png",
+    fullPage: true,
+  });
+  await article.getByRole("button", { name: "回看刚才的实验" }).click();
   await page.screenshot({ path: out + "/math-1440.png", fullPage: true });
   await page.goto(ORIGIN + "/subjects/math");
   await page.getByRole("link", { name: "练几道", exact: true }).click();

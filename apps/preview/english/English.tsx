@@ -7,6 +7,8 @@ import {
   History,
   LibraryBig,
   PenLine,
+  Play,
+  Volume2,
   Zap,
 } from "lucide-react";
 import { Pk } from "./Pk.tsx";
@@ -118,50 +120,69 @@ function Favorites({ refresh }: { refresh: () => void }) {
 }
 function useSpeech() {
   const [message, setMessage] = useState("");
+  const playback = useRef(0);
   useEffect(() => {
-    const stop = () => globalThis.speechSynthesis?.cancel();
+    const stop = () => {
+      playback.current++;
+      globalThis.speechSynthesis?.cancel();
+    };
     addEventListener("pagehide", stop);
     return () => {
       removeEventListener("pagehide", stop);
       stop();
     };
   }, []);
+
+  function speakSequence(texts: string[]) {
+    if (!("speechSynthesis" in window)) {
+      setMessage("当前浏览器暂时无法播放系统发音。");
+      return;
+    }
+    const parts = texts.filter((text) => text.trim());
+    if (!parts.length) return;
+    const voice = speechSynthesis
+      .getVoices()
+      .find(({ lang }) => lang.toLowerCase().startsWith("en"));
+    if (!voice) {
+      setMessage("当前没有可用的英语语音。请检查系统发音设置。");
+      return;
+    }
+    const id = ++playback.current;
+    speechSynthesis.cancel();
+    setMessage(parts.length > 1 ? "正在连读。" : "正在播放。");
+    function play(index: number) {
+      if (id !== playback.current) return;
+      if (index === parts.length) {
+        setMessage("播放结束。");
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(parts[index]);
+      utterance.lang = voice!.lang;
+      utterance.voice = voice!;
+      utterance.rate = 0.78;
+      utterance.onend = () => play(index + 1);
+      utterance.onerror = () => {
+        if (playback.current === id)
+          setMessage("声音暂时无法播放，请检查系统语音或重试。");
+      };
+      speechSynthesis.speak(utterance);
+    }
+    play(0);
+  }
   return {
     message,
     stop() {
+      playback.current++;
       globalThis.speechSynthesis?.cancel();
-      setMessage("已停止播放。");
+      setMessage("");
     },
     speak(text: string) {
-      if (!("speechSynthesis" in window)) {
-        setMessage("当前浏览器不支持系统发音，可以继续阅读或练习。");
-        return;
-      }
-      const play = () => {
-        const voice = speechSynthesis
-          .getVoices()
-          .find((v) => v.lang.toLowerCase().startsWith("en"));
-        if (!voice) {
-          setMessage(
-            "还没有可用的英语语音，请在电脑系统中安装英语声音后重试。",
-          );
-          return;
-        }
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = voice.lang;
-        u.voice = voice;
-        u.rate = 0.78;
-        u.onstart = () => setMessage("正在播放，可点击停止。");
-        u.onend = () => setMessage("播放结束。");
-        u.onerror = () =>
-          setMessage("这次声音没有播放，请检查系统语音或重试。");
-        speechSynthesis.speak(u);
-      };
-      play();
+      speakSequence([text]);
     },
+    speakSequence,
   };
 }
+
 function EnglishStart({ catalog }: { catalog: EnglishCatalog }) {
   const persistence = useEnglishPersistence();
   const cursor = memory.lastCard;
@@ -606,6 +627,10 @@ function Group({
       <p role={error ? "alert" : "status"}>{error || "正在翻开学习组…"}</p>
     );
   const c = data.cards[index];
+  function turnCard(next: number) {
+    speech.stop();
+    setIndex(next);
+  }
   return (
     <section data-english-group={id}>
       <header className="english-group-heading">
@@ -678,7 +703,31 @@ function Group({
         </div>
       ) : (
         <>
-          <div className="english-card" data-word-card>
+          <div className="english-study-progress">
+            <div>
+              <label htmlFor="current-group-card">
+                第 {index + 1} / {data.cards.length} 张
+              </label>
+              <progress
+                aria-label="词卡位置"
+                value={index + 1}
+                max={data.cards.length}
+              />
+            </div>
+            <select
+              id="current-group-card"
+              aria-label="跳到本组词卡"
+              value={index}
+              onChange={(event) => turnCard(Number(event.target.value))}
+            >
+              {data.cards.map((card, position) => (
+                <option key={card.id} value={position}>
+                  {position + 1}. {card.word}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="english-card english-study-card" data-word-card>
             <figure>
               {c.image ? (
                 <img src={c.image} alt={"单词 " + c.word + " 的来源配图"} />
@@ -689,16 +738,26 @@ function Group({
                 </div>
               )}
             </figure>
-            <div className="english-card-text">
-              <p className="english-card-position">
-                第 {index + 1} / {data.cards.length} 张
-              </p>
+            <div className="english-card-text" key={c.id}>
               <h2 lang="en">{c.word}</h2>
               <p className="english-phonetic">
                 {c.ipa} {c.pos}
               </p>
               <div className="english-sound">
-                <button onClick={() => speech.speak(c.word)}>听单词</button>
+                <button
+                  className="english-play-sequence"
+                  onClick={() =>
+                    speech.speakSequence([c.word, c.en, c.example])
+                  }
+                >
+                  <Play size={17} aria-hidden="true" /> 连读
+                </button>
+                <button onClick={() => speech.speak(c.word)}>
+                  <Volume2 size={17} aria-hidden="true" /> 听单词
+                </button>
+                {c.en && (
+                  <button onClick={() => speech.speak(c.en)}>听释义</button>
+                )}
                 <button onClick={speech.stop}>停止</button>
               </div>
               <p lang="en" className="english-definition">
@@ -772,21 +831,14 @@ function Group({
             </div>
           </div>
           <div className="english-card-controls">
-            <button
-              disabled={index === 0}
-              onClick={() => {
-                speech.stop();
-                setIndex((i) => i - 1);
-              }}
-            >
+            <button disabled={index === 0} onClick={() => turnCard(index - 1)}>
               上一张
             </button>
             <button
               onClick={() => {
                 memory.seen.add(c.id);
                 if (index < data.cards.length - 1) {
-                  speech.stop();
-                  setIndex((i) => i + 1);
+                  turnCard(index + 1);
                 } else void begin("sequence");
               }}
             >

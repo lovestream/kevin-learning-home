@@ -31,6 +31,20 @@ try{
    }
    await page.locator('.english-bank').first().click();await page.locator('.english-groups a').first().click();await expect(page.locator('[data-word-card] h2')).toHaveText('candy');await expect(page.locator('[data-word-card] img')).toBeVisible();assert(await page.locator('[data-word-card] img').evaluate(e=>e.naturalWidth>0));
    await page.getByRole('button',{name:'听单词',exact:true}).click();await expect(page.locator('.english-speech-status')).toContainText(/英语语音|系统发音/);await page.screenshot({path:out+'/card-'+width+'.png',fullPage:true});
+   if(width===1280){
+    await page.evaluate(()=>{ const words=[];window.__spokenCardParts=words;
+      window.SpeechSynthesisUtterance=class { constructor(text){this.text=text;} };
+      Object.defineProperty(speechSynthesis,'getVoices',{value:()=>[{lang:'en-GB'}],configurable:true});
+      Object.defineProperty(speechSynthesis,'speak',{value:u=>{words.push(u.text);setTimeout(()=>u.onend?.(),0);},configurable:true});});
+    const displayed=await page.locator('[data-word-card] h2').textContent();
+    const definition=await page.locator('[data-word-card] .english-definition').textContent();
+    await page.getByRole('button',{name:'连读',exact:true}).click();
+    await expect.poll(()=>page.evaluate(()=>window.__spokenCardParts)).toEqual([displayed,definition,await page.locator('[data-word-card] blockquote').evaluate(node=>node.firstChild.textContent)]);
+    await page.getByLabel('跳到本组词卡').selectOption('1');
+    await expect(page.getByRole('progressbar',{name:'词卡位置'})).toHaveAttribute('value','2');
+    await page.getByRole('button',{name:'上一张',exact:true}).click();
+    await expect(page.locator('[data-word-card] h2')).toHaveText(displayed);
+   }
    await page.getByRole('button',{name:'加入本次收藏',exact:true}).click();await expect(page.getByRole('button',{name:'移出本次收藏',exact:true})).toHaveAttribute('aria-pressed','true');
    await page.getByRole('button',{name:'直接完整拼写',exact:true}).click();const quiz=page.locator('[data-english-quiz]');await expect(quiz).toBeVisible();assert(!((await quiz.textContent()).includes('candy')));assert.equal(await quiz.locator('input').inputValue(),'');assert(!((await quiz.innerHTML()).includes('synthetic-candy')));
    let dropped=false;await page.route('**/preview-api/v1/english/training',async route=>{const b=route.request().postDataJSON();if(!dropped&&b.action==='answer'){dropped=true;await route.fetch();await route.abort('failed');}else await route.continue();});await quiz.getByRole('textbox').fill('sweet');await quiz.getByRole('button',{name:'确认这次答案'}).click();await expect(quiz.getByRole('button',{name:'重试刚才提交',exact:true})).toBeVisible();await expect(quiz.getByRole('textbox')).toBeDisabled();await quiz.getByRole('button',{name:'重试刚才提交',exact:true}).click();await expect(quiz).toContainText('意思接近');await expect(quiz).toContainText('首答：sweet');await page.screenshot({path:out+'/wrong-'+width+'.png',fullPage:true});

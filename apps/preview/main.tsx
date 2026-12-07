@@ -10,7 +10,7 @@ const DetectiveTraining = lazy(() => import("./DetectiveTraining.tsx"));
 const LibraryPage = lazy(() => import("./library/Library.tsx"));
 import Practice from "./practice/Practice.tsx";
 import { withdrawnLessons } from "../../packages/math-training/source/shared/withdrawn-checks.mjs";
-import { PageLearning } from "./PageLearning.tsx";
+import { PageLearning, usePageLearning } from "./PageLearning.tsx";
 import DesignShell from "./DesignShell.tsx";
 import { contentDigest } from "./integrity.ts";
 import { useEffect, useRef, useState } from "react";
@@ -117,17 +117,32 @@ function Lesson({
 }) {
   const neighbors = neighborLessons(map, catalog, lesson.lessonId);
   const currentUnit = lessonLocation(map, lesson.lessonId);
+  const { latestClassroom, saveClassroom } = usePageLearning();
+  const params = new URLSearchParams(location.search);
+  const previous =
+    params.has("resume") && latestClassroom?.lessonId === lesson.lessonId
+      ? latestClassroom
+      : null;
   const [reading, setReading] = useState(false);
-  const [practiceOpened, setPracticeOpened] = useState(() =>
-    new URLSearchParams(location.search).has("practice"),
+  const [step, setStep] = useState(() =>
+    params.has("practice") ? 5 : (previous?.step ?? 0),
   );
-  const [step, setStep] = useState(
-      new URLSearchParams(location.search).has("practice") ? 5 : 0,
-    ),
-    [prediction, setPrediction] = useState(""),
-    [thought, setThought] = useState(""),
-    [value, setValue] = useState<WidgetState>({}),
-    [revision, setRevision] = useState(0);
+  const [practiceOpened, setPracticeOpened] = useState(() => step === 5);
+  const [prediction, setPrediction] = useState(
+    () => previous?.prediction ?? "",
+  );
+  const [thought, setThought] = useState(() => previous?.thought ?? "");
+  const [value, setValue] = useState<WidgetState>(() => previous?.value ?? {});
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    saveClassroom({
+      lessonId: lesson.lessonId,
+      step,
+      prediction,
+      thought,
+      value,
+    });
+  }, [saveClassroom, lesson.lessonId, step, prediction, thought, value]);
   const stage = useRef<HTMLDivElement>(null),
     staticOnly = lesson.interactionStatus === "static-visual",
     c = lesson.classroom;
@@ -228,8 +243,10 @@ function Lesson({
             <h2>先看这件事</h2>
             <p className="story-sentence">{c.story}</p>
             <ContextPicture lesson={lesson} />
-            <h3>今天的任务</h3>
-            <p>{c.mission}</p>
+            <aside className="math-classroom-mission">
+              <h3>今天的任务</h3>
+              <p>{c.mission}</p>
+            </aside>
           </section>
         )}
         {step === 1 && (
@@ -287,7 +304,27 @@ function Lesson({
         {step === 3 && (
           <section>
             <h2>{c.whyQuestion ?? c.retell}</h2>
-            <p>{c.observedEvidence ?? "指着刚才的变化，说给家人听。"}</p>
+            <div className="math-compare-notebook">
+              {(prediction || thought) && (
+                <section>
+                  <h3>实验前，我这样想</h3>
+                  {prediction && <p>{prediction}</p>}
+                  {thought && <p>{thought}</p>}
+                </section>
+              )}
+              <section>
+                <h3>{staticOnly ? "从图里找证据" : "从刚才的实验找证据"}</h3>
+                <p>{c.observedEvidence ?? "指着刚才的变化，说给家人听。"}</p>
+                <button type="button" onClick={() => move(2)}>
+                  {staticOnly ? "回看刚才的图" : "回看刚才的实验"}
+                </button>
+              </section>
+            </div>
+            {(prediction || thought) && (
+              <p>
+                结果和你原先想的一样吗？指给家人看是哪一处变化支持你的发现。
+              </p>
+            )}
             <details>
               <summary>需要时展开：回看开头问题的关系</summary>
               {c.discovery.map((x) => (
@@ -355,7 +392,7 @@ function Lesson({
         <button disabled={step === 0} onClick={() => move(step - 1)}>
           上一步
         </button>
-        <span>可以随时选择任一步</span>
+        <span>{step < 5 ? "接下来 · " + steps[step + 1] : "本课最后一步"}</span>
         <button disabled={step === 5} onClick={() => move(step + 1)}>
           下一步
         </button>
