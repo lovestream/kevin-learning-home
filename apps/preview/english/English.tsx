@@ -378,6 +378,12 @@ export default function English() {
   const selectedGroup = catalog.groups.find(
     (g) => g.id === group && g.bankId === selected?.id,
   );
+  const bankGroups = selectedGroup
+    ? catalog.groups.filter((entry) => entry.bankId === selectedGroup.bankId)
+    : [];
+  const nextGroup = selectedGroup
+    ? bankGroups[bankGroups.indexOf(selectedGroup) + 1]
+    : undefined;
   return (
     <div
       className="english-page"
@@ -460,6 +466,8 @@ export default function English() {
         <Group
           key={group + ":" + q.get("word") + ":" + q.get("practice")}
           id={selectedGroup.id}
+          nextGroup={nextGroup}
+
           wordId={q.get("word")}
           practice={q.get("practice")}
           refresh={refresh}
@@ -558,11 +566,13 @@ function GroupPicker({
 }
 function Group({
   id,
+  nextGroup,
   wordId,
   practice,
   refresh,
 }: {
   id: string;
+  nextGroup?: EnglishCatalog["groups"][number];
   wordId: string | null;
   practice: string | null;
   refresh: () => void;
@@ -577,6 +587,7 @@ function Group({
     [session, setSession] = useState<QuizView | null>(null),
     [busy, setBusy] = useState(false);
   const speech = useSpeech();
+  const cardHeading = useRef<HTMLHeadingElement>(null);
   const activeCardId = data?.cards[index]?.id;
   useEffect(() => {
     if (mode === "cards" && activeCardId)
@@ -691,6 +702,22 @@ function Group({
           group={data.group}
           refresh={refresh}
           onBack={() => setMode("cards")}
+          completion={{
+            cards: data.cards,
+            onReview: (index) => {
+              turnCard(index);
+              setMode("cards");
+              requestAnimationFrame(() => cardHeading.current?.focus());
+            },
+            nextGroup: nextGroup && {
+              title: nextGroup.title,
+              href: path({
+                bank: nextGroup.bankId,
+                group: nextGroup.id,
+                ...(nextGroup.book ? { book: String(nextGroup.book) } : {}),
+              }),
+            },
+          }}
           key={session.sessionId}
         />
       ) : mode === "exercise" ? (
@@ -739,7 +766,9 @@ function Group({
               )}
             </figure>
             <div className="english-card-text" key={c.id}>
-              <h2 lang="en">{c.word}</h2>
+              <h2 lang="en" tabIndex={-1} ref={cardHeading}>
+                {c.word}
+              </h2>
               <p className="english-phonetic">
                 {c.ipa} {c.pos}
               </p>
@@ -862,6 +891,7 @@ function Quiz({
   refresh,
   transport,
   initialDraft = "",
+  completion,
 }: {
   initial: QuizView;
   group: EnglishGroup;
@@ -869,6 +899,11 @@ function Quiz({
   refresh: () => void;
   transport?: (body: unknown) => Promise<any>;
   initialDraft?: string;
+  completion?: {
+    cards: Card[];
+    onReview: (index: number) => void;
+    nextGroup?: { title: string; href: string };
+  };
 }) {
   const persistence = useEnglishPersistence(),
     durable = !!persistence && !transport,
@@ -997,14 +1032,36 @@ function Quiz({
     final: "整组复测",
     complete: "本组完成",
   };
-  if (q.done)
+  if (q.done) {
+    const finishedGroup =
+      q.sprint?.nextPhase && q.sprint.nextPhase !== "complete"
+        ? undefined
+        : completion;
+    const wrong = new Set(
+      summary
+        .filter((attempt) => !attempt.answerCorrect)
+        .map(({ wordId }) => wordId),
+    );
+    const spelled = new Set(
+      summary.filter(({ mode }) => mode === "full").map(({ wordId }) => wordId),
+    );
+    const wholeGroup = finishedGroup?.cards.every((card) =>
+      spelled.has(card.id),
+    );
+    const successor = wholeGroup ? finishedGroup?.nextGroup : undefined;
+    const reviewCards =
+      finishedGroup?.cards.flatMap((card, index) =>
+        wrong.has(card.id) ? [{ card, index }] : [],
+      ) ?? [];
     return (
       <section className="english-result" data-english-result>
         <h2>
           {q.sprint
             ? phaseNames[q.sprint.phase] +
               (q.sprint.phase === "complete" ? "" : "完成了")
-            : "这一组拼写完成了。"}
+            : finishedGroup && !wholeGroup
+              ? "本次拼写完成了。"
+              : "这一组拼写完成了。"}
         </h2>
         {q.sprint && (
           <>
@@ -1056,12 +1113,42 @@ function Quiz({
             <button onClick={() => act("sprint-advance")}>重试刚才提交</button>
           </p>
         )}
-        <button onClick={onBack}>
-          {q.sprint ? "返回冲刺目录" : "回看词卡"}
-        </button>
-        <a href={path({ view: "review" })}>去本次回顾</a>
+        {reviewCards.length > 0 && (
+          <section className="english-result-recall">
+            <h3>回看这组做错过的词</h3>
+            <div>
+              {reviewCards.map(({ card, index }) => (
+                <button
+                  type="button"
+                  key={card.id}
+                  onClick={() => completion?.onReview(index)}
+                >
+                  <span lang="en">{card.word}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        <div className="english-result-actions">
+          <button onClick={onBack}>
+            {q.sprint ? "返回冲刺目录" : "回看词卡"}
+          </button>
+          {successor && (
+            <a className="english-next-group" href={successor.href}>
+              <span>
+                打开下一组词卡<small>{successor.title}</small>
+              </span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </a>
+          )}
+          <a href={path({ view: "review" })}>
+            {durable ? "去到期复习" : "去本次回顾"}
+          </a>
+        </div>
       </section>
     );
+  }
   return (
     <div className="english-quiz" data-english-quiz>
       <header>

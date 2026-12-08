@@ -89,8 +89,7 @@ try {
   await page.getByRole("link", { name: "练几道", exact: true }).click();
   const firstChoice = page
     .locator(".practice-panel")
-    .getByRole("radio")
-    .first();
+    .getByRole("radio", { name: "蓝点" });
   await firstChoice.check();
   await page.getByRole("button", { name: "完成首答，开始自查" }).click();
   await expect(
@@ -102,6 +101,37 @@ try {
   await expect(
     page.locator(".practice-panel").getByRole("checkbox").first(),
   ).toBeVisible();
+  const mathPractice = page.locator(".practice-panel");
+  for (const check of await mathPractice.getByRole("checkbox").all())
+    await check.check();
+  await mathPractice.getByRole("button", { name: "提交最终答案" }).click();
+  await expect(
+    mathPractice.getByRole("button", { name: "第 1 题 · 待订正" }),
+  ).toBeVisible();
+  await expect(mathPractice.locator(".practice-group-overview")).toContainText(
+    "1 题待订正",
+  );
+  await mathPractice
+    .getByRole("button", { name: "下一题", exact: true })
+    .click();
+  await mathPractice.getByRole("button", { name: "跳到待订正题" }).click();
+  await expect(mathPractice.locator("[data-task-id]")).toHaveAttribute(
+    "data-task-id",
+    "G3-U01-B01-P01",
+  );
+  await page
+    .locator('a[href="/subjects/math/library?kind=review"]:visible')
+    .first()
+    .click();
+  await page.getByRole("link", { name: "回原题核对条件、订正" }).click();
+  await mathPractice.getByText("回看上次怎么答", { exact: true }).click();
+  await expect(mathPractice.locator(".practice-past")).toContainText(
+    "最初的答案：蓝点",
+  );
+  await page.screenshot({
+    path: out + "/math-correction-1440.png",
+    fullPage: true,
+  });
   let flows = 0;
   for (const bank of content.catalog.banks) {
     const g = content.bundle.groups.find((g) => g.bankId === bank.id),
@@ -136,6 +166,50 @@ try {
     flows++;
   }
   await page.screenshot({ path: out + "/english-1440.png", fullPage: true });
+  const [currentEnglishGroup, followingEnglishGroup] =
+    content.bundle.groups.filter((group) => group.bankId === "core2000");
+  const groupPractice =
+    ORIGIN +
+    "/subjects/english?" +
+    new URLSearchParams({
+      bank: "core2000",
+      group: currentEnglishGroup.id,
+      practice: "full",
+    });
+  await page.goto(
+    groupPractice +
+      "&word=" +
+      encodeURIComponent(currentEnglishGroup.wordIds[0]),
+  );
+  const groupQuiz = page.locator("[data-english-quiz]");
+  await groupQuiz
+    .getByRole("textbox")
+    .fill(content.card(currentEnglishGroup.wordIds[0]).word);
+  await groupQuiz.getByRole("button", { name: "确认这次答案" }).click();
+  await groupQuiz.getByRole("button", { name: "查看本次结果" }).click();
+  await expect(
+    page.getByRole("heading", { name: "本次拼写完成了。" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: /打开下一组词卡/ })).toHaveCount(
+    0,
+  );
+  await page.goto(groupPractice);
+  for (const [index, wordId] of currentEnglishGroup.wordIds.entries()) {
+    await groupQuiz.getByRole("textbox").fill(content.card(wordId).word);
+    await groupQuiz.getByRole("button", { name: "确认这次答案" }).click();
+    const last = index === currentEnglishGroup.wordIds.length - 1;
+    await groupQuiz
+      .getByRole("button", {
+        name: last ? "查看本次结果" : "下一题",
+        exact: true,
+      })
+      .click();
+  }
+  await page.getByRole("link", { name: /打开下一组词卡/ }).click();
+  await expect(page.locator("[data-english-group]")).toHaveAttribute(
+    "data-english-group",
+    followingEnglishGroup.id,
+  );
   await page.goto(ORIGIN + "/subjects/english?view=sprint");
   await expect(page.getByLabel("冲刺词库")).toBeVisible();
   const batches = await context.request

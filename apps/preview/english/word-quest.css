@@ -695,3 +695,40 @@ body:has(.english-shell) {
   background: #194d42;
   color: #fffaf1;
 }
+
+.english-shell .english-result-recall {
+  margin: 16px 0;
+  padding: 13px 15px;
+  border: 1px solid #d1ddce;
+  border-radius: 10px;
+  background: #eef4e8;
+}
+.english-shell .english-result-recall h3 {
+  margin: 0 0 8px;
+}
+.english-result-recall > div,
+.english-result-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.english-shell .english-result-recall button,
+.english-shell .english-next-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+}
+.english-shell .english-next-group {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #fffdf3;
+  background: #225c4f;
+  text-decoration: none;
+}
+.english-shell .english-next-group small {
+  display: block;
+  color: #e7f0df;
+}
