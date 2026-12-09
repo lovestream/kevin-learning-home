@@ -1,3 +1,4 @@
+import { connectFamilyMath } from "./familyMath.ts";
 import { PageCommands } from "../commands.ts";
 import { useEffect, useRef, useState } from "react";
 import { z } from "../validation.ts";
@@ -8,6 +9,9 @@ const session = z.object({
 });
 export function usePracticeJourney(lessonId: string, enabled: boolean) {
   const commands = useRef(new PageCommands());
+  const family = useRef<Awaited<ReturnType<typeof connectFamilyMath>>>(null);
+  const [durable, setDurable] = useState(false);
+  const [points, setPoints] = useState(0);
   const cap = useRef(""),
     active = useRef(new Map<string, z.infer<typeof session>>()),
     pending = useRef(false),
@@ -41,8 +45,17 @@ export function usePracticeJourney(lessonId: string, enabled: boolean) {
       token = "";
     active.current.clear();
     setReady(false);
-    void request("start", {})
-      .then((v) => {
+    setDurable(false);
+    void connectFamilyMath()
+      .then(async (link) => {
+        if (!alive) return;
+        if (link) {
+          family.current = link;
+          setDurable(true);
+          setReady(true);
+          return;
+        }
+        const v = await request("start", {});
         token = z.object({ capability: z.string() }).parse(v).capability;
         if (alive) {
           cap.current = token;
@@ -67,9 +80,11 @@ export function usePracticeJourney(lessonId: string, enabled: boolean) {
       window.removeEventListener("pagehide", release);
       if (token) void request("release", { capability: token }).catch(() => {});
       cap.current = "";
+      family.current = null;
     };
   }, [lessonId, enabled]);
   async function event(channel: string, value: Record<string, unknown>) {
+    if (family.current) return family.current.event(channel, value);
     return request("study-event", {
       capability: cap.current,
       channel,
@@ -81,11 +96,15 @@ export function usePracticeJourney(lessonId: string, enabled: boolean) {
     let s = active.current.get(key);
     if (!s) {
       s = session.parse(
-        await event("session-start", {
-          lessonId,
-          setName: group,
-          ...(assessment ? { assessment: "withdrawn-v1" } : {}),
-        }),
+        await commands.current.send(
+          "session-start",
+          {
+            lessonId,
+            setName: group,
+            ...(assessment ? { assessment: "withdrawn-v1" } : {}),
+          },
+          event,
+        ),
       );
       active.current.set(key, s);
     }
@@ -101,10 +120,11 @@ export function usePracticeJourney(lessonId: string, enabled: boolean) {
     assessment = false,
   ) {
     if (!enabled) return;
-    if (pending.current || !cap.current)
+    if (pending.current || (!cap.current && !family.current))
       throw Error("课堂尚未准备好，请稍后重试。");
     pending.current = true;
     setError("");
+    setPoints(0);
     try {
       const s = await get(group, assessment);
       if (!s.taskIds.includes(taskId)) throw Error("这道题不在当前练习组中。");
@@ -125,6 +145,7 @@ export function usePracticeJourney(lessonId: string, enabled: boolean) {
               status: z.string().optional(),
               message: z.string().optional(),
               text: z.string().optional(),
+              pointsEarned: z.number().int().optional(),
               firstAnswer: z.record(z.string(), z.string()).optional(),
             })
             .parse(v);
@@ -155,14 +176,19 @@ export function usePracticeJourney(lessonId: string, enabled: boolean) {
             format: "checklist-v1",
           },
         });
-        await send("submit", { answer });
+        const result = await send("submit", { answer });
+        setPoints(result.pointsEarned ?? 0);
       }
     } catch (e) {
       if ((e as { status?: number }).status === 409) {
         try {
           const data = z
             .object({ sessions: z.array(session) })
-            .parse(await request("study-data", { capability: cap.current }));
+            .parse(
+              family.current
+                ? await family.current.read()
+                : await request("study-data", { capability: cap.current }),
+            );
           for (const [key, saved] of active.current) {
             const latest = data.sessions.find((s) => s.id === saved.id);
             if (latest) active.current.set(key, latest);
@@ -175,5 +201,5 @@ export function usePracticeJourney(lessonId: string, enabled: boolean) {
       pending.current = false;
     }
   }
-  return { ready, error, help, run };
+  return { ready, error, help, run, durable, points };
 }

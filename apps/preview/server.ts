@@ -1,5 +1,11 @@
+import { worldPath } from "../../packages/world/rules.ts";
 // Standalone content-only process. No production server, identity, math service or SQLite imports.
 import http from "node:http";
+import {
+  loadEnglish,
+  type EnglishContent,
+} from "../../packages/english/content.ts";
+import { EnglishTraining } from "../../packages/english/training.ts";
 import { loadReading } from "./reading/service.ts";
 import { PageTraining } from "./training.ts";
 import {
@@ -14,13 +20,19 @@ import { join, dirname, extname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadContent, hash } from "./content.ts";
 import { runtimeBoundary, type PreviewRuntime } from "./runtime.ts";
+import {
+  audioRange,
+  loadLocalPetMedia,
+  mediaPath,
+} from "../../packages/growth/media.ts";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const CSP =
-  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 const mimes: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
@@ -29,12 +41,24 @@ export async function startPreview({
   root = ROOT,
   port = 4179,
   enabled = false,
+  englishContent,
+  localPetMedia = false,
   ...runtime
-}: { root?: string; port?: number; enabled?: boolean } & PreviewRuntime = {}) {
+}: {
+  root?: string;
+  port?: number;
+  enabled?: boolean;
+  englishContent?: EnglishContent;
+  localPetMedia?: boolean;
+} & PreviewRuntime = {}) {
   if (!enabled) throw Error("EXPLICIT_CONTENT_PREVIEW_ENABLE_REQUIRED");
   if (!Number.isInteger(port) || port < 0 || port > 65535)
     throw Error("INVALID_PREVIEW_PORT");
   const boundary = runtimeBoundary(runtime);
+  const petMedia =
+    localPetMedia && !boundary.origin
+      ? loadLocalPetMedia(root)
+      : new Map<string, Buffer>();
   const { catalog, lessons, learningMap } = loadContent(root),
     dist = join(root, "apps/preview/dist");
   const seal = JSON.parse(readFileSync(join(dist, "seal.json"), "utf8")) as {
@@ -42,6 +66,7 @@ export async function startPreview({
     trainingSources: Record<string, string>;
     readingSha256: string;
     buildSha: string;
+    worldInputsSha256?: string;
     catalogSha256: string;
     files: Record<string, string>;
     practiceBankSha256: string;
@@ -59,7 +84,7 @@ export async function startPreview({
   const assets = new Map<string, Buffer>();
   for (const [name, expected] of Object.entries(seal.files)) {
     if (
-      !/^\/(?:index\.html|THIRD-PARTY-NOTICES\.txt|assets\/[A-Za-z0-9._-]+|\.vite\/manifest\.json|math-paper-folding\/template-[A-Za-z0-9.-]+\.svg)$/.test(
+      !/^\/(?:index\.html|english\/index\.html|THIRD-PARTY-NOTICES\.txt|assets\/[A-Za-z0-9._-]+|\.vite\/manifest\.json|math-paper-folding\/template-[A-Za-z0-9.-]+\.svg)$/.test(
         name,
       )
     )
@@ -95,6 +120,8 @@ export async function startPreview({
   if (reading.sha256 !== seal.readingSha256)
     throw Error("READING_SEAL_MISMATCH");
   const training = new PageTraining();
+  const english = englishContent ?? loadEnglish(root),
+    englishTraining = english ? new EnglishTraining(english) : null;
   const server = http.createServer((req, res) => {
     const address = server.address();
     if (!address || typeof address === "string") {
@@ -124,6 +151,14 @@ export async function startPreview({
       res.writeHead(status, {
         ...headers,
         "Content-Type": type,
+        ...(req.url?.split("?")[0] === "/subjects/english"
+          ? {
+              "Content-Security-Policy": CSP.replace(
+                "img-src 'self'",
+                "img-src 'self' blob:",
+              ),
+            }
+          : {}),
         "Content-Length": Buffer.byteLength(data),
       });
       res.end(req.method === "HEAD" ? undefined : data);
@@ -141,6 +176,7 @@ export async function startPreview({
     if (
       req.method === "POST" &&
       [
+        "/preview-api/v1/english/training",
         "/preview-api/v1/practice/grade",
         "/preview-api/v1/library/grade",
         "/preview-api/v1/library/teaching-example",
@@ -200,34 +236,46 @@ export async function startPreview({
           send(
             200,
             JSON.stringify(
-              req.url === "/preview-api/v1/library/teaching-example"
-                ? legacyExample(
-                    library,
-                    JSON.parse(Buffer.concat(chunks).toString("utf8")),
-                  )
-                : req.url === "/preview-api/v1/reading/checkpoint"
-                  ? reading.grade(
+              req.url === "/preview-api/v1/english/training"
+                ? englishTraining
+                  ? englishTraining.act(
                       JSON.parse(Buffer.concat(chunks).toString("utf8")),
                     )
-                  : req.url?.startsWith("/preview-api/v1/training/")
-                    ? training.dispatch(
-                        req.url.slice("/preview-api/v1/training/".length),
+                  : (() => {
+                      throw Error("家庭英语内容包尚未装载。");
+                    })()
+                : req.url === "/preview-api/v1/library/teaching-example"
+                  ? legacyExample(
+                      library,
+                      JSON.parse(Buffer.concat(chunks).toString("utf8")),
+                    )
+                  : req.url === "/preview-api/v1/reading/checkpoint"
+                    ? reading.grade(
                         JSON.parse(Buffer.concat(chunks).toString("utf8")),
                       )
-                    : req.url === "/preview-api/v1/library/grade"
-                      ? gradeLibrary(
-                          library,
+                    : req.url?.startsWith("/preview-api/v1/training/")
+                      ? training.dispatch(
+                          req.url.slice("/preview-api/v1/training/".length),
                           JSON.parse(Buffer.concat(chunks).toString("utf8")),
                         )
-                      : req.url === "/preview-api/v1/detective/grade"
-                        ? gradeDetective(
+                      : req.url === "/preview-api/v1/library/grade"
+                        ? gradeLibrary(
                             library,
                             JSON.parse(Buffer.concat(chunks).toString("utf8")),
                           )
-                        : gradePractice(
-                            practice,
-                            JSON.parse(Buffer.concat(chunks).toString("utf8")),
-                          ),
+                        : req.url === "/preview-api/v1/detective/grade"
+                          ? gradeDetective(
+                              library,
+                              JSON.parse(
+                                Buffer.concat(chunks).toString("utf8"),
+                              ),
+                            )
+                          : gradePractice(
+                              practice,
+                              JSON.parse(
+                                Buffer.concat(chunks).toString("utf8"),
+                              ),
+                            ),
             ),
           );
         } catch (e) {
@@ -263,6 +311,149 @@ export async function startPreview({
       send(400, '{"error":"INVALID_PATH"}');
       return;
     }
+    if (pathname.startsWith(mediaPath)) {
+      const name = pathname.slice(mediaPath.length);
+      if (name === "index.json") {
+        send(
+          200,
+          JSON.stringify({
+            available: petMedia.size > 0,
+            ...(petMedia.size
+              ? {
+                  clips: [...petMedia.keys()].filter((file) =>
+                    file.endsWith(".mp3"),
+                  ),
+                }
+              : {}),
+          }),
+        );
+        return;
+      }
+      const bytes = petMedia.get(name);
+      if (!bytes) {
+        send(404, '{"error":"PET_MEDIA_NOT_AVAILABLE"}');
+        return;
+      }
+      if (!name.endsWith(".mp3")) {
+        send(200, bytes, "image/png");
+        return;
+      }
+      const range = req.headers.range;
+      const span = range ? audioRange(range, bytes.length) : undefined;
+      const audioHeaders = {
+        ...headers,
+        "Content-Type": "audio/mpeg",
+        "Accept-Ranges": "bytes",
+      };
+      if (range && !span) {
+        res
+          .writeHead(416, {
+            ...audioHeaders,
+            "Content-Range": "bytes */" + bytes.length,
+          })
+          .end();
+        return;
+      }
+      const payload = span ? bytes.subarray(span.start, span.end + 1) : bytes;
+      res
+        .writeHead(span ? 206 : 200, {
+          ...audioHeaders,
+          "Content-Length": payload.length,
+          ...(span && {
+            "Content-Range": `bytes ${span.start}-${span.end}/${bytes.length}`,
+          }),
+        })
+        .end(req.method === "HEAD" ? undefined : payload);
+      return;
+    }
+    if (pathname.startsWith("/preview-api/v1/english/")) {
+      if (!english) {
+        send(
+          503,
+          JSON.stringify({
+            error: "ENGLISH_SOURCE_NOT_INSTALLED",
+            message: "家庭英语内容包尚未装载。",
+          }),
+        );
+        return;
+      }
+      try {
+        if (pathname === "/preview-api/v1/english/catalog") {
+          send(200, JSON.stringify(english.catalog));
+          return;
+        }
+        if (pathname === "/preview-api/v1/english/search") {
+          const term = new URL(req.url!, "http://localhost").searchParams.get("q") ?? "";
+          send(200, JSON.stringify(english.search(term)));
+          return;
+        }
+        if (pathname === "/preview-api/v1/english/sprint") {
+          send(
+            200,
+            JSON.stringify(
+              english.sprint(
+                new URL(req.url!, "http://localhost").searchParams.get(
+                  "bank",
+                ) || "",
+              ),
+            ),
+          );
+          return;
+        }
+        if (pathname.startsWith("/preview-api/v1/english/groups/")) {
+          send(
+            200,
+            JSON.stringify(
+              english.group(
+                decodeURIComponent(
+                  pathname.slice("/preview-api/v1/english/groups/".length),
+                ),
+              ),
+            ),
+          );
+          return;
+        }
+        if (pathname.startsWith("/preview-api/v1/english/cards/")) {
+          send(
+            200,
+            JSON.stringify(
+              english.publicCard(
+                decodeURIComponent(
+                  pathname.slice("/preview-api/v1/english/cards/".length),
+                ),
+              ),
+            ),
+          );
+          return;
+        }
+        const media = english.media(pathname);
+        if (media) {
+          send(200, media.bytes, media.type);
+          return;
+        }
+        send(
+          404,
+          JSON.stringify({
+            error: "ENGLISH_CONTENT_NOT_FOUND",
+            message: "没有找到这份英语内容。",
+          }),
+        );
+        return;
+      } catch {
+        send(
+          404,
+          JSON.stringify({
+            error: "ENGLISH_CONTENT_NOT_FOUND",
+            message: "英语内容校验未通过或不存在。",
+          }),
+        );
+        return;
+      }
+    }
+    if (pathname === "/subjects/english") {
+      send(200, assets.get("/english/index.html")!, "text/html; charset=utf-8");
+      return;
+    }
     if (
       pathname === "/preview-api/v1/training/catalog" &&
       !new URL(req.url!, "http://" + host).search
@@ -280,6 +471,10 @@ export async function startPreview({
       send(a ? 200 : 404, JSON.stringify(a ?? { error: "UNKNOWN_ARTICLE" }));
       return;
     }
+    if (pathname === "/preview-api/v1/family-mode") {
+      send(200, '{"family":false}');
+      return;
+    }
     if (pathname === "/health/ready") {
       send(
         200,
@@ -292,8 +487,19 @@ export async function startPreview({
         200,
         JSON.stringify({
           buildSha: seal.buildSha,
+          worldInputsSha256: seal.worldInputsSha256,
           catalogSha256: seal.catalogSha256,
           contentOnly: true,
+          english: english
+            ? {
+                sourceSha: english.catalog.sourceSha,
+                cards: english.bundle.cards.length,
+                groups: english.bundle.groups.length,
+                media: english.catalog.mediaCount,
+                storage: "page-memory-only",
+                publicationApproved: false,
+              }
+            : null,
           database: false,
           lessons: 70,
           practiceTasks: 849,
@@ -385,6 +591,8 @@ export async function startPreview({
         "/explore/archive",
       ].includes(pathname) ||
       pathname === "/" ||
+      worldPath(pathname) ||
+      pathname === "/growth" ||
       pathname === "/subjects/math" ||
       pathname === "/subjects/math/library" ||
       pathname === "/subjects/math/detective" ||
@@ -402,7 +610,10 @@ export async function startPreview({
     }
     send(404, '{"error":"CONTENT_ONLY_NOT_FOUND"}');
   });
-  server.once("close", () => training.clear());
+  server.once("close", () => {
+    training.clear();
+    englishTraining?.clear();
+  });
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
     server.listen(port, boundary.bind, () => resolve());
@@ -415,6 +626,7 @@ if (
 ) {
   const server = await startPreview({
     enabled: process.env.KLH_CONTENT_PREVIEW === "1",
+    localPetMedia: true,
     port: Number(process.env.KLH_PREVIEW_PORT ?? 4179),
     runtime: process.env.KLH_PREVIEW_RUNTIME as PreviewRuntime["runtime"],
     bindAddress: process.env.KLH_PREVIEW_BIND,

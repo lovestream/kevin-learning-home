@@ -207,6 +207,7 @@ export async function authFixture(
     advance: (ms: number) => {
       now += ms;
     },
+    now: () => now,
     async restart() {
       await close();
       store.close();

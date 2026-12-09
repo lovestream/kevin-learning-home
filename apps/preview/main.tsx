@@ -1,13 +1,16 @@
+import { worldPath } from "../../packages/world/rules.ts";
 import { lazy, Suspense } from "react";
 const ExplorePage = lazy(() => import("./explore/Explore.tsx"));
 const HomePage = lazy(() => import("./home/Home.tsx"));
+const GrowthPage = lazy(() => import("./growth/Garden.tsx"));
+const WorldPage = lazy(() => import("./world/World.tsx"));
 import { ExploreProvider } from "./explore/memory.tsx";
 const ReadingArticle = lazy(() => import("./reading/Article.tsx"));
 const DetectiveTraining = lazy(() => import("./DetectiveTraining.tsx"));
 const LibraryPage = lazy(() => import("./library/Library.tsx"));
 import Practice from "./practice/Practice.tsx";
 import { withdrawnLessons } from "../../packages/math-training/source/shared/withdrawn-checks.mjs";
-import { PageLearning } from "./PageLearning.tsx";
+import { PageLearning, usePageLearning } from "./PageLearning.tsx";
 import DesignShell from "./DesignShell.tsx";
 import { contentDigest } from "./integrity.ts";
 import { useEffect, useRef, useState } from "react";
@@ -114,14 +117,32 @@ function Lesson({
 }) {
   const neighbors = neighborLessons(map, catalog, lesson.lessonId);
   const currentUnit = lessonLocation(map, lesson.lessonId);
+  const { latestClassroom, saveClassroom } = usePageLearning();
+  const params = new URLSearchParams(location.search);
+  const previous =
+    params.has("resume") && latestClassroom?.lessonId === lesson.lessonId
+      ? latestClassroom
+      : null;
   const [reading, setReading] = useState(false);
-  const [step, setStep] = useState(
-      new URLSearchParams(location.search).has("practice") ? 5 : 0,
-    ),
-    [prediction, setPrediction] = useState(""),
-    [thought, setThought] = useState(""),
-    [value, setValue] = useState<WidgetState>({}),
-    [revision, setRevision] = useState(0);
+  const [step, setStep] = useState(() =>
+    params.has("practice") ? 5 : (previous?.step ?? 0),
+  );
+  const [practiceOpened, setPracticeOpened] = useState(() => step === 5);
+  const [prediction, setPrediction] = useState(
+    () => previous?.prediction ?? "",
+  );
+  const [thought, setThought] = useState(() => previous?.thought ?? "");
+  const [value, setValue] = useState<WidgetState>(() => previous?.value ?? {});
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    saveClassroom({
+      lessonId: lesson.lessonId,
+      step,
+      prediction,
+      thought,
+      value,
+    });
+  }, [saveClassroom, lesson.lessonId, step, prediction, thought, value]);
   const stage = useRef<HTMLDivElement>(null),
     staticOnly = lesson.interactionStatus === "static-visual",
     c = lesson.classroom;
@@ -134,22 +155,10 @@ function Lesson({
     "自己验证",
   ];
   function move(n: number) {
+    if (n === 5) setPracticeOpened(true);
     setStep(n);
     requestAnimationFrame(() => stage.current?.focus());
   }
-  if (reading)
-    return (
-      <Suspense fallback={<p role="status">正在展开教案…</p>}>
-        <ReadingArticle
-          lesson={lesson}
-          onBack={() => setReading(false)}
-          onPractice={() => {
-            setReading(false);
-            move(5);
-          }}
-        />
-      </Suspense>
-    );
   const current = currentClassroomExperiment(lesson, value),
     core = lesson.conceptScenes[0]?.textbookSpec;
   const mission = lesson.mathScenes.length
@@ -157,20 +166,18 @@ function Lesson({
     : core?.cases
       ? coreSceneMission(core, value)
       : null;
-  return (
+  const classroom = (
     <article
+      key="classroom"
+      hidden={reading}
       className="math-lesson child-classroom"
       data-lesson-id={lesson.lessonId}
       data-state-revision={revision}
     >
       <header className="math-heading">
-        <p>数学课堂 · {lesson.lessonId}</p>
+        <p>{currentUnit?.returnTitle ?? "数学课堂"}</p>
         <h1>{lesson.title}</h1>
         <p>{lesson.subtitle}</p>
-        <p className="math-readonly">
-          课堂探索 · {staticOnly ? "静态关系图与纸笔指导" : "交互教具"} ·
-          体验模式不会保存
-        </p>
       </header>
       <div className="lesson-tools">
         <a
@@ -236,8 +243,10 @@ function Lesson({
             <h2>先看这件事</h2>
             <p className="story-sentence">{c.story}</p>
             <ContextPicture lesson={lesson} />
-            <h3>今天的任务</h3>
-            <p>{c.mission}</p>
+            <aside className="math-classroom-mission">
+              <h3>今天的任务</h3>
+              <p>{c.mission}</p>
+            </aside>
           </section>
         )}
         {step === 1 && (
@@ -295,7 +304,27 @@ function Lesson({
         {step === 3 && (
           <section>
             <h2>{c.whyQuestion ?? c.retell}</h2>
-            <p>{c.observedEvidence ?? "指着刚才的变化，说给家人听。"}</p>
+            <div className="math-compare-notebook">
+              {(prediction || thought) && (
+                <section>
+                  <h3>实验前，我这样想</h3>
+                  {prediction && <p>{prediction}</p>}
+                  {thought && <p>{thought}</p>}
+                </section>
+              )}
+              <section>
+                <h3>{staticOnly ? "从图里找证据" : "从刚才的实验找证据"}</h3>
+                <p>{c.observedEvidence ?? "指着刚才的变化，说给家人听。"}</p>
+                <button type="button" onClick={() => move(2)}>
+                  {staticOnly ? "回看刚才的图" : "回看刚才的实验"}
+                </button>
+              </section>
+            </div>
+            {(prediction || thought) && (
+              <p>
+                结果和你原先想的一样吗？指给家人看是哪一处变化支持你的发现。
+              </p>
+            )}
             <details>
               <summary>需要时展开：回看开头问题的关系</summary>
               {c.discovery.map((x) => (
@@ -349,15 +378,12 @@ function Lesson({
             </details>
           </section>
         )}
-        {step === 5 && (
-          <section>
+        {practiceOpened && (
+          <section hidden={step !== 5}>
             <h2>自己验证</h2>
             <p>回到开头的问题，用图、实物或口头说明验证你的发现。</p>
             <p>{c.retell}</p>
-            <Practice
-              key={lesson.lessonId + ":" + revision}
-              lessonId={lesson.lessonId}
-            />
+            <Practice lessonId={lesson.lessonId} />
             <button onClick={() => move(2)}>回实验再试一次</button>
           </section>
         )}
@@ -366,7 +392,7 @@ function Lesson({
         <button disabled={step === 0} onClick={() => move(step - 1)}>
           上一步
         </button>
-        <span>可以随时选择任一步</span>
+        <span>{step < 5 ? "接下来 · " + steps[step + 1] : "本课最后一步"}</span>
         <button disabled={step === 5} onClick={() => move(step + 1)}>
           下一步
         </button>
@@ -392,9 +418,37 @@ function Lesson({
       </nav>
     </article>
   );
+  const reader = reading ? (
+    <Suspense key="reading" fallback={<p role="status">正在展开教案…</p>}>
+      <ReadingArticle
+        lesson={lesson}
+        onBack={() => setReading(false)}
+        onPractice={() => {
+          setReading(false);
+          move(5);
+        }}
+      />
+    </Suspense>
+  ) : null;
+  return [reader, classroom];
 }
 function App() {
   const [route, setRoute] = useState(location.href);
+  const [familyMode, setFamilyMode] = useState<boolean | null>(null);
+  useEffect(() => {
+    const request = new AbortController();
+    void fetch("/preview-api/v1/family-mode", {
+      credentials: "omit",
+      signal: request.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((status) => {
+        if (!request.signal.aborted && typeof status?.family === "boolean")
+          setFamilyMode(status.family);
+      })
+      .catch(() => {});
+    return () => request.abort();
+  }, []);
   useEffect(() => {
     const update = () => {
       setRoute(location.href);
@@ -419,6 +473,7 @@ function App() {
         !(
           u.pathname === "/" ||
           u.pathname.startsWith("/subjects/math") ||
+          worldPath(u.pathname) ||
           u.pathname === "/explore" ||
           u.pathname.startsWith("/explore/")
         ) ||
@@ -445,7 +500,8 @@ function App() {
       : location.pathname.startsWith("/lesson/")
         ? decodeURIComponent(location.pathname.slice(8))
         : null,
-    print = location.pathname === "/math-paper-folding/print-templates.html";
+    print = location.pathname === "/math-paper-folding/print-templates.html",
+    world = worldPath(location.pathname);
   useEffect(() => {
     setError(false);
     setLesson(null);
@@ -503,10 +559,12 @@ function App() {
     };
   }, [requested]);
   return (
-    <DesignShell>
+    <DesignShell recordMode={familyMode ? "family-content" : "preview"}>
       <main id="main-content" className="reading-area" tabIndex={-1}>
         {learningMap &&
           location.pathname !== "/" &&
+          !world &&
+          location.pathname !== "/growth" &&
           !location.pathname.startsWith("/explore") && (
             <MapBreadcrumb
               map={learningMap}
@@ -514,7 +572,15 @@ function App() {
               title={lesson?.title}
             />
           )}
-        {error ? (
+        {location.pathname === "/growth" ? (
+          <Suspense fallback={<p role="status">正在打开成长家园…</p>}>
+            <GrowthPage />
+          </Suspense>
+        ) : world ? (
+          <Suspense fallback={<p role="status">正在打开认识世界…</p>}>
+            <WorldPage path={location.pathname} />
+          </Suspense>
+        ) : error ? (
           <section role="alert">
             <h1>课堂暂时无法确认</h1>
             <p>内容或资源校验未通过，请返回目录或联系维护者。</p>
@@ -524,7 +590,11 @@ function App() {
           <p role="status">正在摆好课堂…</p>
         ) : location.pathname === "/" ? (
           <Suspense fallback={<p role="status">正在打开家园…</p>}>
-            <HomePage catalog={catalog} map={learningMap} />
+            <HomePage
+              catalog={catalog}
+              map={learningMap}
+              familyMode={familyMode}
+            />
           </Suspense>
         ) : location.pathname === "/explore" ||
           location.pathname.startsWith("/explore/") ? (

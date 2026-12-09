@@ -25,7 +25,8 @@ export function reviewEntries(subject: string, raw: string): ReviewEntry[] {
   const studio = object(p.studio), detective = object(studio?.detective), self = object(detective?.selfTraining);
   const groups: [string, unknown, boolean][] = subject === "math"
     ? [["legacy", p.reviews, false], ["studio", studio?.review, false], ["thinking", studio?.thinking, true], ["detective-self", self?.schedules, false]]
-    : subject === "english" ? [["english", p.progress, false], ["english-unresolved", p.orphanProgress, false]] : [];
+    : subject === "english" ? [["english", p.progress, false], ["english-unresolved", p.orphanProgress, false],
+      ["english-native-v1", object(object(JSON.parse(raw))?.klhEnglishV1)?.progress, false]] : [];
   const entries: ReviewEntry[] = [];
   for (const [namespace, group, nested] of groups) {
     for (const [contentId, value] of Object.entries(object(group) ?? {})) {

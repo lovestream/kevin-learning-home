@@ -1,0 +1,5687 @@
+{
+  "seedDigest": "f5003994aa59ac3ae894a3c85467ef54bdca426cce7e9e70bd274e43e10b44b2",
+  "digest": "e822ccbdaa99a131f0b04a77fd7450d2088e135e472c1538aecdc6ad514ecc18",
+  "edition": {
+    "format": "kevin-world-edition",
+    "schemaVersion": 1,
+    "edition": "1.1.0",
+    "license": "project-original",
+    "domains": [
+      {
+        "id": "human-nature",
+        "title": "人性与人的行为",
+        "childTitle": "人性的秘密",
+        "question": "人为什么会做出某种行为？",
+        "icon": "brain",
+        "order": 1,
+        "aliases": []
+      },
+      {
+        "id": "relationships",
+        "title": "人际关系与社会交往",
+        "childTitle": "友谊与交往",
+        "question": "人与人为什么能够建立并长期维持关系？",
+        "icon": "handshake",
+        "order": 2,
+        "aliases": []
+      },
+      {
+        "id": "communication",
+        "title": "表达、沟通与影响力",
+        "childTitle": "表达训练营",
+        "question": "如何让自己的思想和能力被别人理解？",
+        "icon": "messages-square",
+        "order": 3,
+        "aliases": []
+      },
+      {
+        "id": "economics",
+        "title": "金钱、经济与财富",
+        "childTitle": "金钱实验室",
+        "question": "财富是如何产生、流动和积累的？",
+        "icon": "coins",
+        "order": 4,
+        "aliases": []
+      },
+      {
+        "id": "career",
+        "title": "能力、职业与个人价值",
+        "childTitle": "职业体验馆",
+        "question": "一个人凭什么在社会中立足？",
+        "icon": "briefcase",
+        "order": 5,
+        "aliases": []
+      },
+      {
+        "id": "cooperation",
+        "title": "竞争、合作与博弈",
+        "childTitle": "合作竞技场",
+        "question": "当不同的人拥有不同目标时，会发生什么？",
+        "icon": "users",
+        "order": 6,
+        "aliases": []
+      },
+      {
+        "id": "institutions",
+        "title": "组织、权力与社会结构",
+        "childTitle": "社会运行中心",
+        "question": "为什么社会需要组织，为什么人与人的影响力不同？",
+        "icon": "building-2",
+        "order": 7,
+        "aliases": []
+      },
+      {
+        "id": "rules",
+        "title": "法律、规则与道德",
+        "childTitle": "规则研究所",
+        "question": "一个人为什么不能只按照自己的利益行动？",
+        "icon": "scale",
+        "order": 8,
+        "aliases": []
+      },
+      {
+        "id": "judgment",
+        "title": "信息、认知与独立判断",
+        "childTitle": "真相侦探局",
+        "question": "怎样判断别人告诉自己的事情是不是真的？",
+        "icon": "search",
+        "order": 9,
+        "aliases": []
+      },
+      {
+        "id": "decision",
+        "title": "决策、概率与风险",
+        "childTitle": "决策实验室",
+        "question": "在无法完全预知未来的情况下，如何作出选择？",
+        "icon": "git-fork",
+        "order": 10,
+        "aliases": []
+      },
+      {
+        "id": "growth",
+        "title": "时间、成长与长期主义",
+        "childTitle": "时间与成长",
+        "question": "为什么人与人的发展会随着时间逐渐产生差异？",
+        "icon": "hourglass",
+        "order": 11,
+        "aliases": []
+      },
+      {
+        "id": "self",
+        "title": "自我认识与独立人格",
+        "childTitle": "认识我自己",
+        "question": "理解社会之后，自己应该成为怎样的人？",
+        "icon": "compass",
+        "order": 12,
+        "aliases": []
+      }
+    ],
+    "concepts": [
+      {
+        "id": "WC-0001",
+        "version": "1.0.0",
+        "title": "需求驱动行为",
+        "domainIds": [
+          "human-nature"
+        ],
+        "principle": "先找一个人想得到或想避开的事情，可以提出行为的可能原因。",
+        "boundary": "当事人的话和环境能补充线索；他也有权保留自己的想法。",
+        "counterexample": "星星离桌更远，却仍想听故事。只根据距离猜他讨厌同伴，就猜错了。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "CASEL · 社会与情感学习框架",
+            "url": "https://casel.org/what-is-sel/",
+            "scope": "参考框架中辨认情绪、理解他人视角的学习目标。 课堂人物、条件和对话为原创情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0002",
+        "version": "1.0.0",
+        "title": "广义利益",
+        "domainIds": [
+          "human-nature",
+          "relationships"
+        ],
+        "principle": "想得到的东西可以是钱，也可以是帮助、安心或把事情做好。关心朋友和遵守约定也会影响选择。",
+        "boundary": "从别人做过的一件事，我们能提出几种可能的解释。要知道他到底怎么想，还需要多一点线索。",
+        "counterexample": "把共用尺借出一次，不能说明小雨想收礼物，也不能说明他只愿意帮好朋友。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-11-30",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "框架涉及个人与共同的目标、同理心和关怀决定。借尺案例讨论可能原因。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0003",
+        "version": "1.0.0",
+        "title": "激励改变行为",
+        "domainIds": [
+          "human-nature"
+        ],
+        "principle": "奖励什么，人们就可能多做什么。先看规则实际在数哪种行为。",
+        "boundary": "每个人在意的东西不同。奖励可能改变选择，也可能不起作用。",
+        "counterexample": "爱读长篇的小艺即使只能得一章，也会挑喜欢的厚书。",
+        "type": "model",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "Federal Reserve Education · Incentives Are All Around Us",
+            "url": "https://www.federalreserveeducation.org/teaching-resources/economics/decision-making/incentives-are-all-around-us",
+            "scope": "依据激励会影响所鼓励行为的教学概念，盖章效果为条件推演。 课堂人物、条件和对话为原创情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0004",
+        "version": "1.0.0",
+        "title": "趋利避害",
+        "domainIds": [
+          "human-nature"
+        ],
+        "principle": "做选择时，人常会考虑想获得什么、可能失去什么，也会为了同伴或约定放弃眼前的好处。",
+        "boundary": "几种想法能同时存在，旁观者不能替别人给它们排顺序。",
+        "counterexample": "让出最后一棒的人也许仍然很想赢，只是此刻更看重让队友体验。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "CASEL · 社会与情感学习框架",
+            "url": "https://casel.org/what-is-sel/",
+            "scope": "参考负责任决策中兼顾自己、他人及可能后果的目标。 课堂人物、条件和对话为原创情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0005",
+        "version": "1.0.0",
+        "title": "有限理性",
+        "domainIds": [
+          "human-nature"
+        ],
+        "principle": "时间紧、注意力有限时，人容易借用熟悉的经验。重要条件变了，停一下重新核对很有用。",
+        "boundary": "经验能节省时间；核对要挑最可能改变选择的那条信息。",
+        "counterexample": "今天仍用昨天的牌时，靠记忆也可能选对。一次选对不能保证每次规则都相同。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "CASEL · 社会与情感学习框架",
+            "url": "https://casel.org/what-is-sel/",
+            "scope": "借用决策中分析信息、考虑后果的学习目标，故事不代表心理测验。 课堂人物、条件和对话为原创情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0006",
+        "version": "1.0.0",
+        "title": "个体差异",
+        "domainIds": [
+          "human-nature"
+        ],
+        "principle": "相同的安排给不同人带来的感受可以不同。做共同决定前，听每个人愿意说出的需要。",
+        "boundary": "同一个人也会随天气和活动改变喜好。",
+        "counterexample": "小梨上次晒太阳很开心，今天要看书时却可能坐在树荫里。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "CASEL · 社会与情感学习框架",
+            "url": "https://casel.org/what-is-sel/",
+            "scope": "参考尊重不同视角、体察他人需要的学习目标。 课堂人物、条件和对话为原创情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0007",
+        "version": "1.0.0",
+        "title": "价值交换",
+        "domainIds": [
+          "relationships"
+        ],
+        "principle": "帮助可以是物品、时间、知识、倾听，也可以是陪伴。关系中双方提供的东西未必一样。",
+        "boundary": "朋友无需每件事都等价交换，善意也可以自愿送出。",
+        "counterexample": "朋友生病时，你送去问候，不能因为他没有回送东西就说这份关心没有价值。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "CASEL · 社会与情感学习框架",
+            "url": "https://casel.org/what-is-sel/",
+            "scope": "框架的关系技能包含协作、提供或寻求支持；不把友谊换算为价格。 课堂人物、条件和对话为原创情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0008",
+        "version": "1.0.0",
+        "title": "互惠原则",
+        "domainIds": [
+          "relationships"
+        ],
+        "principle": "经常接受帮助时，留意对方是否累了、是否愿意继续。回应可以是分担、感谢或重新商量。",
+        "boundary": "回应不要求每次同样多；临时不能帮忙时，可以坦白说清。",
+        "counterexample": "伙伴手受伤时暂时不用搬箱子，并不能说明他只想索取。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "CASEL · 社会与情感学习框架",
+            "url": "https://casel.org/what-is-sel/",
+            "scope": "以关系技能中的合作、求助和提供支持为依据。 课堂人物、条件和对话为原创情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0009",
+        "version": "1.0.0",
+        "title": "信任积累",
+        "domainIds": [
+          "relationships"
+        ],
+        "principle": "别人能从一次次可以核对的行动里判断一项承诺是否可靠。做不到时，提早说明并安排补救也是重要线索。",
+        "boundary": "及时说明给双方留出调整时间，不能消除所有不便。是否再托付，可以看风险和之前的记录。 即使是信任的朋友，也需要先问同意，不能替别人公开姓名、住址或号码。",
+        "counterexample": "一个人借书常按时还，不能推出他一定擅长保管贵重物品。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-11-30",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考框架中支持性关系和可信协作环境。案例为教学讨论。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0010",
+        "version": "1.0.0",
+        "title": "个人边界",
+        "domainIds": [
+          "relationships"
+        ],
+        "principle": "个人边界让别人知道什么需要先问你，也让你知道什么时候要尊重别人的拒绝。",
+        "boundary": "涉及安全或身体，让可信任的大人帮忙。别人不同意也无需说出私人理由。",
+        "counterexample": "你同意发全班合照，不能推出你也同意发任何单独照片。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "UNICEF · 儿童权利公约儿童版",
+            "url": "https://www.unicef.org/child-rights-convention/convention-text-childrens-version",
+            "scope": "第16条保护隐私，第12条承认儿童可表达意见。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0011",
+        "version": "1.0.0",
+        "title": "换位思考",
+        "domainIds": [
+          "relationships"
+        ],
+        "principle": "换位想一想，先查对方看得到什么、听得到什么和需要什么。",
+        "boundary": "理解对方的难处，可以和坚持自己的需要同时发生。",
+        "counterexample": "知道他没看到信号，并不意味着其他同学必须无限等待。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0012",
+        "version": "1.0.0",
+        "title": "关系筛选",
+        "domainIds": [
+          "relationships"
+        ],
+        "principle": "选同伴可以观察他们怎样兑现承诺、面对失误和尊重自己的界限。",
+        "boundary": "一件小事只是线索，看长一点，也允许人改进。可以安静地离开不舒服的相处。",
+        "counterexample": "最受欢迎的小组可能不适合你。安静的小组也未必适合所有人。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0013",
+        "version": "1.0.0",
+        "title": "能力与价值传递",
+        "domainIds": [
+          "communication",
+          "career"
+        ],
+        "principle": "把做法、观察和结果一起说清楚，别人就能看懂你做了什么，还能尝试复现。",
+        "boundary": "说得清楚能帮助人看见证据。演示过四块橡皮，结论就先停在这次的条件和结果。",
+        "counterexample": "「一定能撑一百块」听起来很厉害，却比实际观察多说了许多。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-11-30",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考有效沟通和向他人解释想法的学习方向。纸桥为原创练习。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0014",
+        "version": "1.0.0",
+        "title": "表达是信息传递",
+        "domainIds": [
+          "communication"
+        ],
+        "principle": "表达是在对方心里搭一张可以使用的图。起点、方向和地标比花哨词语有用。",
+        "boundary": "先说明对方所在的位置。同一句左转，从不同起点出发可能走向两处。",
+        "counterexample": "把经过的每张海报都说一遍，听的人反而可能漏掉左转。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考框架中的清楚沟通与关系技能。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0015",
+        "version": "1.0.0",
+        "title": "听懂比说完重要",
+        "domainIds": [
+          "communication"
+        ],
+        "principle": "请对方用自己的话复述关键安排，可以发现两个人理解是否相同。",
+        "boundary": "复述是核对，不是考试。发现不同，双方都能补一句。",
+        "counterexample": "对方点头也可能只表示听见了，未必知道「老地方」指哪。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0016",
+        "version": "1.0.0",
+        "title": "观点需要证据",
+        "domainIds": [
+          "communication"
+        ],
+        "principle": "观点需要能被核查的观察。比较时尽量让别的条件相同。",
+        "boundary": "记录帮助判断，还要注意次数和样本。可靠的人也可能只看到其中一部分。",
+        "counterexample": "蓝飞机的一次好成绩，可能来自扔得更用力，而不是纸的颜色。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考框架中的审视事实、作出有根据的决定。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0017",
+        "version": "1.0.0",
+        "title": "理解沟通对象",
+        "domainIds": [
+          "communication"
+        ],
+        "principle": "先想听的人已经知道什么、马上要做什么，再选择词和细节。",
+        "boundary": "改变说明方式，事实保持准确。可以请听者告诉你哪里还不清楚。",
+        "counterexample": "对弟弟说了零件编号，他可能照样不知道哪条橡皮筋滑了。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考关系技能中的有效沟通与理解他人视角。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0018",
+        "version": "1.0.0",
+        "title": "谈判与共同利益",
+        "domainIds": [
+          "communication"
+        ],
+        "principle": "把要求和背后的需要分开询问，就可能找到都能接受的安排。",
+        "boundary": "能否同意由每一方自己决定。资源真的太少，也有可能谈不成。",
+        "counterexample": "平分五分钟听起来整齐，但达不到舞蹈组练一遍的时间。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考合作解决问题、协商与人际关系。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0019",
+        "version": "1.0.0",
+        "title": "资源稀缺",
+        "domainIds": [
+          "economics"
+        ],
+        "principle": "资源稀缺时，同一份材料、空间或时间只能用一次。把数量和最需要的目标放在一起比较。",
+        "boundary": "今天稀缺，明天可能补到资源。也可以改变方案，但条件要说清楚。",
+        "counterexample": "如果补来三团，原来两件做不完的判断就会改变。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "OpenStax · Choice in a World of Scarcity",
+            "url": "https://openstax.org/books/principles-microeconomics-3e/pages/2-introduction-to-choice-in-a-world-of-scarcity",
+            "scope": "参考稀缺与取舍。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0020",
+        "version": "1.0.0",
+        "title": "机会成本",
+        "domainIds": [
+          "economics",
+          "decision"
+        ],
+        "principle": "如果两个计划不能同时实现，选定其中一个，就放弃了其他可行计划中你最看重的那个。这叫机会成本。",
+        "boundary": "机会成本取决于自己的排序和当时能做的选择。改变价格或喜好，放弃的最佳备选可能也会变。",
+        "counterexample": "买书剩下 40 元存起来，不能说「她放弃了所有储蓄」。还要分辨实际选中的计划和替代计划。",
+        "type": "model",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-11-30",
+        "sources": [
+          {
+            "title": "Federal Reserve Education · Opportunity Cost",
+            "url": "https://www.federalreserveeducation.org/teaching-resources/economics/scarcity/opportunity-cost",
+            "scope": "机会成本是放弃的最佳可行替代方案。故事和数字为教学设定。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0021",
+        "version": "1.0.0",
+        "title": "价值创造",
+        "domainIds": [
+          "economics"
+        ],
+        "principle": "解决真实问题、减少时间浪费、改进用品或服务，都可能创造价值。",
+        "boundary": "先观察谁实际受益，也记下新的成本和遗漏的人。好点子未必需要收费。",
+        "counterexample": "做了一个漂亮的盒子却把号码遮住，虽然花了工夫，找卡反而更慢。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "OpenStax · Demand and Supply",
+            "url": "https://openstax.org/books/principles-microeconomics-3e/pages/3-introduction-to-demand-and-supply",
+            "scope": "市场需求与生产者提供的用品和服务作为背景。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0022",
+        "version": "1.0.0",
+        "title": "供给与需求",
+        "domainIds": [
+          "economics"
+        ],
+        "principle": "供给是卖家在一定条件下能提供的量，需求也要看谁愿意并能够购买。价格会受它们和规则一起影响。",
+        "boundary": "这里是小型义卖。现实还可能受替代品、竞争、价格规则等因素影响。",
+        "counterexample": "下午卡片变少，买的人也变少，且最高价固定，无法只凭数量判断涨价。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "OpenStax · Demand and Supply",
+            "url": "https://openstax.org/books/principles-microeconomics-3e/pages/3-introduction-to-demand-and-supply",
+            "scope": "参考供给、需求、均衡及价格管制。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0023",
+        "version": "1.0.0",
+        "title": "分工与交换",
+        "domainIds": [
+          "economics"
+        ],
+        "principle": "分工让人专注做擅长的部分，再把成果交换或合起来。",
+        "boundary": "分工也需要交接和确认。合作是否更快，需要实际测试。",
+        "counterexample": "一人把图剪得太大，另一人写完才发现贴不上，重复加工可能更慢。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "OpenStax · Choice in a World of Scarcity",
+            "url": "https://openstax.org/books/principles-microeconomics-3e/pages/2-introduction-to-choice-in-a-world-of-scarcity",
+            "scope": "参考资源取舍和专业化协作背景。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0024",
+        "version": "1.0.0",
+        "title": "资产与时间",
+        "domainIds": [
+          "economics"
+        ],
+        "principle": "储蓄可以靠一次次存入增加。带利息的安排要看规则；投资可能赚也可能亏。",
+        "boundary": "纸上模拟可比较不同安排。孩子用钱要与家长商量，例子里的罐子没有利息。",
+        "counterexample": "存进普通储蓄罐，几个月后取出来的还是存进去的钱，除非后来又放入。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CFPB · 学龄儿童怎样为目标储蓄",
+            "url": "https://www.consumerfinance.gov/consumer-tools/money-as-you-grow/school-age-children-preteens/explore-saving/",
+            "scope": "参考储蓄目标、规划与金融选择。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0025",
+        "version": "1.0.0",
+        "title": "社会需求",
+        "domainIds": [
+          "career"
+        ],
+        "principle": "一份工作常常从一个反复出现的需要开始。看看谁需要、什么时候需要、有没有别的解决办法，才能判断怎样帮忙。",
+        "boundary": "有人需要帮助，并不表示一定能开成长期的店；还要看次数、工具和付出的时间。",
+        "counterexample": "雨天许多人想借伞，连续晴天时借伞的人就可能很少。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "OpenStax《经济学原理》· 劳动市场的供求",
+            "url": "https://openstax.org/books/principles-microeconomics-3e/pages/4-1-demand-and-supply-at-work-in-labor-markets",
+            "scope": "劳动需求会随人们对相应产品和服务的需求而变化。集市情境为原创。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0026",
+        "version": "1.0.0",
+        "title": "能力稀缺性",
+        "domainIds": [
+          "career"
+        ],
+        "principle": "有人需要一项本领，而会做的人暂时少，这项本领在这次任务中就特别难替代。",
+        "boundary": "稀少还要加上有人需要。报酬也受预算、规则和许多条件影响，不能用它给人排高低。",
+        "counterexample": "小知会把一个词倒着念，虽然全班只他会，这次展播却用不上。",
+        "type": "observation",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "OpenStax《经济学原理》· 劳动市场的供求",
+            "url": "https://openstax.org/books/principles-microeconomics-3e/pages/4-1-demand-and-supply-at-work-in-labor-markets",
+            "scope": "参照劳动供求与技能的市场需求；不把课堂分工换算为实际工资。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0027",
+        "version": "1.0.0",
+        "title": "比较优势",
+        "domainIds": [
+          "career"
+        ],
+        "principle": "比较优势要看相对代价。这里小禾画一张封面少写两张书签，小川画一张少写四张，所以小禾画封面的相对代价更低。",
+        "boundary": "例子假设每分钟速度不变、成果能合用。兴趣、轮流学习和团队想要多少书签，也会影响最终分工。",
+        "counterexample": "如果今天的目标是让小川练画封面，选小川练习也有理由，即使这次会少几张书签。",
+        "type": "model",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "OpenStax《经济学原理》· 绝对优势与比较优势",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/33-1-absolute-and-comparative-advantage",
+            "scope": "比较优势按机会成本比较。儿童任务和数量是为计算设置的假设。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0028",
+        "version": "1.0.0",
+        "title": "能力组合",
+        "domainIds": [
+          "career"
+        ],
+        "principle": "认得对象、画得清路线、愿意听别人试用时的困惑，这几种本领接在一起，能解决只靠一种本领解决不了的问题。",
+        "boundary": "增加一种本领，得看它补上什么缺口。卡片仍要准确，真正的叶形和季节也可能不同。",
+        "counterexample": "把字写得很漂亮，却把东门误写成西门，读者还是会走错。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "OECD Learning Compass 2030 学习框架",
+            "url": "https://www.oecd.org/en/data/tools/oecd-learning-compass-2030.html",
+            "scope": "学习框架将知识、技能、态度等共同纳入能力描述。寻树卡为原创练习。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0029",
+        "version": "1.0.0",
+        "title": "杠杆效应",
+        "domainIds": [
+          "career"
+        ],
+        "principle": "能反复使用的工具可以放大一次准备的作用。比较快慢要算进制作、调试和每次使用的时间。",
+        "boundary": "这个模型假定印章每次都清楚、不需返工。数量小或每张图都要不同，选手画也合理。",
+        "counterexample": "印章装反后连印十张，会把同一个错误也放大十次。先试印一张能及时发现。",
+        "type": "model",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "OpenStax《经济学原理》· 绝对优势与比较优势",
+            "url": "https://openstax.org/books/principles-economics-3e/pages/33-1-absolute-and-comparative-advantage",
+            "scope": "借用机会成本与随条件比较方案的思路；印章速度和结论由本题数值直接计算。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0030",
+        "version": "1.0.0",
+        "title": "持续适应",
+        "domainIds": [
+          "career"
+        ],
+        "principle": "方法换了，原来的目标和部分经验往往还在。找出新困难，只学眼前缺的一步，再试着独立做一次。",
+        "boundary": "学习新方法需要说明和练习机会。旧方法在设备坏了、有人需要帮助时也可能有用。",
+        "counterexample": "停电时已经约好的纸质登记办法能让借阅继续，熟悉旧办法仍然是本领。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "OECD Learning Compass 2030 学习框架",
+            "url": "https://www.oecd.org/en/data/tools/oecd-learning-compass-2030.html",
+            "scope": "OECD 讨论学生在陌生情境中凭已有知识技能选择方向。课堂设备与情节为虚构。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0031",
+        "version": "1.0.0",
+        "title": "利益一致与冲突",
+        "domainIds": [
+          "cooperation"
+        ],
+        "principle": "同一个人可能在一件事上与你目标一致，在另一件事上与你竞争。先分别写清共同和冲突的目标。",
+        "boundary": "冲突有时需要分时或第三方协调。能谈成取决于条件和双方选择。",
+        "counterexample": "同想安全并不能让同一时间的中线变成两条。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0032",
+        "version": "1.0.0",
+        "title": "零和与非零和",
+        "domainIds": [
+          "cooperation"
+        ],
+        "principle": "当奖励总数固定时，一方多拿的会是另一方少拿的。规则允许双方分别达标时，有些合作可以让双方都受益。",
+        "boundary": "对照只计算这个游戏里的积分。现实中的快乐、体验、时间和材料，不能从这两个数字直接推断出来。",
+        "counterexample": "允许互相帮忙，也不能保证都成功。如果两座塔都倒了，两队都拿不到分。",
+        "type": "model",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-11-30",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考个人与共同目标及共同解题。积分为本课明确规定的纸塔比赛模型。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0033",
+        "version": "1.0.0",
+        "title": "重复博弈",
+        "domainIds": [
+          "cooperation"
+        ],
+        "principle": "如果大家还会继续合作，今天守约能让对方更愿意安排下一次。一次占便宜也可能带来后续成本。",
+        "boundary": "长期关系里也会有意外和误会，先询问与修复。对方反复伤害自己时可以求助或退出。",
+        "counterexample": "只要猜到不会再见就可以抢工具，这仍然会伤害眼前的人，也可能违背规则。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0034",
+        "version": "1.0.0",
+        "title": "规则影响策略",
+        "domainIds": [
+          "cooperation"
+        ],
+        "principle": "规则决定哪些做法有效、哪些有代价，所以换一条规则就可能换一种策略。",
+        "boundary": "新规则可能有意外影响，需要试一轮再观察。规则必须清楚告诉全员。",
+        "counterexample": "甲场最快的跑者多跑几段有用，到了乙场会违反全员交接要求。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0035",
+        "version": "1.0.0",
+        "title": "集体行动困境",
+        "domainIds": [
+          "cooperation"
+        ],
+        "principle": "使用共同资源时，每个人都只顾自己眼前方便，合起来可能让许多人受损。",
+        "boundary": "规则要考虑真正多用的人，可设通用上限和说明例外的办法。",
+        "counterexample": "如果始终没有队伍，暂时多取一杯未必造成同样问题。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "OpenStax · Choice in a World of Scarcity",
+            "url": "https://openstax.org/books/principles-microeconomics-3e/pages/2-introduction-to-choice-in-a-world-of-scarcity",
+            "scope": "参考稀缺资源的取舍及分配。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0036",
+        "version": "1.0.0",
+        "title": "退出权与替代选择",
+        "domainIds": [
+          "cooperation"
+        ],
+        "principle": "有可行的替代选择，就更容易拒绝不合适的条件。退出也是一种权利。",
+        "boundary": "先查替代方案是否真的可用。遇到威胁或压力时找可信任的大人帮忙。",
+        "counterexample": "只有写着「可以单独报名」还不够。报名已经截止，便要找其他真实办法。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考协商、建立界限和寻求支持。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0037",
+        "version": "1.0.0",
+        "title": "组织协作",
+        "domainIds": [
+          "institutions"
+        ],
+        "principle": "组织是明确共同目标、把工作交给合适的人、约好交接和反馈。",
+        "boundary": "分好任务以后也要观察遗漏和卡住的人。小任务不必设置复杂的层级。",
+        "counterexample": "三组都很努力搬桌子，但没人收作品，展览还是开不了。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0038",
+        "version": "1.0.0",
+        "title": "权力来源",
+        "domainIds": [
+          "institutions"
+        ],
+        "principle": "影响决定的来源不同。有时是委托的职责，有时是掌握信息、工具或大家信任的本领。",
+        "boundary": "有影响力的人也应受规则限制。善于说话或拿钥匙都不代表可以独自决定所有事。",
+        "counterexample": "小武懂桌脚，可以提出安全办法，却不能因为懂就取消老师的通道要求。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0039",
+        "version": "1.0.0",
+        "title": "权责一致",
+        "domainIds": [
+          "institutions"
+        ],
+        "principle": "跟随决定权的也应有说明理由、检查影响、出现问题及时处理的责任。",
+        "boundary": "有些条件超出自己的权限，可以请相关人共同决定。责任可以分工，但要说清谁跟进。",
+        "counterexample": "作决定的人一走了之，让不知情的下一组临时挪展板，就是决定和收尾分开了。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0040",
+        "version": "1.0.0",
+        "title": "委托代理",
+        "domainIds": [
+          "institutions"
+        ],
+        "principle": "把任务交给别人时，对方可能有自己的喜好。清楚约定目标、预算和怎样确认可以减少误会。",
+        "boundary": "受托的人能主动报告情况和请示变化。约定无法解决所有困难。",
+        "counterexample": "乐乐是好同学也可能记错笔的颜色，信任仍然可以配一张清单。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0041",
+        "version": "1.0.0",
+        "title": "权力制约",
+        "domainIds": [
+          "institutions"
+        ],
+        "principle": "给决定留出公开记录、事前规则和复核办法，可以减少错误和滥用，也能帮负责的人解释决定。",
+        "boundary": "制约不是先怀疑某个人，检查规则应公平且保护不相关的私人信息。",
+        "counterexample": "换成大家更熟悉的人，但仍然由一人无记录地改分，原问题还在。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0042",
+        "version": "1.0.0",
+        "title": "社会结构差异",
+        "domainIds": [
+          "institutions"
+        ],
+        "principle": "结果常受资源、机会、规则和个人努力一起影响。比较时先问起点与办法有哪些不同。",
+        "boundary": "条件并不能决定每个人的结果，也不应根据出身猜一个人的能力。",
+        "counterexample": "先完成的人可能借到工具更久，晚完成的人不一定少努力。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "UNICEF · 儿童权利公约儿童版",
+            "url": "https://www.unicef.org/child-rights-convention/convention-text-childrens-version",
+            "scope": "参考教育机会、平等对待和听取儿童意见。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0043",
+        "version": "1.0.0",
+        "title": "自由的边界",
+        "domainIds": [
+          "rules"
+        ],
+        "principle": "行使自己的自由时，要看行为是否妨碍别人同样正当的使用与安全。可以找能兼顾的方式。",
+        "boundary": "限制也要有理由，范围应和保护的需要相称。",
+        "counterexample": "希望读书安静，不等于可以禁止别人到远处的音乐活动。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "UNICEF · 儿童权利公约儿童版",
+            "url": "https://www.unicef.org/child-rights-convention/convention-text-childrens-version",
+            "scope": "第13条表达自由也须尊重他人权利。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0044",
+        "version": "1.0.0",
+        "title": "契约精神",
+        "domainIds": [
+          "rules"
+        ],
+        "principle": "守约让别人能提前安排。做不到时应尽早告知，商量安全、可确认的替代办法。",
+        "boundary": "新安排需要相关的人同意。安全要求或不合适的承诺请大人帮忙调整。",
+        "counterexample": "把钥匙留在窗台然后离开，虽然算「留了钥匙」，对方未必能拿到，安全也有问题。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0045",
+        "version": "1.0.0",
+        "title": "法律与道德",
+        "domainIds": [
+          "rules"
+        ],
+        "principle": "法律、场所规则和人们对体谅的判断是不同层面的理由。允许做的事，也可以考虑会不会给别人带来困难。",
+        "boundary": "真实的法律要看地点和具体条文。课堂用公园约定练区别，遇到实际争议可以问可信任的大人。",
+        "counterexample": "没人写下书包不能占位，但把包挪一挪可能更体贴。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "UNICEF · 儿童权利公约儿童版",
+            "url": "https://www.unicef.org/child-rights-convention/convention-text-childrens-version",
+            "scope": "儿童权利与尊重他人是讨论背景，故事不解释真实法条。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0046",
+        "version": "1.0.0",
+        "title": "公平的多种含义",
+        "domainIds": [
+          "rules"
+        ],
+        "principle": "讨论公平时，可问规则是否公开一致、机会是否相近，也可以问最后结果给不同人带来什么。",
+        "boundary": "一个决定可能优先考虑其中一条理由。先说清楚在解决哪件事，也要听听受到影响的人。",
+        "counterexample": "最后十分钟各玩五分钟，分的是剩下的时间。算上此前，小林今天共玩十五分钟，小梅五分钟。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-11-30",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解不同视角与社会情境。球场的几种公平理由是教学讨论。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0047",
+        "version": "1.0.0",
+        "title": "公共利益",
+        "domainIds": [
+          "rules"
+        ],
+        "principle": "有些物品和环境要靠大家一起保护，维护的好处会分给许多人。",
+        "boundary": "公共协作不意味着孩子自己修理危险设备，也不意味着每个人都出同样的力量。",
+        "counterexample": "一个人从来不坐长椅，长椅完好仍可能让来访者和走累的邻居受益。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "UNICEF · 儿童权利公约儿童版",
+            "url": "https://www.unicef.org/child-rights-convention/convention-text-childrens-version",
+            "scope": "第24条与第31条提供健康环境及玩耍空间的权利背景。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0048",
+        "version": "1.0.0",
+        "title": "权利与责任",
+        "domainIds": [
+          "rules"
+        ],
+        "principle": "你有使用资源和表达需要的权利。按照约定归还、保护物品和尊重别人的机会是共同责任。",
+        "boundary": "保护权利不以表现完美为前提。遇到困难可以请人协助，规则也能讨论。",
+        "counterexample": "保管过一本书并不能让它永远只属于一位借阅人。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "UNICEF · 儿童权利公约儿童版",
+            "url": "https://www.unicef.org/child-rights-convention/convention-text-childrens-version",
+            "scope": "参考表达、游戏、平等和尊重他人的原则。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0049",
+        "version": "1.0.0",
+        "title": "事实与观点",
+        "domainIds": [
+          "judgment"
+        ],
+        "principle": "能用观察或记录来核对的说法，可以先当作待查的事实性主张。表达好不好看、值不值得的说法，需要说清是谁在判断、依据什么。",
+        "boundary": "一句话可以把可核对的数量和个人喜好放在一起，要分开看。",
+        "counterexample": "海报上印着「十二张」，仍可能写错。能查证一句话，并不表示它已经得到证实。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "NGSS Lead States · The Nature of Science in the Next Generation Science Standards",
+            "url": "https://www.nextgenscience.org/sites/default/files/Appendix%20H%20-%20The%20Nature%20of%20Science%20in%20the%20Next%20Generation%20Science%20Standards%204.15.13.pdf",
+            "scope": "核对使用证据检查经验性解释；书展与喜好对照为原创案例。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0050",
+        "version": "1.0.0",
+        "title": "信息不对称",
+        "domainIds": [
+          "judgment"
+        ],
+        "principle": "每个人经历过的事不同，掌握的信息就可能不同。把关键条件说出来，或一起查看，能让对方作更有根据的选择。",
+        "boundary": "知道得少可能只是没看过；知道得多的人也可能忘记提醒。先核对事实。",
+        "counterexample": "就算双方都知道共有六十片，小冬也可能因为图太难而换一盒。信息一样，并不保证选择一样。",
+        "type": "observation",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "The Nobel Prize · The 2001 Prize in Economic Sciences",
+            "url": "https://www.nobelprize.org/prizes/economic-sciences/2001/summary/",
+            "scope": "对应不对称信息中一方掌握另一方缺少的资料；借物角不涉及市场定价。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0051",
+        "version": "1.0.0",
+        "title": "相关不等于因果",
+        "domainIds": [
+          "judgment"
+        ],
+        "principle": "一起增多或减少是线索。要判断谁造成谁，还要检查是否有第三个原因，以及比较的条件是否相近。",
+        "boundary": "这里仅举两天的虚构观察，适合练习找其他解释。要判断关系是否稳定，还要记录更多天。",
+        "counterexample": "如果更热的天气同时带来买冰淇淋的人和撑伞的人，即使两边都增加，也不需要谁造成谁。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-11-30",
+        "sources": [
+          {
+            "title": "Australian Bureau of Statistics · Correlation and causation",
+            "url": "https://www.abs.gov.au/statistics/understanding-statistics/statistical-terms-and-concepts/correlation-and-causation",
+            "scope": "核对同时变化与因果之间的区别，以及共同因素。两天的数据为虚构。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0052",
+        "version": "1.0.0",
+        "title": "确认偏误",
+        "domainIds": [
+          "judgment"
+        ],
+        "principle": "人容易先注意到支持自己想法的证据。主动找可能让自己改变想法的信息，能看得更完整。",
+        "boundary": "认真检查反例，不需要自动相信每条反对意见。还要看样本、来源和原问题。",
+        "counterexample": "借阅簿里动物书借得多，可能因为书架上的动物书本来就多；这也不能直接决定全班最想要什么。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "APA Dictionary of Psychology · Confirmation bias",
+            "url": "https://dictionary.apa.org/confirmation-bias",
+            "scope": "对照确认偏误词条中偏向支持线索、忽略相反线索的定义。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0053",
+        "version": "1.0.0",
+        "title": "权威不等于真理",
+        "domainIds": [
+          "judgment"
+        ],
+        "principle": "经验丰富的人能给有用线索。遇到可以核查的事实，要把说法和最新、相关、可以确认的证据对上。",
+        "boundary": "先问理由，先看日期。有风险或涉及安全的事，应请负责的大人帮助核实。",
+        "counterexample": "人人都转发去年那张海报，它也不会自动变成今天的时间表。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "NGSS Lead States · The Nature of Science in the Next Generation Science Standards",
+            "url": "https://www.nextgenscience.org/sites/default/files/Appendix%20H%20-%20The%20Nature%20of%20Science%20in%20the%20Next%20Generation%20Science%20Standards%204.15.13.pdf",
+            "scope": "依据经验性结论需要证据、可在新信息下修订；学校排期为核查类比。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0054",
+        "version": "1.0.0",
+        "title": "可修正性",
+        "domainIds": [
+          "judgment"
+        ],
+        "principle": "可靠的新线索与原结论不合时，可以指出哪一部分需要修订，保留仍有依据的部分。",
+        "boundary": "修订的幅度要与证据相称，线索来源和观察范围也要写清。",
+        "counterexample": "看见第二扇门，可以撤回「只有一扇」。但没有逐一核对四周，不能因此保证一共恰好两扇。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-01",
+        "sources": [
+          {
+            "title": "NGSS Lead States · The Nature of Science in the Next Generation Science Standards",
+            "url": "https://www.nextgenscience.org/sites/default/files/Appendix%20H%20-%20The%20Nature%20of%20Science%20in%20the%20Next%20Generation%20Science%20Standards%204.15.13.pdf",
+            "scope": "对应科学解释随新证据修订，同一观察不能自动扩展到未观察范围。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0055",
+        "version": "1.0.0",
+        "title": "不确定性",
+        "domainIds": [
+          "decision"
+        ],
+        "principle": "信息不足时可以承认还不知道，并为不同结果准备可实行的方案。",
+        "boundary": "不确定不等于所有可能性一样大。新信息到了，可以调整计划。",
+        "counterexample": "今天阳光很好，不能保证明天下午没有雨。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0056",
+        "version": "1.0.0",
+        "title": "概率思维",
+        "domainIds": [
+          "decision"
+        ],
+        "principle": "除了问哪种结果可能出现，还要问它在相同机会的选择中占多少。",
+        "boundary": "只在每片同样可能被摸到时用片数直接比较。不放回的话，下轮的机会会改变。",
+        "counterexample": "第一次有可能摸到黄片，不能因此说黄片原本更常见。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "OpenStax · Probability Topics",
+            "url": "https://openstax.org/books/introductory-statistics-2e/pages/3-introduction",
+            "scope": "参考古典概率、样本空间和事件。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0057",
+        "version": "1.0.0",
+        "title": "决策与结果分离",
+        "domainIds": [
+          "decision"
+        ],
+        "principle": "判断当时的选择，要看当时知道的风险和理由。一次结果还会受到运气和后来变化影响。",
+        "boundary": "坏结果能给下次新线索。保留原理由，同时检查有没有遗漏重要消息。",
+        "counterexample": "露天路这次没淋湿，不证明它在同样的大雨里更安全。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0058",
+        "version": "1.0.0",
+        "title": "沉没成本",
+        "domainIds": [
+          "decision"
+        ],
+        "principle": "已经花掉、拿不回来的时间或材料，不应单独决定接下来怎么做。比较从现在起有哪些成本和好处。",
+        "boundary": "以前的经历能带来线索，有些物品还能退或转用，那些可挽回的部分值得算。",
+        "counterexample": "继续做不一定错。若只差一片就完成，继续可能比换法更划算。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "OpenStax · Choice in a World of Scarcity",
+            "url": "https://openstax.org/books/principles-microeconomics-3e/pages/2-introduction-to-choice-in-a-world-of-scarcity",
+            "scope": "参考机会成本与已付成本的区别。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0059",
+        "version": "1.0.0",
+        "title": "安全边际",
+        "domainIds": [
+          "decision"
+        ],
+        "principle": "为可能的延误留一点时间、空间或材料，这段余量能减少小意外造成的大麻烦。",
+        "boundary": "余量也有成本，不必无止境增加。决定多少要看变动大小和迟到后果。",
+        "counterexample": "走路三分钟就能补领的东西，和错过后没有下一场的活动，准备余量可以不同。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0060",
+        "version": "1.0.0",
+        "title": "可逆与不可逆",
+        "domainIds": [
+          "decision"
+        ],
+        "principle": "容易撤回的决定适合小步试验。难以撤回的决定，适合先核查或试小样。",
+        "boundary": "撤回也可能有成本。涉及他人隐私或安全的选择应先确认边界。",
+        "counterexample": "先用小纸试写能重来，不能拿已经提交的正式作品当试纸。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0061",
+        "version": "1.0.0",
+        "title": "时间不可再生",
+        "domainIds": [
+          "growth"
+        ],
+        "principle": "已经过去的时间不能取回。安排时间时可以看截止、需要多久和什么可以移到以后。",
+        "boundary": "休息和玩也是有意义的时间。计划还要留出调整空间。",
+        "counterexample": "忙了二十分钟以后，不能因为后悔就重用刚才那二十分钟。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "OpenStax · Choice in a World of Scarcity",
+            "url": "https://openstax.org/books/principles-microeconomics-3e/pages/2-introduction-to-choice-in-a-world-of-scarcity",
+            "scope": "参考时间稀缺与选择的机会成本。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0062",
+        "version": "1.0.0",
+        "title": "积累效应",
+        "domainIds": [
+          "growth"
+        ],
+        "principle": "容易重复的小行动，经过一段时间可能累积成更大的变化。记录能看见单次不明显的进步。",
+        "boundary": "积累需要合适的方式和休息，不保证每天都会升高。错误反复也可能变成习惯。",
+        "counterexample": "甩绳姿势疼了还一直多练，并不会让这种方法自动变好。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0063",
+        "version": "1.0.0",
+        "title": "延迟满足",
+        "domainIds": [
+          "growth"
+        ],
+        "principle": "知道哪件长期想做的事更重要时，可以设小计划，等待将来得到它。",
+        "boundary": "立即享受也有价值。目标如果不值得或无法实现，可以调整。别人不能用奖励要求你忍受伤害。",
+        "counterexample": "如果下周活动取消，还坚持不许使用筹码，已失去原先等待的理由。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CFPB · 学龄儿童怎样为目标储蓄",
+            "url": "https://www.consumerfinance.gov/consumer-tools/money-as-you-grow/school-age-children-preteens/explore-saving/",
+            "scope": "参考目标、储蓄规划和延后购买。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0064",
+        "version": "1.0.0",
+        "title": "反馈循环",
+        "domainIds": [
+          "growth"
+        ],
+        "principle": "先观察，再只改一项，做下一次比较。记录变化和结果，可以帮助你决定下次保留还是调整。",
+        "boundary": "一次试验提供线索。把有用的改法再试几次，并写清当时的条件，判断更可靠。",
+        "counterexample": "同时把纸折了、把书挪近了。即使撑住了，也很难知道是折纸、改变跨度，还是两者起了作用。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-11-30",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考课内观察、调整和优化活动的目标。纸桥任务以儿童实际观察为准。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0065",
+        "version": "1.0.0",
+        "title": "环境影响",
+        "domainIds": [
+          "growth"
+        ],
+        "principle": "容易看见的提示、空间安排和身边人的做法，都可能影响行为。",
+        "boundary": "环境不是命令。不同人对同一个提示反应不同，需要观察自己的实际变化。",
+        "counterexample": "鞋放在门口仍可能不出门，例如下雨时需要改为室内活动。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0066",
+        "version": "1.0.0",
+        "title": "路径依赖",
+        "domainIds": [
+          "growth"
+        ],
+        "principle": "早先的安排会使后来某些选择更容易、另一些改起来更花力气。过去影响今天，也可以改变方向。",
+        "boundary": "改不改要看眼前目标以及迁移成本。新条件可能让旧路径不再合适。",
+        "counterexample": "已有一座桥并不表示永远不能去右岸。可以加一座，也可以慢慢重排。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0067",
+        "version": "1.0.0",
+        "title": "自我价值",
+        "domainIds": [
+          "self"
+        ],
+        "principle": "成绩能告诉一个阶段的部分表现。一个人的需要、尊严和能发展的本领，不由任何一个数字决定。",
+        "boundary": "可以认真看具体反馈和努力进步。觉得被分数压得很难受时，可以找信任的人一起谈。",
+        "counterexample": "一个好成绩不能替代守约或关心别人，低成绩也不能抹掉这些。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "UNICEF · 儿童权利公约儿童版",
+            "url": "https://www.unicef.org/child-rights-convention/convention-text-childrens-version",
+            "scope": "儿童应享有尊重和平等，能力发展的背景参考第29条。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0068",
+        "version": "1.0.0",
+        "title": "独立判断",
+        "domainIds": [
+          "self"
+        ],
+        "principle": "能听取意见，也能自己问条件、做核对和找反例。认同需要理由。",
+        "boundary": "需要专业经验时可以请教，不必独自查完所有事。证据也可以让你改变判断。",
+        "counterexample": "十八加十七如果直接把个位和十五写在后面就出错，需要处理进位。",
+        "type": "reasoning-tool",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考审视信息、给出理由和负责任决策。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0069",
+        "version": "1.0.0",
+        "title": "情绪与行为分离",
+        "domainIds": [
+          "self"
+        ],
+        "principle": "情绪会冒出来。出现情绪以后仍可以选择暂停、说出来、求助或换个安全动作。",
+        "boundary": "不需要压住所有感受。有危险时先离开并求助，再考虑解释。",
+        "counterexample": "生气并不证明别人故意做坏事，也不能当作伤害别人的许可。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0070",
+        "version": "1.0.0",
+        "title": "可控与不可控",
+        "domainIds": [
+          "self"
+        ],
+        "principle": "把事情分为你能直接做的、可请人协助影响的、暂时无法决定的。把力气投入下一步做得了的行动。",
+        "boundary": "一些限制需要共同调整。暂时不可控不表示永远没有办法。",
+        "counterexample": "你能准备替代计划，但没法保证户外明天一定有适合的风。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0071",
+        "version": "1.0.0",
+        "title": "自由与选择",
+        "domainIds": [
+          "self"
+        ],
+        "principle": "能自己作选择，也需要看它怎样影响时间、他人和资源，并处理约好的后果。",
+        "boundary": "承担责任不等于遇到困难必须独自处理。可以求助、说明或商量重新安排。",
+        "counterexample": "选了陶艺之后用不着责备自己错过下棋，提前另约就能保留部分想要的事。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      },
+      {
+        "id": "WC-0072",
+        "version": "1.0.0",
+        "title": "人生意义",
+        "domainIds": [
+          "self"
+        ],
+        "principle": "成绩之外，关系、好奇、创作、贡献和休息也可能让自己的生活有意义。可以通过小行动发现自己珍惜什么。",
+        "boundary": "每个人的理由可以不同，今天的答案也会随着经历改变。身体、安全和别人的权利仍要照顾。",
+        "counterexample": "拿到奖牌的人可能最记得同伴帮助，没参赛的人也可能拥有值得的一个上午。",
+        "type": "discussion",
+        "editorialStatus": "trial-reviewed",
+        "checkedOn": "2026-12-02",
+        "sources": [
+          {
+            "title": "CASEL · Fundamentals of SEL",
+            "url": "https://casel.org/fundamentals-of-sel/",
+            "scope": "参考理解自己与他人、作出负责任选择的学习目标。 故事与选项为原创教学情境。"
+          }
+        ]
+      }
+    ],
+    "lessons": [
+      {
+        "id": "borrow-a-ruler",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0002",
+        "status": "trial",
+        "ages": [
+          8,
+          12
+        ],
+        "title": "小雨为什么借我尺子？",
+        "hook": "同样借出一把尺，背后的想法会一样吗？",
+        "story": "手工课上，你要画一条直线，却忘了带尺子。小雨把备用尺递给你。换三个场景，看看同一个动作可以有哪些理由。",
+        "art": "ruler",
+        "interaction": {
+          "engine": "role-perspective",
+          "prompt": "先选一个场景，再站到两个人的位置看看。",
+          "scenes": [
+            {
+              "title": "互相帮忙",
+              "story": "小雨正着急找蓝笔。你刚看见蓝笔在材料盒里。",
+              "quote": "你告诉我蓝笔在哪，我就把备用尺借给你。",
+              "roles": [
+                {
+                  "name": "借尺子的我",
+                  "view": "我能借到尺子，画完手工图。"
+                },
+                {
+                  "name": "小雨",
+                  "view": "我能少花时间找笔，继续涂色。"
+                }
+              ],
+              "takeaway": "两个人各自解决了一个问题。"
+            },
+            {
+              "title": "关心朋友",
+              "story": "快交图了。小雨看见你着急，从笔袋里抽出备用尺。",
+              "quote": "先拿去画吧，我还有一把。",
+              "roles": [
+                {
+                  "name": "借尺子的我",
+                  "view": "我能及时交图，也感觉有人在帮我。"
+                },
+                {
+                  "name": "小雨",
+                  "view": "我看见朋友着急，想帮他。"
+                }
+              ],
+              "takeaway": "这一次，小雨开口关心你，没有提出交换条件。"
+            },
+            {
+              "title": "值日约定",
+              "story": "班里约好，工具管理员可以借出公用尺。今天轮到小雨值日。",
+              "quote": "用完放回盒里，下一组也要用。",
+              "roles": [
+                {
+                  "name": "借尺子的我",
+                  "view": "我可以按规则借尺，也要记得归还。"
+                },
+                {
+                  "name": "小雨",
+                  "view": "我照顾这组的需要，也要让下一组用得上。"
+                }
+              ],
+              "takeaway": "就算换一个人来借，小雨也可以照同样的约定处理。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "小禾递给你一把剪刀，说「剪完放回公用盒吧」。",
+          "prompt": "哪一句能从这段故事直接确认？",
+          "options": [
+            {
+              "label": "小禾希望我明天送她东西。",
+              "feedback": "故事没提回礼。你可以猜，但需要更多证据。"
+            },
+            {
+              "label": "小禾借出了剪刀，并提醒我归还。",
+              "feedback": "这两件事在故事里都能看到或听到。她还有什么动机，可以慢一点猜。"
+            },
+            {
+              "label": "小禾只帮助好朋友。",
+              "feedback": "只看到一次借剪刀，还不知道她平常会怎样对其他人。"
+            }
+          ]
+        },
+        "reflection": "说一次别人帮你的故事。先说看到的行为，再说一种你猜测的原因。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "trust-the-clock",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0009",
+        "status": "trial",
+        "ages": [
+          8,
+          12
+        ],
+        "title": "说到做到，为什么会让人放心？",
+        "hook": "一句「包在我身上」和三次按时送到，差在哪里？",
+        "story": "班级借来一个气筒。上周，阿川答应放学前归还，三次都及时送回。本周有一次他知道自己赶不及。选一句你希望他在中午说的话。",
+        "art": "trust",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "现在是中午。你打算怎样处理今天的归还约定？",
+          "options": [
+            {
+              "label": "现在说明情况，问能否由同组的人代还。",
+              "feedback": "借出方还有时间决定是否接受代还，双方也能重新确认时间。"
+            },
+            {
+              "label": "等到放学后再说一声。",
+              "feedback": "借出方可能已经为了等气筒空出时间，能改约的办法会变少。"
+            },
+            {
+              "label": "先保证一定能还，晚一点再想办法。",
+              "feedback": "一时让对方安心，但没有解决谁能归还。先说清楚目前能做到什么。"
+            }
+          ],
+          "followup": "如果有人愿意代还，确认由谁、在哪、什么时候交接。第二天还可以核对有没有送到。"
+        },
+        "transfer": {
+          "story": "阿川有一天迟到，来不及准时送书。出发前他发消息，问改到午休行不行。",
+          "prompt": "现在有什么信息值得考虑？",
+          "options": [
+            {
+              "label": "迟到一次就永远不能相信。",
+              "feedback": "一次迟到很重要，但还可看对方怎么说明和补救。"
+            },
+            {
+              "label": "看以前是否守约，也看今天提前告知后有没有按新约定完成。",
+              "feedback": "这能把承诺和真实行动放在一起核对。"
+            }
+          ]
+        },
+        "reflection": "想一件你能控制的小约定。说说做不到时，你准备什么时候、怎样告诉对方。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "show-a-paper-bridge",
+        "contentVersion": "1.0.1",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0013",
+        "status": "trial",
+        "ages": [
+          8,
+          12
+        ],
+        "title": "纸桥做得好，怎样让别人看懂？",
+        "hook": "当别人没看过你做的东西，你可以让他看什么？",
+        "story": "科技角的纸桥用同一张纸搭成。小桐把纸折成有棱的形状，在两本书之间试过，纸桥托住了四块橡皮。展台前，同学和老师都想知道它有什么特别。",
+        "art": "bridge",
+        "interaction": {
+          "engine": "expression-negotiation",
+          "prompt": "如果由你来开口，你准备怎样介绍这座桥？",
+          "options": [
+            {
+              "label": "这是全班最结实的纸桥！",
+              "feedback": "这句话抓耳，但你还没有用同样条件测过全班的桥。",
+              "otherView": "老师可能会问：你比较了哪些桥，怎么保证条件一样？"
+            },
+            {
+              "label": "我把纸折成棱。你看，在这个跨度上，它托住了四块橡皮。",
+              "feedback": "说清做法、条件和这次的结果。听众也能跟着试。",
+              "otherView": "同学可以问：如果把纸摊平，我们还能放四块吗？"
+            },
+            {
+              "label": "这是我做的。",
+              "feedback": "开头很自然。再补一句你怎么折、测到了什么。",
+              "otherView": "同学可能注意到了纸桥，却不知道你在展示哪一点。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "你测试了纸船，两次都装得下六枚同样的塑料棋子。",
+          "prompt": "怎样介绍这次测试？",
+          "options": [
+            {
+              "label": "这条船永远不会沉。",
+              "feedback": "测试只说明这两次、六枚棋子的情况。"
+            },
+            {
+              "label": "我装了六枚棋子，试了两次，都浮在水面上。",
+              "feedback": "把数量和次数都说出来，听众就知道你观察到什么。"
+            }
+          ]
+        },
+        "reflection": "选一个你做过的作品，用「我怎样做、我观察到什么、还可以怎样试」介绍它。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ],
+        "english": {
+          "bankId": "movers",
+          "groupId": "movers-group-018",
+          "wordId": "movers-2025-173-ask",
+          "contentVersion": "english-d0b42a8872a7e87433b96770519203630223b6f2",
+          "label": "到英语天地练 ask，学着开口询问"
+        }
+      },
+      {
+        "id": "choose-with-one-wallet",
+        "contentVersion": "1.0.1",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0020",
+        "status": "trial",
+        "ages": [
+          8,
+          12
+        ],
+        "title": "100 元该怎样用？",
+        "hook": "你选中一样东西的时候，会放弃哪个替代计划？",
+        "story": "小满有 100 元。书卖 60 元，玩具卖 70 元，也可以全存起来。她最想买书，其次想买玩具。桌上的方案只允许选一个，买完的钱都存起来。",
+        "art": "budget",
+        "interaction": {
+          "engine": "social-simulation",
+          "prompt": "替小满依次试三种方案，注意每次的支出、存下的钱和最佳备选。",
+          "model": {
+            "mode": "budget",
+            "total": 100,
+            "items": [
+              {
+                "name": "买书",
+                "cost": 60,
+                "preference": 3
+              },
+              {
+                "name": "买玩具",
+                "cost": 70,
+                "preference": 2
+              },
+              {
+                "name": "全部存起来",
+                "cost": 0,
+                "preference": 1
+              }
+            ]
+          }
+        },
+        "transfer": {
+          "story": "午休只有 20 分钟。你最想打球，其次是看漫画，最后才想拼拼图。每项都要用满 20 分钟。今天你选打球。",
+          "prompt": "你放弃的最佳备选是什么？",
+          "options": [
+            {
+              "label": "看漫画。",
+              "feedback": "它是你在可行备选里最想做的一项。"
+            },
+            {
+              "label": "看漫画和拼图加在一起。",
+              "feedback": "你本来也没有时间同时做这两件事。"
+            }
+          ]
+        },
+        "reflection": "说一个用时间、不用钱的取舍，想想你第二想做什么。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ],
+        "math": {
+          "lessonId": "G3-L06-B03",
+          "contentVersion": "2026-10-02.1",
+          "label": "到数学课练习合计支出和找零"
+        }
+      },
+      {
+        "id": "change-the-game",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0032",
+        "status": "trial",
+        "ages": [
+          8,
+          12
+        ],
+        "title": "两队只能有一个赢家吗？",
+        "hook": "材料一样，调换规则，让两队看看各自能得到多少。",
+        "story": "校园纸塔赛有蓝队和黄队。第一种规则只评先搭完的一队。第二种规则看两队是否都搭得坚固，成功的队可以各领一分。",
+        "art": "teams",
+        "interaction": {
+          "engine": "social-simulation",
+          "prompt": "点开三张结算单，对照两队分数和规则。",
+          "model": {
+            "mode": "rules",
+            "outcomes": [
+              {
+                "name": "只有第一名得分",
+                "rule": {
+                  "kind": "winner",
+                  "winner": 0,
+                  "prize": 1
+                },
+                "reason": "只有一分，蓝队先到。这条规则下，如果换黄队先到，那一分就归黄队。"
+              },
+              {
+                "name": "各自达标 · 都成功",
+                "rule": {
+                  "kind": "qualify",
+                  "qualified": [
+                    true,
+                    true
+                  ],
+                  "prize": 1
+                },
+                "reason": "两队交换了搭稳底座的方法，都达标，所以各得一分。"
+              },
+              {
+                "name": "各自达标 · 都没成功",
+                "rule": {
+                  "kind": "qualify",
+                  "qualified": [
+                    false,
+                    false
+                  ],
+                  "prize": 1
+                },
+                "reason": "这次两座塔都倒了。即使允许交流，达标仍要靠实际搭出来。"
+              }
+            ],
+            "people": [
+              "蓝队",
+              "黄队"
+            ]
+          }
+        },
+        "transfer": {
+          "story": "两位同学要分固定的 6 张贴纸。甲拿了 4 张，乙拿了 2 张。",
+          "prompt": "如果甲多拿一张，总数不变，会怎样？",
+          "options": [
+            {
+              "label": "乙少一张。",
+              "feedback": "总数固定：甲从 4 到 5，乙就从 2 到 1。"
+            },
+            {
+              "label": "乙也多一张。",
+              "feedback": "两人都多一张需要新贴纸。题目说总数不变。"
+            }
+          ]
+        },
+        "reflection": "给你熟悉的游戏换一条规则，想想能不能让两个队各自靠达标得分。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "share-the-court",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0046",
+        "status": "trial",
+        "ages": [
+          8,
+          12
+        ],
+        "title": "球场只剩十分钟，怎么分才公平？",
+        "hook": "相同时间、先到先得、照顾没玩到的人，哪条理由更适合今天？",
+        "story": "体育课还剩 10 分钟。小林已经用过球场 10 分钟，小梅今天还没上场。昨天还有一条班级约定：到得早的队先用场。大家正在决定剩下的时间怎么用。",
+        "art": "time",
+        "interaction": {
+          "engine": "role-perspective",
+          "prompt": "切换规则，再分别读读两个人可能会怎样想。",
+          "scenes": [
+            {
+              "title": "剩下时间平分",
+              "story": "最后 10 分钟每人再玩 5 分钟。",
+              "quote": "我们说清楚，从现在起各 5 分钟。",
+              "roles": [
+                {
+                  "name": "小林",
+                  "view": "我今天一共玩 15 分钟，最后这段时间两人一样。"
+                },
+                {
+                  "name": "小梅",
+                  "view": "我今天一共玩 5 分钟，但至少终于轮到了我。"
+                }
+              ],
+              "takeaway": "可以说「这一段一样多」。讨论整节课时，应该把前面的 10 分钟也算进去。"
+            },
+            {
+              "title": "先让没上场的人玩",
+              "story": "把最后 10 分钟先留给今天还没上场的小梅。",
+              "quote": "整节课算下来，我们每个人都是 10 分钟。",
+              "roles": [
+                {
+                  "name": "小林",
+                  "view": "我已经玩过。如果要改先到先用的安排，我希望现在说清为什么。"
+                },
+                {
+                  "name": "小梅",
+                  "view": "这样我们今天都有一次同样长的机会。"
+                }
+              ],
+              "takeaway": "看的是整节课的机会。改规则前，大家可以一起说明原因，并约定明天怎样轮。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "读书角每个同学都有 5 分钟选书。先选的人把最抢手的书借走了。",
+          "prompt": "「每人都是 5 分钟」说明了什么？",
+          "options": [
+            {
+              "label": "每人用的时间一样，拿到的机会还受先后顺序影响。",
+              "feedback": "时间这一项相等。若希望人人都有机会先选，可以考虑轮换。"
+            },
+            {
+              "label": "所有同学得到的结果都一样。",
+              "feedback": "选书时间相同，却可能借到不同的书。"
+            }
+          ]
+        },
+        "reflection": "想一种轮流办法，让明天的先上场顺序事先就能知道。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "ice-cream-and-umbrellas",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0051",
+        "status": "trial",
+        "ages": [
+          8,
+          12
+        ],
+        "title": "冰淇淋卖得多，太阳伞也变多？",
+        "hook": "两件事一起发生，可以说明谁引起谁吗？",
+        "story": "小店主记下两天卖了多少支冰淇淋、广场上有多少把太阳伞。第二天两样都更多。一张小报说「吃冰淇淋让人撑伞」。你是今天的线索侦探。",
+        "art": "evidence",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "你会先在小报上写哪一句？",
+          "options": [
+            {
+              "label": "第二天冰淇淋和太阳伞都更多，原因待查。",
+              "feedback": "这句对应现有记录。现在看看有没有能同时影响两件事的线索。"
+            },
+            {
+              "label": "吃冰淇淋会让人撑伞。",
+              "feedback": "目前只知道两项数字一起上升，还缺少谁引起谁的证据。"
+            },
+            {
+              "label": "撑伞让人想吃冰淇淋。",
+              "feedback": "交换两件事的位置，仍然只是在猜因果。"
+            }
+          ],
+          "clue": "店员的天气本写着：第一天多云，24 ℃；第二天晴，34 ℃。天气变化有可能同时影响销量和撑伞人数。",
+          "nextCheck": "可以多记几天日期、天气、销量和伞数，再比较天气相近的日子。仅凭今天两行记录，还不能定论。",
+          "observations": {
+            "headers": [
+              "冰淇淋（支）",
+              "太阳伞（把）"
+            ],
+            "rows": [
+              {
+                "label": "第一天",
+                "values": [
+                  12,
+                  3
+                ]
+              },
+              {
+                "label": "第二天",
+                "values": [
+                  30,
+                  12
+                ]
+              }
+            ]
+          }
+        },
+        "transfer": {
+          "story": "两天里，操场的篮球借得越多，饮水机用得也越多。那两天其中一天是运动会。",
+          "prompt": "下一步先多问哪条信息？",
+          "options": [
+            {
+              "label": "两天来操场的人数和活动情况。",
+              "feedback": "参加活动的人越多，两样东西可能都用得更多。"
+            },
+            {
+              "label": "谁先写下了篮球借出记录。",
+              "feedback": "可以核对记录人，但更贴近因果的问题是两天的活动、人数是否相同。"
+            }
+          ]
+        },
+        "reflection": "试着用一句话把「我看到的」和「我还想核查的」连起来。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ],
+        "math": {
+          "lessonId": "G3-L05-B01",
+          "contentVersion": "2026-10-02.1",
+          "label": "去数学书房试试怎样收集数据"
+        }
+      },
+      {
+        "id": "test-paper-again",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0064",
+        "status": "trial",
+        "ages": [
+          8,
+          12
+        ],
+        "title": "纸撑不住，下一次先改什么？",
+        "hook": "第一次倒了，第二次怎样试，才能知道哪儿有用？",
+        "story": "桌面上，两本书隔开一小段距离。一张平放的纸架在中间，一放橡皮就下垂。你可以安全地模拟一下，也可以跟家长在桌上做。先决定第二次只改哪一件事。",
+        "art": "paper",
+        "interaction": {
+          "engine": "real-life-practice",
+          "prompt": "选一个只改一项的办法，想一想你预测会怎样。",
+          "options": [
+            {
+              "label": "把纸折成有棱的形状",
+              "change": "用同一张纸，书距和橡皮保持一致。",
+              "record": "记下平纸和折纸各放第几块橡皮时开始明显下垂。"
+            },
+            {
+              "label": "把两本书挪近一些",
+              "change": "纸保持平的，橡皮不换。",
+              "record": "记下两个书距，以及每种书距下第几块橡皮让纸明显下垂。"
+            }
+          ],
+          "safety": "可在桌面用轻的橡皮试一试，不用玻璃、重物或尖锐工具。也可以只想步骤。"
+        },
+        "transfer": {
+          "story": "种的绿豆没发芽。下一次有人提议换豆子、换位置、再多浇水。",
+          "prompt": "如果主要想知道多浇一点水有没有帮助，该怎样比较？",
+          "options": [
+            {
+              "label": "同一批绿豆、同一个位置，两组只改变浇的水量。",
+              "feedback": "这样更容易看出浇水量可能起了什么作用。还可以记录几天。"
+            },
+            {
+              "label": "所有办法一起改，再看会不会发芽。",
+              "feedback": "也许能让绿豆发芽，但很难知道是哪一项改动有效。"
+            }
+          ]
+        },
+        "reflection": "和家长讲讲「上一次怎样、我只改什么、我想观察什么」。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "quiet-seat",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0001",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "他为什么把椅子搬走了？",
+        "hook": "先讲你看到的动作，再讲还要问谁。",
+        "story": "午休时，星星把椅子从热闹的故事桌搬到窗边。你听见有人说「他不想跟我们玩」。星星还没说过原因。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "仅凭搬椅子这个动作，你能确定哪件事？",
+          "options": [
+            {
+              "label": "他一定讨厌故事桌上的人。",
+              "feedback": "动作有好几种可能的原因，这句话替他选定了一种。"
+            },
+            {
+              "label": "他把座位挪到了窗边。",
+              "feedback": "这是大家都看得见的变化。他想得到什么，还要听他说。"
+            }
+          ],
+          "clue": "星星说：「我想把这幅小船画完。窗边亮一点，也能听清你们讲故事。」",
+          "nextCheck": "问一句「你想继续听吗？要不要我把书朝你一点？」让他自己回答。"
+        },
+        "transfer": {
+          "story": "小叶把窗户关小了。你想知道原因。",
+          "prompt": "哪句话留给小叶解释的空间？",
+          "options": [
+            {
+              "label": "你是不是觉得冷，还是有别的原因？",
+              "feedback": "把冷当作可能性，也允许他说外面太吵或纸会被风吹走。"
+            },
+            {
+              "label": "你就是不喜欢新鲜空气。",
+              "feedback": "关小一扇窗最多说明他改变了窗户的位置。"
+            }
+          ]
+        },
+        "reflection": "把「我看见……」和「我想问……」分别说一遍。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "library-stamp",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0003",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "借书盖章，会让大家怎么选？",
+        "hook": "两张盖章卡的规则差在哪？",
+        "story": "读书角想鼓励大家读书。甲卡每借一本就盖一章；乙卡听完孩子讲最想分享的一段再盖章。每人每天最多借三本。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "如果你今天只剩十分钟，又很想集章，甲卡会让哪种做法更方便？",
+          "options": [
+            {
+              "label": "借三本，先拿三章。",
+              "feedback": "按甲卡规则可以拿三章。章数能数出借了几本，读懂了多少还不知道。"
+            },
+            {
+              "label": "借一本，认真读完一段。",
+              "feedback": "你很可能读得投入，但甲卡只给这一份借阅盖一个章。"
+            }
+          ],
+          "followup": "换成乙卡试着想一想：收获的是一次讲述机会，也会不会让害羞的孩子觉得为难？"
+        },
+        "transfer": {
+          "story": "班级只给「跑得最快」的小组贴星，却想让大家练习互相鼓励。",
+          "prompt": "贴星记录的是哪件事？",
+          "options": [
+            {
+              "label": "最先跑完。",
+              "feedback": "要看有没有互相鼓励，还可以观察等队友、说加油等具体动作。"
+            },
+            {
+              "label": "组员一定最会照顾同伴。",
+              "feedback": "快慢能测速度，不能直接测关心。"
+            }
+          ]
+        },
+        "reflection": "给读书角设计一种不用公开比章数、也能分享阅读发现的做法。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "last-relay",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0004",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "最后一棒可以换人吗？",
+        "hook": "两种选择，各自看重什么？",
+        "story": "班级进行友谊接力。小禾最擅长最后一棒，也很想赢。平时总在场边帮忙的小初想试跑一次。老师说这是练习，两人都可以跑，今天只剩最后一轮。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "如果你是小禾，可以怎样跟小初商量？",
+          "options": [
+            {
+              "label": "这一轮你来，我在终点给你计时。",
+              "feedback": "让出了一次试纪录的机会，也让同伴得到一次体验；这同样可能是小禾珍惜的事。"
+            },
+            {
+              "label": "今天我想试自己的新纪录，下次你先选棒次。",
+              "feedback": "保留了自己冲刺的机会。先问小初是否愿意，并和老师确认下次真的还有一轮。"
+            }
+          ],
+          "followup": "如果下次训练取消了，原来的承诺会怎样？换一个条件再想一次。"
+        },
+        "transfer": {
+          "story": "美术展仅剩一个展示位。小荷想展示自己的画，也想让新同学第一次参展。",
+          "prompt": "哪句话说得更完整？",
+          "options": [
+            {
+              "label": "愿意让位就说明她不在意自己的画。",
+              "feedback": "放弃一次展示并不能推出她不珍惜作品。"
+            },
+            {
+              "label": "她可以比较两件都在意的事，再表达自己的选择。",
+              "feedback": "想让和想展示可以同时存在。"
+            }
+          ]
+        },
+        "reflection": "说说你在两件都喜欢的事之间做过的一次选择，以及当时舍下了什么。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "rush-to-the-bus",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0005",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "看到一辆车，就要马上追吗？",
+        "hook": "赶时间时，什么信息最容易漏看？",
+        "story": "校内模拟交通站停着两辆同颜色的玩具巴士。昨天红牌车去花园，今天老师换了牌。小程正玩限时找车游戏，看见红牌就把棋子放上去。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "他能凭昨天的经验确定今天终点吗？",
+          "options": [
+            {
+              "label": "昨天走对了，今天一定也对。",
+              "feedback": "车的颜色相同，站牌却可能已经更换。"
+            },
+            {
+              "label": "可以先看今天车前写的终点。",
+              "feedback": "只用几秒就能查到当前信息，比单凭印象更可靠。"
+            }
+          ],
+          "clue": "今天红牌上写着「图书馆」，蓝牌上写着「花园」。小程差点把棋子送错站。",
+          "nextCheck": "现在要去图书馆该选哪辆？把目标和今天的终点对一遍。"
+        },
+        "transfer": {
+          "story": "旧课表显示周二有美术，新课表刚发。你正准备明天书包。",
+          "prompt": "哪个核对最有用？",
+          "options": [
+            {
+              "label": "看新课表上的周二。",
+              "feedback": "课表版本和星期都是决定带什么的条件。"
+            },
+            {
+              "label": "问问自己昨天是不是记得很牢。",
+              "feedback": "记得牢说明你记得旧安排，不能保证安排仍相同。"
+            }
+          ]
+        },
+        "reflection": "挑一件你很熟练的事，说说什么变化会提醒你慢下来核对。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "picnic-seat",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0006",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "同一张野餐垫，大家都喜欢吗？",
+        "hook": "把自己的喜好和同伴的回答放在两边。",
+        "story": "小组要在树荫或阳光下铺垫子。你爱晒太阳，阿圆说自己看图画书时怕反光。小梨还没回答。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "expression-negotiation",
+          "prompt": "你怎样邀请小梨表达想法？",
+          "options": [
+            {
+              "label": "我喜欢阳光，你更想坐哪儿？",
+              "feedback": "先说自己的喜好，又为不同意见留了位置。",
+              "otherView": "小梨可以选树荫、阳光，也可以提出坐在交界处。"
+            },
+            {
+              "label": "你一定也喜欢阳光，我帮你选好了。",
+              "feedback": "你已经知道自己的选择，却没有听见小梨的回答。",
+              "otherView": "即使碰巧猜对，小梨也失去一次说明理由的机会。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "小安上次主动上台讲故事。今天班级要安排领唱。",
+          "prompt": "怎样确认小安愿不愿领唱？",
+          "options": [
+            {
+              "label": "喜欢讲故事，就把领唱也写给他。",
+              "feedback": "喜欢一种上台方式并不能推出喜欢所有方式。"
+            },
+            {
+              "label": "问他今天是否想唱，也允许他选择不唱。",
+              "feedback": "讲故事和唱歌是不同活动，喜好要让他自己说。"
+            }
+          ]
+        },
+        "reflection": "试着说「我喜欢……你呢？」再想一个两人都能接受的安排。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "two-kinds-of-help",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0007",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "一人带地图，另一人能带来什么？",
+        "hook": "合作里看得见和看不见的帮助都有什么？",
+        "story": "寻宝活动中，小伊带来老师发的地图，小齐没有带物品，却认出了地图上的北箭头，提醒大家把图转正。他们一起找到了花坛。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "结束时，你想怎样介绍两人的贡献？",
+          "options": [
+            {
+              "label": "只有带实物的人才作了贡献。",
+              "feedback": "如果方向一直看反，拿着地图也可能走错。"
+            },
+            {
+              "label": "小伊提供地图，小齐帮助大家读懂方向。",
+              "feedback": "指出了两种不同的实际作用；它们可以一起帮小组到达目的地。"
+            }
+          ],
+          "followup": "如果两人都迷路了，一句「我陪你找老师」可能提供什么帮助？"
+        },
+        "transfer": {
+          "story": "小文带来了拼图，阿明在找不到拼片时陪他耐心分类。",
+          "prompt": "用一句话描述双方做了什么。",
+          "options": [
+            {
+              "label": "小文提供材料，阿明投入时间一起解决问题。",
+              "feedback": "这两种帮助都能指向游戏里的具体需要。"
+            },
+            {
+              "label": "阿明没带玩具，所以欠小文一件礼物。",
+              "feedback": "故事中没有约定要换礼物，不能替他们记一笔债。"
+            }
+          ]
+        },
+        "reflection": "说出一种不用花钱、而你愿意给朋友的帮助。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "tidy-after-playing",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0008",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "一直由一个人收积木，怎么办？",
+        "hook": "当帮忙变成了总由一个人做，可以怎样开口？",
+        "story": "连续三次搭完积木，小迟都一个人收拾。阿雨每次说「下次一起」，却先跑去玩球。今天小迟说自己也想早点去操场。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "expression-negotiation",
+          "prompt": "阿雨这次怎样回应，能让分工真正改变？",
+          "options": [
+            {
+              "label": "我现在来收红块，你收蓝块，收完一起走。",
+              "feedback": "把回应落在此刻能执行的动作上。",
+              "otherView": "小迟可以看看两堆是否差不多，再商量要不要调整。"
+            },
+            {
+              "label": "你最会收，下次我请你继续。",
+              "feedback": "夸奖没有回应小迟也想早点走的需要。",
+              "otherView": "同样的负担还留在小迟身上。"
+            },
+            {
+              "label": "今天我得去值日，先收这一盒，其余请老师帮我们商量。",
+              "feedback": "如实说明限制，也提出一件现在能做的事。",
+              "otherView": "小迟可以说明剩下的量是否仍太大。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "连续几周都是小乐给搭档借读书笔记。今天他也需要笔记复习。",
+          "prompt": "搭档可以怎样做？",
+          "options": [
+            {
+              "label": "上次都借，这次也必须借。",
+              "feedback": "以前愿意帮忙不等于永远答应。"
+            },
+            {
+              "label": "尊重这次不能借的答复，问能否一起核对某一页。",
+              "feedback": "照顾双方现在的需要，也允许对方拒绝。"
+            }
+          ]
+        },
+        "reflection": "把「都是你来吧」改成一句带有自己具体行动的话。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "say-no-to-the-photo",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0010",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "同学想发我的照片，我能说不吗？",
+        "hook": "运动会后，阿遥想把你摔倒的照片发到群里，说会很好笑。",
+        "story": "运动会后，阿遥想把你摔倒的照片发到群里，说会很好笑。你愿意分享全班合照，却不想发这一张。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "expression-negotiation",
+          "prompt": "哪句话能把你的界限说清楚？",
+          "options": [
+            {
+              "label": "你要是朋友就应该知道。",
+              "feedback": "你表达了不满，但对方可能还不知道哪张图需要停下来。",
+              "otherView": "阿遥可能需要问明白你指哪张。"
+            },
+            {
+              "label": "这张请别发，可以发我点头的合照。",
+              "feedback": "对方知道哪张不行，也知道你愿意考虑什么。",
+              "otherView": "阿遥可以删掉单张，另问合照中的同学。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "小健愿意让你借橡皮，但把写有家里地址的小卡片收了起来。",
+          "prompt": "怎样处理那张卡片？",
+          "options": [
+            {
+              "label": "都是同桌，直接看。",
+              "feedback": "同桌的关系不能代替对方的同意。"
+            },
+            {
+              "label": "先放回去，只有他同意才看。",
+              "feedback": "借橡皮的同意不适用于私人卡片。"
+            }
+          ]
+        },
+        "reflection": "说一个你愿意借出的物品和一个你希望先被询问的物品。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "behind-the-curtain",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0011",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "演出前，他怎么一直不说话？",
+        "hook": "小裕在台下排练时很爱说话。",
+        "story": "小裕在台下排练时很爱说话。换了教室以后，他站在帘子后面不出声。你能看清老师的手势，但他站的位置看不见。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "先怎么做，最可能找到误会的原因？",
+          "options": [
+            {
+              "label": "走到他的位置看看信号。",
+              "feedback": "你能检查从那里能不能看到老师，再一起想提示办法。"
+            },
+            {
+              "label": "告诉大家他不想演。",
+              "feedback": "大家只看见他没开口，还不知道他的想法。"
+            }
+          ],
+          "followup": "对照站在台前和帘子后的人收到的信号。"
+        },
+        "transfer": {
+          "story": "新同学只拿到旧地图，走到了旧校门。",
+          "prompt": "他还能做什么？",
+          "options": [
+            {
+              "label": "请他展示手里的地图，一起标出新门。",
+              "feedback": "先补他没收到的信息。"
+            },
+            {
+              "label": "让他下次多用心。",
+              "feedback": "认真看旧地图仍可能走错。"
+            }
+          ]
+        },
+        "reflection": "想一个你和朋友看到的线索不同的例子。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "choose-a-kind-group",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0012",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "找伙伴，只看谁最受欢迎吗？",
+        "hook": "找伙伴，只看谁最受欢迎吗？",
+        "story": "模型展开放报名。甲组很热闹，却常取笑画歪的人。乙组答应轮换工具，会等第一次做的人。你可以先旁听两组。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "你可以怎么了解小组？",
+          "options": [
+            {
+              "label": "看看组员失手时大家怎么回应。",
+              "feedback": "这种时候能看到他们平时怎样待人。"
+            },
+            {
+              "label": "加入看起来最厉害的一组。",
+              "feedback": "外表能吸引你，但还看不出你能不能安心练习。"
+            }
+          ],
+          "followup": "先参加一个可退出的小活动，再决定是否固定合作。"
+        },
+        "transfer": {
+          "story": "有个同学很会下棋，却总替你决定下哪一格。",
+          "prompt": "怎样提出合作条件？",
+          "options": [
+            {
+              "label": "棋下得好就全听他的。",
+              "feedback": "棋艺和是否尊重搭档是两件事。"
+            },
+            {
+              "label": "问能不能让我先走，再一起复盘。",
+              "feedback": "你可以喜欢和他下棋，同时为自己保留决定权。"
+            }
+          ]
+        },
+        "reflection": "说一条你也愿意做到的伙伴约定。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "directions-to-the-library",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0014",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "怎样一句话带别人找到图书角？",
+        "hook": "怎样一句话带别人找到图书角？",
+        "story": "访客从一楼大厅进来。图书角在二楼，出了楼梯向左，贴着大鲸鱼图的门后。你要说给第一次来的人。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "expression-negotiation",
+          "prompt": "你会怎么说？",
+          "options": [
+            {
+              "label": "从大厅上二楼，出楼梯左转，找鲸鱼门。",
+              "feedback": "有起点、顺序和能确认的位置。",
+              "otherView": "访客可以边走边用鲸鱼图核对。"
+            },
+            {
+              "label": "请前往二楼文化走廊一侧。",
+              "feedback": "听起来正式，却没告诉访客是哪一侧。",
+              "otherView": "访客到了二楼还需要问路。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "你要给搭档说明胶水在哪。材料柜有三层，胶水在最下层的蓝盒。",
+          "prompt": "哪一句能帮他找到？",
+          "options": [
+            {
+              "label": "在合适的收纳区里。",
+              "feedback": "还需要指明具体位置。"
+            },
+            {
+              "label": "打开材料柜，找最下层蓝盒。",
+              "feedback": "柜子、层和盒子都是能动手核对的细节。"
+            }
+          ]
+        },
+        "reflection": "把家里的一个常用物件的位置说给闭着眼的人听，看哪里需要补充。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "repeat-the-pickup-plan",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0015",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "说完了，他真的听懂了吗？",
+        "hook": "两人怎么确认最省时间？",
+        "story": "小米说「午休以后把模型放到老地方」。同桌想到教室窗台，小米说的是科学室旧柜。还有六分钟就要去上课。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "real-life-practice",
+          "prompt": "试一次复述，看看是否漏掉了地点或时间。",
+          "options": [
+            {
+              "label": "两人核对教室集合",
+              "change": "请搭档读出一条虚构集合通知。你用自己的话说出地点和时间，让他核对。",
+              "record": "记下第一遍听到的地点和真正的地点。"
+            },
+            {
+              "label": "对照一条借物约定",
+              "change": "请家长说一条家中物品的归还约定，你复述物品、时间和位置。",
+              "record": "记下最容易误会的是哪一项。"
+            }
+          ],
+          "safety": "只用熟悉的人和自编通知，可以纸上演练。"
+        },
+        "transfer": {
+          "story": "班里说周五「课后集合」，甲想到第三节后，乙想到放学后。",
+          "prompt": "要问什么？",
+          "options": [
+            {
+              "label": "是第几节课后，在哪见？",
+              "feedback": "把模糊的时点变成大家都能核对的安排。"
+            },
+            {
+              "label": "周五记住就好。",
+              "feedback": "两个人可能还是在不同时间出现。"
+            }
+          ]
+        },
+        "reflection": "用复述核对一条你和家长刚商量好的安排。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ],
+        "english": {
+          "bankId": "movers",
+          "groupId": "movers-group-018",
+          "wordId": "movers-2025-174-answer",
+          "contentVersion": "english-d0b42a8872a7e87433b96770519203630223b6f2",
+          "label": "到英语天地练 answer，回应对方的问题"
+        }
+      },
+      {
+        "id": "measure-the-two-planes",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0016",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "老师说蓝纸飞机飞得远，要怎么查？",
+        "hook": "小组长凭一次结果说蓝纸折的飞机更远。",
+        "story": "小组长凭一次结果说蓝纸折的飞机更远。两架飞机的折法相同，那次蓝飞机由老师扔，白飞机由同学扔。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "哪一种记录更能检验颜色这个说法？",
+          "options": [
+            {
+              "label": "找更多人说自己喜欢蓝色。",
+              "feedback": "喜好说明喜欢什么，不能说明飞行距离。"
+            },
+            {
+              "label": "同一个人从同一线分别扔好几次。",
+              "feedback": "这样可以减小投掷者差异，并看到结果是否反复。"
+            }
+          ],
+          "clue": "蓝机那一次还借到了顺风，白机飞时窗已关。",
+          "nextCheck": "记录距离时也记风和投掷人，再看能比较哪几次。"
+        },
+        "transfer": {
+          "story": "同桌说今年食堂更快，只举了没人排队的那天。",
+          "prompt": "该查什么？",
+          "options": [
+            {
+              "label": "看同桌有没有当班长。",
+              "feedback": "身份不能代替排队记录。"
+            },
+            {
+              "label": "比较几天同一时段，记录队伍人数。",
+              "feedback": "有相近条件下的等待时间更能支持判断。"
+            }
+          ]
+        },
+        "reflection": "说出一个主张和一条最能检验它的证据。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "explain-to-two-listeners",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0017",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "对一年级和修理员，说法要一样吗？",
+        "hook": "小雨转动自制水车时，橡皮筋总从轮子滑下。",
+        "story": "小雨转动自制水车时，橡皮筋总从轮子滑下。弟弟想知道它为什么停，修理员想知道该检查哪一处。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "expression-negotiation",
+          "prompt": "要向弟弟说明，哪句话能让他跟上？",
+          "options": [
+            {
+              "label": "指给他看橡皮筋从轮边滑掉了，轮子就停了。",
+              "feedback": "用他能看到的部分讲出变化。",
+              "otherView": "弟弟可以跟着指认那个松开的地方。"
+            },
+            {
+              "label": "告诉他先量轮槽宽度。",
+              "feedback": "修理时可能需要，弟弟现在还没找到故障。",
+              "otherView": "他需要先认出轮子和橡皮筋。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "朋友没玩过棋，裁判已很熟悉。你要报告棋子放错。",
+          "prompt": "对哪一位需要先解释走棋规则？",
+          "options": [
+            {
+              "label": "对朋友，裁判可直接听到哪颗棋子和哪一步。",
+              "feedback": "两位听众分别缺少规则和具体发生的事。"
+            },
+            {
+              "label": "都念完整比赛手册。",
+              "feedback": "太多信息会盖过当下要处理的那一步。"
+            }
+          ]
+        },
+        "reflection": "选一件你会的事，各用一句话说给初学者和熟手。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "one-speaker-two-needs",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0018",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "大家都要用喇叭，怎么一起用？",
+        "hook": "两组只有一只喇叭，又都想站同一个角落。",
+        "story": "两组只有一只喇叭，又都想站同一个角落。舞蹈组要在四点前练八分钟，广播组只需测试两分钟，四点十分前完成即可。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "expression-negotiation",
+          "prompt": "你会提出什么方案？",
+          "options": [
+            {
+              "label": "舞蹈先用八分钟，广播随后用两分钟。",
+              "feedback": "两种时间要求都有机会满足，记得确认换人的时间。",
+              "otherView": "广播组有时间，可以先准备稿子。"
+            },
+            {
+              "label": "抽签决定谁今天能用。",
+              "feedback": "程序有用，不过现在可能先找都用得上的排法。",
+              "otherView": "输的一方今天就不能检查设备了。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "甲想在窗旁读书，乙想在窗边养花。花盆只占窄窗台。",
+          "prompt": "先确认什么？",
+          "options": [
+            {
+              "label": "他们喜欢同一处，一定要赶走一个。",
+              "feedback": "先测是否能一起使用。"
+            },
+            {
+              "label": "是否可以花放窗台，人坐窗旁，两者都得到光。",
+              "feedback": "分清两人真的需要的面积，可能没有冲突。"
+            }
+          ]
+        },
+        "reflection": "找一个你和同伴的小分歧，说出两个人各自在意的事。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "not-enough-clay",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0019",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "一盒黏土可以同时盖两栋楼吗？",
+        "hook": "一盒黏土可以同时盖两栋楼吗？",
+        "story": "桌上剩六团黏土。高楼用五团，河堤用四团。只要求今天完成一件，你们都很想做。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "哪个计划符合今天的材料？",
+          "options": [
+            {
+              "label": "两件都按原图做。",
+              "feedback": "五加四需要九团，比桌上多三团。"
+            },
+            {
+              "label": "先做河堤，留两团明天再处理。",
+              "feedback": "四加二是六，今天能完成一件。"
+            }
+          ],
+          "followup": "把六团画成六个记号，圈出不同方案会占用哪几个。"
+        },
+        "transfer": {
+          "story": "你只有十五分钟。写一张贺卡要十分钟，画一幅细画要十二分钟。",
+          "prompt": "是否能按原方案都做完？",
+          "options": [
+            {
+              "label": "不能，先选一项，或者缩小画的范围。",
+              "feedback": "原计划合计二十二分钟。"
+            },
+            {
+              "label": "可以，每项都小于十五分钟。",
+              "feedback": "两项会用到同一段时间。"
+            }
+          ]
+        },
+        "reflection": "今天有没有一件事，时间够做一项但不够两项？",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "fix-the-library-line",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0021",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "没有做出新东西，也能创造价值吗？",
+        "hook": "怎么观察这个方案有没有帮到别人？",
+        "story": "课间借书时，十个同学总在桌上翻找借阅卡。小敏把卡立起来按号码分槽，借书的人可以一眼看到自己的格。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "real-life-practice",
+          "prompt": "画一个收纳纸样，试试能否减少寻找时间。",
+          "options": [
+            {
+              "label": "试纸格",
+              "change": "给六张小纸片写上号码，先摊开找指定编号，再分格找。",
+              "record": "记录两轮各试了几次找到，看看分格有没有引入新麻烦。"
+            },
+            {
+              "label": "试图案标记",
+              "change": "保持纸片数量相同，再给盒子添不同形状，用相同规则寻找。",
+              "record": "记下谁仅凭形状也能认出来。"
+            }
+          ],
+          "safety": "用纸和铅笔就能做，无需替家人搬动真实物品。"
+        },
+        "transfer": {
+          "story": "书签制作组换了更漂亮的丝带，却挡住书页号。",
+          "prompt": "下一步怎么判断要不要保留丝带？",
+          "options": [
+            {
+              "label": "看看使用者还能否快速找到页号。",
+              "feedback": "主要需求是定位书页。"
+            },
+            {
+              "label": "丝带更贵，肯定更有价值。",
+              "feedback": "价格不是对使用效果的检查。"
+            }
+          ]
+        },
+        "reflection": "想一个不用添新物品也能帮人少等两分钟的办法。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "market-for-handmade-cards",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0022",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "卡片少了，价格一定会上涨吗？",
+        "hook": "义卖会的手绘卡片原有十二张，许多同学想买。",
+        "story": "义卖会的手绘卡片原有十二张，许多同学想买。下午只剩三张，但多数想买的人已经回家。老师还规定每张最高三元。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "要预测摊主是否会提价，还要查看什么？",
+          "options": [
+            {
+              "label": "只数卡片，剩得少就肯定涨。",
+              "feedback": "少量供给不告诉你还有没有买家。"
+            },
+            {
+              "label": "还有多少人想买、别的摊位和限价。",
+              "feedback": "这些条件都可能改变选择。"
+            }
+          ],
+          "clue": "另一摊开始免费发明信片，且老师没有改限价。",
+          "nextCheck": "重新比较买家选择，区分摊主想怎样定价和规则允许怎样定价。"
+        },
+        "transfer": {
+          "story": "两摊卖一样的贴纸，其中一摊补了许多货，来买的人仍差不多。",
+          "prompt": "现在买家有什么新选择？",
+          "options": [
+            {
+              "label": "只要货多，所有摊位马上降一半。",
+              "feedback": "价格不是由数量自动算出来的。"
+            },
+            {
+              "label": "更容易找到有货摊位，但单凭补货不能保证降价。",
+              "feedback": "还要知道各摊如何定价和有无其他限制。"
+            }
+          ]
+        },
+        "reflection": "给这个故事换一个条件，解释它可能怎样影响买者或卖者。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ],
+        "math": {
+          "lessonId": "G3-L05-B01",
+          "contentVersion": "2026-10-02.1",
+          "label": "到数学课练习用数据核对判断"
+        }
+      },
+      {
+        "id": "posters-in-two-stations",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0023",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "两个人各做一部分，会更省时间吗？",
+        "hook": "两个人各做一部分，会更省时间吗？",
+        "story": "学校需要三张海报。小杜长于剪图，乐乐写标题更快。写好的标题里要留一个贴图大小的空位。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "试做第一张时怎么分工？",
+          "options": [
+            {
+              "label": "约好空位大小，再分别剪图、写字，最后拼合。",
+              "feedback": "同时工作，而且减少接不上要重做的机会。"
+            },
+            {
+              "label": "马上各做一半，谁都不用和对方说。",
+              "feedback": "同时开工仍要对齐尺寸。"
+            }
+          ],
+          "followup": "先试拼一张，把接不上这类具体原因记下来。"
+        },
+        "transfer": {
+          "story": "小九水彩画得好，小迟会在表格中快速登记。活动需要画和登记。",
+          "prompt": "怎样让分工可交接？",
+          "options": [
+            {
+              "label": "先确定每张画写哪个编号，再各做各的。",
+              "feedback": "登记可以和对应作品顺利合上。"
+            },
+            {
+              "label": "只安排谁速度快就够了。",
+              "feedback": "找不到编号会拖住另一半。"
+            }
+          ]
+        },
+        "reflection": "你和朋友做事时，一项交接最容易漏掉什么？",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "save-a-little-each-week",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0024",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "每周存一点，会自己变多吗？",
+        "hook": "米粒想攒三十元买手工材料。",
+        "story": "米粒想攒三十元买手工材料。他已有十元，打算连续四周每周存五元。同伴说把钱放进罐里，钱就会自己长出来。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "按这四周的存法，罐里共有多少？",
+          "options": [
+            {
+              "label": "三十元，原有十元加四个五元。",
+              "feedback": "一笔笔存入就是积累，罐子没额外生钱。"
+            },
+            {
+              "label": "四十元，因为时间过去了。",
+              "feedback": "没有额外收入、规则或第五次存款。"
+            }
+          ],
+          "followup": "画四格每周打勾。如果第三周漏存，到期金额也会变化。"
+        },
+        "transfer": {
+          "story": "简化模型中，某安排第一期给十元增加一元，第二期按当时金额每十元增一元，可分到角。",
+          "prompt": "第二期要按多少元算？",
+          "options": [
+            {
+              "label": "每期都按十元算。",
+              "feedback": "那是另一种规则。"
+            },
+            {
+              "label": "十一元，按上一期结束的金额算。",
+              "feedback": "这一期增加一元一角，是把上期增加的也算进去。"
+            }
+          ]
+        },
+        "reflection": "用不用真钱的表格，比较一次放入二十格和每周放入五格的进度。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "missing-stall",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0025",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "周末小集市缺一个什么摊位？",
+        "hook": "先听听谁遇到了麻烦，再决定可以提供哪种服务。",
+        "story": "学校要在小集市添一个服务摊。星期五，小苗看到四个同学在找人修脱落的书皮。旁边已经有两个卖书签的摊位。她只看了这一个下午。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "哪条建议用到了小苗真的看到的事？",
+          "options": [
+            {
+              "label": "书签摊最多，所以一定还缺一个书签摊。",
+              "feedback": "摊位多说明有人提供书签，还需要看有多少人想买。"
+            },
+            {
+              "label": "四个人问过，以后每个星期都会有四个人来。",
+              "feedback": "只见过一个下午，还不能知道下周的情况。"
+            },
+            {
+              "label": "先试开一次书皮修补摊，记下有几个人来。",
+              "feedback": "观察中有人要修书皮。试开一次能知道他们会不会真的来。"
+            }
+          ],
+          "clue": "第二个星期，图书角改用结实的书套，修补的人少了。",
+          "nextCheck": "问图书管理员哪些麻烦常出现，再约一个下午观察。只记人数，不记姓名。"
+        },
+        "transfer": {
+          "story": "运动会当天，五个人问失物招领处有没有发绳。",
+          "prompt": "这件事最适合怎样用？",
+          "options": [
+            {
+              "label": "先在下次运动会试放一盒备用发绳。",
+              "feedback": "活动和需要相配，也留出了观察的机会。"
+            },
+            {
+              "label": "从此每天必须开一家发绳店。",
+              "feedback": "一次活动里的需要，不一定每天都会发生。"
+            }
+          ]
+        },
+        "reflection": "找一个班里常出现的小麻烦，说明服务的是谁，以及你还想核实什么。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "one-caption-helper",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0026",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "只有一个人会给视频加字幕，先请他做什么？",
+        "hook": "同一种本领什么时候特别有用？",
+        "story": "校园展播前有三段没有字幕的短片。听不清声音的观众也想看懂。今天到场的五名志愿者里只有小知会做字幕，五个人都会摆椅子。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "展播半小时后就开始，你想怎样安排？",
+          "options": [
+            {
+              "label": "先问小知能否给要播的短片加字幕，别人摆椅子。",
+              "feedback": "会加字幕的人少，又正有人需要这件事。他愿意的话，可以先做这项。"
+            },
+            {
+              "label": "请小知也去摆椅子，字幕晚些再说。",
+              "feedback": "椅子能多摆几把，但这段时间没有别人能做字幕。"
+            },
+            {
+              "label": "请小知先带一人学，再一起做字幕。",
+              "feedback": "以后会做的人可能增加。先算算今天是否赶得上，也可以留到展播后教。"
+            }
+          ],
+          "followup": "如果五个人都会做字幕，或者每段片子已经配好字幕，再比较安排会不会变。"
+        },
+        "transfer": {
+          "story": "球赛缺一位懂记分表的人，甲会填表，乙擅长讲故事。比赛结束后要做广播，乙能讲清比赛经过。",
+          "prompt": "什么时候该优先请谁帮忙？",
+          "options": [
+            {
+              "label": "记分时甲更有用，所以所有事情都找甲。",
+              "feedback": "会填表并不能代替讲述比赛。"
+            },
+            {
+              "label": "记分时找甲，做广播时再问乙。",
+              "feedback": "任务变了，难替代的本领也可能变。"
+            }
+          ]
+        },
+        "reflection": "说一个条件，让今天很稀缺的本领明天变得容易找到。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "two-kinds-of-label",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0027",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "小禾两样都做得快，为什么还请同桌帮忙？",
+        "hook": "分工前，把做一件东西放弃了什么也算进去。",
+        "story": "每人有十分钟。小禾可以写八张书签，或画四张封面；小川可以写四张书签，或画一张封面。他们都要做满十分钟，这次换任务不花时间。小组想多做封面，也要留下书签。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "要多画一张封面，谁放弃的书签少？",
+          "options": [
+            {
+              "label": "小禾画。",
+              "feedback": "小禾十分钟可画四张或写八张。按这个速度，每画一张相当于少写两张书签。"
+            },
+            {
+              "label": "小川画。",
+              "feedback": "小川十分钟画一张，也能写四张。让他画这张，相当于少写四张，比小禾多。"
+            },
+            {
+              "label": "谁写书签快就让谁只写书签。",
+              "feedback": "小禾写得快，可她画封面快得更多。只看一项速度，会漏掉改做另一项的代价。"
+            }
+          ],
+          "followup": "让小禾用十分钟画封面、小川写书签，会得到四张封面和四张书签。交换分工会得到一张封面和八张书签；还要看小组需要哪种组合。"
+        },
+        "transfer": {
+          "story": "同样十分钟，小安能装六袋种子或画两张标牌，小敏能装八袋种子或画两张标牌。只比较多画一张标牌要放弃的种子袋。",
+          "prompt": "谁画标牌少放弃一袋？",
+          "options": [
+            {
+              "label": "小安。",
+              "feedback": "小安每画一张少装三袋，小敏少装四袋，相差一袋。"
+            },
+            {
+              "label": "小敏。",
+              "feedback": "她装种子更快；也正因为快，她把时间拿去画标牌时少装得更多。"
+            }
+          ]
+        },
+        "reflection": "用「多做一张……，就少做……」讲清小禾和小川怎样比。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "trail-card",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0028",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "知道树叫什么，怎样让别人也找得到它？",
+        "hook": "把观察、画图和讲解组合起来，交给真正的使用者试试。",
+        "story": "小岑知道校园里哪一棵是银杏。为图书角做寻树卡时，她只写了「银杏在操场附近」。同学照着走，站在四棵树前分不出来。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "real-life-practice",
+          "prompt": "挑一种改法，在纸上设计你的寻树卡。",
+          "options": [
+            {
+              "label": "补上路线的小草图。",
+              "change": "用起点、转弯和终点三个记号改卡，保留原来的树名。",
+              "record": "在桌上摆四样小物当树，请家人照图指出终点，记下最容易走错的一步。"
+            },
+            {
+              "label": "补上能辨认的特征。",
+              "change": "在同样的路线旁画一片扇形叶，写清要在树上观察的特征。",
+              "record": "让家人解释他用哪两个线索确认终点。"
+            }
+          ],
+          "safety": "在桌上用纸笔模拟即可。不需要外出寻树或拍摄别人。"
+        },
+        "transfer": {
+          "story": "小遥会拼一个模型，想让一年级同学照着拼。对方读不懂长段文字。",
+          "prompt": "哪种组合值得试？",
+          "options": [
+            {
+              "label": "再加一页模型的英文名字。",
+              "feedback": "如果对方卡在先放哪块，加名字没有对准困难。"
+            },
+            {
+              "label": "把步骤拍成不含人脸的物件图，再请对方试拼。",
+              "feedback": "把会操作、会展示和听反馈连起来，可以检查说明有没有用。"
+            }
+          ]
+        },
+        "reflection": "说出寻树卡中的两个本领，各自帮读者解决了哪一步。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "stamp-apples",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0029",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "一次做好的小印章，什么时候值得用？",
+        "hook": "先花时间做工具，会不会让后面的事变快？",
+        "story": "排练要给节目单画苹果。每个苹果手画要两分钟。用现成橡皮图章先调试四分钟，之后每印一个要一分钟。两种做法都能画出能用的图。",
+        "art": "paper",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "要做六张，每张一个苹果，你会怎么比较？",
+          "options": [
+            {
+              "label": "手画需要十二分钟。",
+              "feedback": "六个苹果，每个两分钟，共十二分钟；再算调试和六次盖印来比较。"
+            },
+            {
+              "label": "盖印需要十分钟。",
+              "feedback": "四分钟调试加六分钟盖印，一共十分钟，比手画快两分钟。"
+            },
+            {
+              "label": "盖印只需要六分钟。",
+              "feedback": "六分钟只算了重复动作，还得把最初的四分钟加进去。"
+            }
+          ],
+          "followup": "试着把任务改成只做一张：手画两分钟，调试加盖印五分钟。"
+        },
+        "transfer": {
+          "story": "手写一个名字用三分钟。用模板先设置五分钟，以后每个名字用一分钟。今天只写两个名字。",
+          "prompt": "哪种用时少？",
+          "options": [
+            {
+              "label": "手写。",
+              "feedback": "两个名字共六分钟；模板五加二，共七分钟。"
+            },
+            {
+              "label": "模板。",
+              "feedback": "每次写得快，但两次还不足以补回设置的时间。"
+            }
+          ]
+        },
+        "reflection": "说出一种你会先试一次、确认无误后再重复用的工具。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "changed-library-system",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0030",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "借书方式变了，旧本领还能帮什么忙？",
+        "hook": "找出没变的目标，再学一个新的动作。",
+        "story": "昨天借书靠在纸上写书名，今天改成扫描书上的码。小西原来写得又快又齐。她扫过两本书，屏幕却只显示一本，后面已经有人排队。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "小西接下来可以试哪一步？",
+          "options": [
+            {
+              "label": "把手里的书名和屏幕逐个对照，缺哪本就请管理员指导。",
+              "feedback": "以前认真核对书名的本领仍然有用，也能找出最需要学的动作。"
+            },
+            {
+              "label": "不看屏幕，把旧登记表全部再写一遍。",
+              "feedback": "写得整齐有价值，可新系统的记录还没核实。"
+            },
+            {
+              "label": "请同伴示范扫一本，再由自己照做一次。",
+              "feedback": "能观察屏幕会显示什么。练完仍要核对两本有没有都登记。"
+            }
+          ],
+          "followup": "想想哪些经验可以保留，哪一步要重新练，怎样知道已学会。"
+        },
+        "transfer": {
+          "story": "班级从纸上值日表换成带颜色的磁贴板。小可总把今天和明天看反。",
+          "prompt": "先练什么？",
+          "options": [
+            {
+              "label": "把每块磁贴的颜色全背下来。",
+              "feedback": "颜色可能有用，却还没有解决日期看反的问题。"
+            },
+            {
+              "label": "找日期和今天的标记，再读出今天的一项任务。",
+              "feedback": "这是眼前出错的步骤，能马上检查是否读对。"
+            }
+          ]
+        },
+        "reflection": "举一个你常用的方法，想象工具换了，哪些检查仍然有用？",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "two-groups-one-pitch",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0031",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "两组选同一块场地，一定是对手吗？",
+        "hook": "跳绳组和跑步组都想用操场。",
+        "story": "跳绳组和跑步组都想用操场。两组都想安全练完，但各想用中间平整的一块。外圈划有跑道，可站定跳绳的地方也有两块。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "哪里能先合作，哪里需要商量？",
+          "options": [
+            {
+              "label": "只要都想安全，就都跑中线。",
+              "feedback": "共同目标无法让两组在同一处同时活动安全。"
+            },
+            {
+              "label": "先一起留出安全通道，再确认训练区是否够用。",
+              "feedback": "共同保护通道，剩下的场地再分。"
+            }
+          ],
+          "followup": "画出一项可以一起做的事和一项尚未决定的分配。"
+        },
+        "transfer": {
+          "story": "两个班都想省纸，也都想先用同一台打印机。",
+          "prompt": "两边可以先做什么？",
+          "options": [
+            {
+              "label": "一起检查有没有可以少印的页，再排使用时间。",
+              "feedback": "省纸是共同的，抢同一个时段要另谈。"
+            },
+            {
+              "label": "既然争时间，就没有合作的可能。",
+              "feedback": "把两种目标混在了一起。"
+            }
+          ]
+        },
+        "reflection": "找一次合作里还需要防止的冲突。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "tools-tomorrow-too",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0033",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "今天多占一把工具，明天会怎样？",
+        "hook": "小林和小路每天一起拼小城。",
+        "story": "小林和小路每天一起拼小城。每次有两把剪刀。小林今天可以把两把都留给自己用完，也可以按原约定每人一把。明天还要接着拼。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎么让今天和明天都能继续拼？",
+          "options": [
+            {
+              "label": "按约定分，有特别需要先问能否短时交换。",
+              "feedback": "兼顾自己的需求，也让对方能作出安排。"
+            },
+            {
+              "label": "趁对方不在，先用两把再说。",
+              "feedback": "眼前你可能剪得快，对方却无法做他的那一部分。"
+            }
+          ],
+          "followup": "比较今天能多做多少，以及明天对方愿不愿再次按这个安排合作。"
+        },
+        "transfer": {
+          "story": "经常借毽子的伙伴有一天忘还。",
+          "prompt": "该怎么做才有机会继续合作？",
+          "options": [
+            {
+              "label": "问清原因并约定补还时间。",
+              "feedback": "可以保留规则，也给一次修复的机会。"
+            },
+            {
+              "label": "一律装作没关系。",
+              "feedback": "对方不会知道安排出了问题。"
+            }
+          ]
+        },
+        "reflection": "说一件为了下次能放心合作，今天就值得做的事。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "relay-rules-change",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0034",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "接力赛换了计分办法，大家还会那样跑吗？",
+        "hook": "接力赛换了计分办法，大家还会那样跑吗？",
+        "story": "甲场只记录到终点的快慢。乙场还要求每人至少交接一次，掉棒必须回到掉棒处捡。两场队员一样。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "乙场怎样安排？",
+          "options": [
+            {
+              "label": "照搬甲场，让一个人跑完。",
+              "feedback": "跑得快却不满足乙场的参加规则。"
+            },
+            {
+              "label": "每人练一次交接，再安排合适距离。",
+              "feedback": "既考虑速度，也考虑全员参加和不掉棒。"
+            }
+          ],
+          "followup": "找出规则中最能改变做法的那一句。"
+        },
+        "transfer": {
+          "story": "阅读挑战从数页数改为讲清故事的变化。",
+          "prompt": "怎么调整阅读计划？",
+          "options": [
+            {
+              "label": "把同一页翻得更快。",
+              "feedback": "没有回应新的要求。"
+            },
+            {
+              "label": "留出时间读明白并用自己的话讲。",
+              "feedback": "新规则看理解，原来的快速翻页未必有用。"
+            }
+          ]
+        },
+        "reflection": "给一个游戏加一条规则，预测大家会改哪一种做法。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "keep-the-tap-free",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0035",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "每个人多用一会儿，为什么最后一起等？",
+        "hook": "每个人多用一会儿，为什么最后一起等？",
+        "story": "科学角只有一个水龙头。每组一次装一杯做实验够用，但排到的人想多装两杯备用。最后一组快下课仍没接到。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎么安排能减少最后一组等不到的情况？",
+          "options": [
+            {
+              "label": "先每组一杯，确实需要再回队尾。",
+              "feedback": "保证第一轮有机会，再处理额外需要。"
+            },
+            {
+              "label": "只提醒最后一组早点来。",
+              "feedback": "没改变前面每组取太多的安排。"
+            }
+          ],
+          "followup": "从队头和队尾分别想一遍改规则后的结果。"
+        },
+        "transfer": {
+          "story": "公用纸盒只剩十二张，六组都需要两张。有人想先拿五张。",
+          "prompt": "哪种约定保护大家？",
+          "options": [
+            {
+              "label": "每组先拿两张，剩多少再一起看。",
+              "feedback": "数量刚好够每组第一轮。"
+            },
+            {
+              "label": "谁到得早谁就拿五张。",
+              "feedback": "剩下七张，其他五组第一轮需要十张。"
+            }
+          ]
+        },
+        "reflection": "说一种你用过的公共资源，提议一条可执行的公平约定。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "another-way-to-join",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0036",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "只有一个邀请，可以拒绝强加的条件吗？",
+        "hook": "作品组邀你加入，却要求你把自己的图全部给他们用并删掉署名。",
+        "story": "作品组邀你加入，却要求你把自己的图全部给他们用并删掉署名。学校允许单独报名，也允许跟别组试做一小次。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "expression-negotiation",
+          "prompt": "你可以先怎么说？",
+          "options": [
+            {
+              "label": "这条署名条件我不同意。我先问清单独报名几点截止。",
+              "feedback": "把界限和可行下一步说清楚。",
+              "otherView": "小组可以提出保留署名的另一种安排。"
+            },
+            {
+              "label": "只要能参加，我只好答应。",
+              "feedback": "目前还有两个待确认的选择，可以问清再定。",
+              "otherView": "小组会以为你已同意删署名。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "游玩约定让你很不舒服，家长可以接你回家。",
+          "prompt": "回家这个方案在什么时候真的有用？",
+          "options": [
+            {
+              "label": "嘴上说想走就够了。",
+              "feedback": "没有安全接送时，需要先求助。"
+            },
+            {
+              "label": "提前确认接送办法，压力大时请大人帮忙。",
+              "feedback": "约好的接送使退出成为可实行的选择。"
+            }
+          ]
+        },
+        "reflection": "想出一条你可以用来婉转拒绝的句子和一个安全的替代办法。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "organize-the-class-fair",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0037",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "一个人办不完的展览，要怎么开起来？",
+        "hook": "现在先怎么排任务？",
+        "story": "班级展览需要收作品、贴名牌、布置和引导。三组都在搬桌子，谁也没接收作品。开门以前还有半小时。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "real-life-practice",
+          "prompt": "选一项模拟布展，先说清怎么交接。",
+          "options": [
+            {
+              "label": "整理纸片展品",
+              "change": "给六张纸片编号码。第一轮自行挑活，第二轮约定收件人交给登记人，再交给摆放人。",
+              "record": "核对两轮各有几张纸片漏登记。"
+            },
+            {
+              "label": "模拟观众入场",
+              "change": "画出入口、桌子和展品，先摆展品再走一遍路线，确认谁负责挪挡路的物品。",
+              "record": "标记哪一个位置最容易卡住。"
+            }
+          ],
+          "safety": "只在桌面用纸片模拟，也可以一个人轮流扮演。"
+        },
+        "transfer": {
+          "story": "一家人在厨房想同时做三道菜，只有两块砧板。",
+          "prompt": "商量什么能让准备顺利？",
+          "options": [
+            {
+              "label": "安排先后、约好砧板的用途和清洁，确认何时交给下一个人。",
+              "feedback": "关键资源有顺序，协作不容易卡住。"
+            },
+            {
+              "label": "一人负责一道就完了。",
+              "feedback": "分工之外还要协调工具。"
+            }
+          ]
+        },
+        "reflection": "为一次三人合作画出交接路线。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "who-can-move-the-table",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0038",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "请谁移动长桌，大家会听谁的？",
+        "hook": "活动前，老师请值日员管理门口。",
+        "story": "活动前，老师请值日员管理门口。会装桌子的小武知道桌脚如何锁紧，器材管理员拿着库房钥匙。三个人都能影响桌子放哪。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "遇到桌脚松动、门口需留通道时，怎么分清要问的人？",
+          "options": [
+            {
+              "label": "请小武讲桌脚，和值日员确认通道，找管理员取工具。",
+              "feedback": "把问题交给知道条件或负责这一项的人。"
+            },
+            {
+              "label": "只找手里拿钥匙的人做所有决定。",
+              "feedback": "他有资源，却未必知道桌脚和出入口安排。"
+            }
+          ],
+          "followup": "在纸上写下三人的职责、本领和资源。"
+        },
+        "transfer": {
+          "story": "同伴最擅长画画，但小组授权把票数交给另一人统计。",
+          "prompt": "谁应该报告票数？",
+          "options": [
+            {
+              "label": "画得最好的人天然有权改票。",
+              "feedback": "能力不会自动变成所有决定权。"
+            },
+            {
+              "label": "统计的人报告，画画同学可以核对记录。",
+              "feedback": "专长和被委托的任务各有范围。"
+            }
+          ]
+        },
+        "reflection": "在熟悉的活动里找两种不同的影响来源。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "the-display-decision",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0039",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "谁决定摆展板，谁来收尾？",
+        "hook": "陈陈得到选择展板位置的任务。",
+        "story": "陈陈得到选择展板位置的任务。把展板放在门口能让人一进来就看见，却会挡住推车。另一个位置要多搬两步。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "选好位置后，怎样跟进？",
+          "options": [
+            {
+              "label": "说明为何选，检查推车能通过，发现挡路一起调整。",
+              "feedback": "你能看见决定影响了谁并负责处理。"
+            },
+            {
+              "label": "把位置定下来，之后谁经过谁负责。",
+              "feedback": "将一个可预见的麻烦交给别人收拾。"
+            }
+          ],
+          "followup": "给结果留一个回来看和调整的时间。"
+        },
+        "transfer": {
+          "story": "小队长为了拍照选了远处集合点。",
+          "prompt": "还要一起安排什么？",
+          "options": [
+            {
+              "label": "说清集合时间和安全路线，并确认大家都收到。",
+              "feedback": "做决定时把别人的行动条件算进去。"
+            },
+            {
+              "label": "拍到照就可以，不用问别人如何到。",
+              "feedback": "决定的影响延伸到伙伴。"
+            }
+          ]
+        },
+        "reflection": "为你做过的一次决定写一条跟进责任。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "buy-the-class-pens",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0040",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "让同学代买笔，怎样避免买成他最喜欢的？",
+        "hook": "小队请乐乐用二十元买六支方便共用的黑笔。",
+        "story": "小队请乐乐用二十元买六支方便共用的黑笔。乐乐自己最想买带香味的彩笔，打折后刚好二十元。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "出发前哪种交接合适？",
+          "options": [
+            {
+              "label": "让他选自己最开心的物品。",
+              "feedback": "没有说清这是给小队共用。"
+            },
+            {
+              "label": "写清六支黑笔、预算二十元，没货先联系。",
+              "feedback": "双方都知道目标、范围和变动办法。"
+            }
+          ],
+          "followup": "买回来一起核数量和用途，保留票据。"
+        },
+        "transfer": {
+          "story": "你好朋友代为借书。你需要有动物图片的入门书。",
+          "prompt": "什么时候应请对方重新商量？",
+          "options": [
+            {
+              "label": "直接拿他最喜欢的一本。",
+              "feedback": "没有确认你想不想改目标。"
+            },
+            {
+              "label": "只有专业书时，先问你是否还想借。",
+              "feedback": "发现选择和约定目标不同，就把决定交还。"
+            }
+          ]
+        },
+        "reflection": "用一句话列出你委托别人办事的目标、限度和意外处理。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "check-the-score-sheet",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0041",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "同一人记分又改规则，大家怎么核对？",
+        "hook": "同一人记分又改规则，大家怎么核对？",
+        "story": "投篮赛由阿桐记录分数。有人发现他也可以随时改计分规则。赛前未写清三分线，计分表上只写最后总分。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "哪种安排勾得出分数怎么来的？",
+          "options": [
+            {
+              "label": "赛前确认规则，按次记录，有争议找另一人核对。",
+              "feedback": "记录和复核让大家能指出具体不同。"
+            },
+            {
+              "label": "相信新记分员，不留每次记录。",
+              "feedback": "信任有用，回头核算仍无从做起。"
+            }
+          ],
+          "followup": "请大家在下一场开始前都看到同一份规则。"
+        },
+        "transfer": {
+          "story": "图书角由一位同学发放借阅名额，后来有人有两个名额。",
+          "prompt": "什么能帮大家找原因？",
+          "options": [
+            {
+              "label": "检查事前规则和登记，把有疑问的记录由两人重核。",
+              "feedback": "能查出是漏记、例外，还是需要修正。"
+            },
+            {
+              "label": "直接猜他偏爱某位同学。",
+              "feedback": "先用可核对的事实，避免无证据地指责。"
+            }
+          ]
+        },
+        "reflection": "想一个你熟悉的活动，哪些记录合适公开给参与者？",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "same-homework-different-tools",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0042",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "同一份作业，大家拿到的工具一样吗？",
+        "hook": "同一份作业，大家拿到的工具一样吗？",
+        "story": "小组都想做一段动画。有人在家有平板，有人只在学校能借到一台。第二位同学生病缺过课，但她先来图书馆请教老师。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎样让两位同学都能练到？",
+          "options": [
+            {
+              "label": "留相同的学校上机时段和可选的纸稿步骤。",
+              "feedback": "减少工具限制，让两人都能展示思路。"
+            },
+            {
+              "label": "要求两人在家再多做一小时。",
+              "feedback": "没有家用设备的同学仍进不去。"
+            }
+          ],
+          "followup": "先问当事人哪一个障碍最影响他。"
+        },
+        "transfer": {
+          "story": "课外活动晚上六点开始，有同学到学校要坐很久的车。",
+          "prompt": "比较到场率先看什么？",
+          "options": [
+            {
+              "label": "不来的同学肯定不重视。",
+              "feedback": "没有证据就把结果当成态度。"
+            },
+            {
+              "label": "开场时间、交通和家庭的安排。",
+              "feedback": "差异不只来自兴趣。"
+            }
+          ]
+        },
+        "reflection": "想一个能让更多人用得上的活动安排。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "music-next-to-reading",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0043",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "想听音乐时，别人也有安静的权利吗？",
+        "hook": "想听音乐时，别人也有安静的权利吗？",
+        "story": "社区阅读室一角有人看书。浩浩用小音箱开音乐，说人人都能选择怎样休息。室外空地也能坐，入口写着室内请轻声。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎么兼顾听音乐和阅读？",
+          "options": [
+            {
+              "label": "告诉所有人只许做你喜欢的活动。",
+              "feedback": "两边都有需要，都受场地规则约束。"
+            },
+            {
+              "label": "移到允许播放的地方，或经许可用耳机。",
+              "feedback": "仍能听音乐，同时让室内的人继续阅读。"
+            }
+          ],
+          "followup": "先确认公共空间的用途，再看有没有低干扰方式。"
+        },
+        "transfer": {
+          "story": "汽车玩具会在公共走道上乱跑，有人要经过。",
+          "prompt": "哪里更适合玩？",
+          "options": [
+            {
+              "label": "到约定的游玩区，把经过的通道留出来。",
+              "feedback": "同时照顾游戏和自由通行。"
+            },
+            {
+              "label": "永远不许任何人玩玩具车。",
+              "feedback": "可以只限制会妨碍通行的地点。"
+            }
+          ]
+        },
+        "reflection": "找一条保护双方活动的公共场所约定。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "promise-and-repair",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0044",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "答应交钥匙，突然做不到怎么办？",
+        "hook": "小南约好四点把器材箱钥匙交给下一个小组。",
+        "story": "小南约好四点把器材箱钥匙交给下一个小组。他三点知道家人要提前接走，明天下一组也要用。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "三点时先怎么处理？",
+          "options": [
+            {
+              "label": "联系老师和下组，把钥匙交到两方都知道的安全地点。",
+              "feedback": "对方来得及调整，交接有人确认。"
+            },
+            {
+              "label": "等明天再解释。",
+              "feedback": "下一组可能今天一直等不到钥匙。"
+            }
+          ],
+          "followup": "确认交接人、位置、时间，一人说完请另一人复述。"
+        },
+        "transfer": {
+          "story": "你答应明天带彩纸，发现店关门。",
+          "prompt": "怎样减少伙伴受影响？",
+          "options": [
+            {
+              "label": "明早装作忘了这件事。",
+              "feedback": "大家失去提前准备的机会。"
+            },
+            {
+              "label": "现在告诉他们并商量换材料。",
+              "feedback": "让同伴有时间改计划。"
+            }
+          ]
+        },
+        "reflection": "说一条交接时能让别人放心的话。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "allowed-but-thoughtful",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0045",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "没有违反规则，就一定合适吗？",
+        "hook": "公园允许在长椅上坐半小时，没人限制一个人用多宽。",
+        "story": "公园允许在长椅上坐半小时，没人限制一个人用多宽。小舟用书包占整排，旁边一位走累的人找不到位子。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎样回应来找座位的人？",
+          "options": [
+            {
+              "label": "把包放自己脚边，如果方便请他坐。",
+              "feedback": "这在规则允许范围内，也照顾对方。"
+            },
+            {
+              "label": "规则没写，我什么都不用考虑。",
+              "feedback": "能否这样做和怎样做更体贴是不同问题。"
+            }
+          ],
+          "followup": "分别说这里写了什么，以及你愿意怎么帮助别人。"
+        },
+        "transfer": {
+          "story": "同学没有违反班规，却总在搭档做错时大笑。",
+          "prompt": "你可以怎么说？",
+          "options": [
+            {
+              "label": "我们不笑他，先给他机会再试。",
+              "feedback": "可讨论日常相处的约定，无需把它说成违法。"
+            },
+            {
+              "label": "没写在班规上，就不能谈感受。",
+              "feedback": "感受和尊重也可以在班规之外讨论。"
+            }
+          ]
+        },
+        "reflection": "对一件日常的小事各说一条规则和一条体谅别人的理由。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "save-the-shared-bench",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0047",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "谁来照顾人人能用的长椅？",
+        "hook": "谁来照顾人人能用的长椅？",
+        "story": "小区的长椅免费给大家坐。热天有乘凉的人，雨后有想擦干坐面的居民。两处小木条松了，公告写有统一维修电话。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "你能怎样安全地帮忙？",
+          "options": [
+            {
+              "label": "告诉大人哪里松了，由负责人员修理。",
+              "feedback": "具体位置有助维护，也避免孩子碰松动部件。"
+            },
+            {
+              "label": "只有常坐的人需要管，其他人别说。",
+              "feedback": "共享资源也能由偶然发现的人提醒。"
+            }
+          ],
+          "followup": "画一张给大人的位置小图，别写住户私人信息。"
+        },
+        "transfer": {
+          "story": "小公园有人总在水边留下小袋子。",
+          "prompt": "怎样保护供大家使用的地方？",
+          "options": [
+            {
+              "label": "和家长把问题告诉管理方，自己带走自己的垃圾。",
+              "feedback": "行动可做，而且能让管理方检查。"
+            },
+            {
+              "label": "一个人每次把所有陌生物品都捡起来。",
+              "feedback": "不明物品可能不安全，儿童可以请成人处理。"
+            }
+          ]
+        },
+        "reflection": "和家长指出一个大家能一起保护的小地方。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "rights-at-the-library",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0048",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "我能借书，还要为下一位做什么？",
+        "hook": "每位小读者可以借两本班级书。",
+        "story": "每位小读者可以借两本班级书。梓梓借了一本科普书，想读久一点。候借名单上还有同学。图书角允许先问能否续借。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "梓梓想多看一天，怎么做合适？",
+          "options": [
+            {
+              "label": "问能否续借，并把候借同学的安排一起确认。",
+              "feedback": "自己的需要得到表达，也有机会照顾下一位。"
+            },
+            {
+              "label": "不告诉人，等看完再拿回来。",
+              "feedback": "后面的人无从知道还要等多久。"
+            }
+          ],
+          "followup": "一起确认到期日和遇到难处怎样告知。"
+        },
+        "transfer": {
+          "story": "公共画桌可以随时使用，你画画需要许多纸。",
+          "prompt": "用完后有什么责任？",
+          "options": [
+            {
+              "label": "随时能用就可以一直占着。",
+              "feedback": "使用权和独占不是同一件事。"
+            },
+            {
+              "label": "整理桌面，只取预计要用的纸。",
+              "feedback": "给后来的人留干净位置及机会。"
+            }
+          ]
+        },
+        "reflection": "说一个你每天拥有的机会和一项与别人一起承担的责任。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "read-the-poster",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0049",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "「有十二张」和「最好看」该怎样核对？",
+        "hook": "同一张展览海报，有的话能去数，有的话要问谁喜欢。",
+        "story": "教室门口写着「书展有十二张猫咪明信片，这套最好看」。小冉数了两遍，每次都是十一张。她想告诉负责海报的同学自己发现了什么。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "你先写哪一条核查记录？",
+          "options": [
+            {
+              "label": "大家举手，票数最多的就是正确数量。",
+              "feedback": "投票能收集喜好，确认数量还要看卡片和清单。"
+            },
+            {
+              "label": "我不喜欢猫，所以海报全错。",
+              "feedback": "是否喜欢猫与卡片数量分属两件事。"
+            },
+            {
+              "label": "我看到了十一张，还要问有没有收起的卡。",
+              "feedback": "现场数目和海报不同。先记下范围，有利于找到差别。"
+            }
+          ],
+          "clue": "管理员拿来清单：十一张已贴上，一张还在信封里。",
+          "nextCheck": "海报写的是整套数量，展墙上只有十一张。把范围补清楚，再问小冉觉得哪一张好看。"
+        },
+        "transfer": {
+          "story": "小报写「新球场长二十米，是最好玩的地方」。",
+          "prompt": "想核对这句话，怎样分工？",
+          "options": [
+            {
+              "label": "一个人量长度，一个人访问大家喜欢哪里。",
+              "feedback": "两个问题可以分别得到测量记录和个人感受。"
+            },
+            {
+              "label": "只问最快的跑者，两句都听他的。",
+              "feedback": "跑者能说出自己的感受，长度仍可实测。"
+            }
+          ]
+        },
+        "reflection": "从身边一件东西说两句话：一句能去核对，一句是你自己的感受。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "inspect-the-puzzle",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0050",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "借来的拼图，谁知道盒底还有一片？",
+        "hook": "两个人看的是同一盒拼图，手里的线索却不同。",
+        "story": "借物角有一盒标着「六十片」的拼图。保管员知道一片放在盒底的小袋里，因为它容易掉。来借的小冬只看到盒子上层，正担心拼到最后会缺一片。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "role-perspective",
+          "prompt": "换两个时刻，看看双方分别知道什么。",
+          "scenes": [
+            {
+              "title": "打开盒子之前",
+              "story": "小冬只读到了盒盖的说明。",
+              "quote": "这套现在还能拼完整吗？",
+              "roles": [
+                {
+                  "name": "小冬",
+                  "view": "我只知道盒盖写六十片，不知道今天是否齐全。"
+                },
+                {
+                  "name": "保管员",
+                  "view": "我昨天清点过，另放的一片在盒底小袋。"
+                }
+              ],
+              "takeaway": "把分开放的一片说清，小冬就知道该到哪里找。"
+            },
+            {
+              "title": "一起清点之后",
+              "story": "两人翻开小袋，一起点数，五十九片在上面，一片在袋里。",
+              "quote": "我找到最后一片了。",
+              "roles": [
+                {
+                  "name": "小冬",
+                  "view": "现在我也能看到六十片都在。"
+                },
+                {
+                  "name": "保管员",
+                  "view": "我可以把小袋的位置写在借物卡上。"
+                }
+              ],
+              "takeaway": "共同核对的信息，下一个借用人也可以再查。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "两人想换故事书。甲知道自己的书有一页粘在一起，乙只看过封面。",
+          "prompt": "怎样帮助乙决定？",
+          "options": [
+            {
+              "label": "两本书厚度相同，就直接换。",
+              "feedback": "厚度说明不了里面那一页的情况。"
+            },
+            {
+              "label": "翻到那一页，把情况告诉乙，让他自己决定。",
+              "feedback": "补上影响阅读的线索，乙可以判断是否接受。"
+            }
+          ]
+        },
+        "reflection": "想一件你比同伴更清楚的小事，准备一句能让对方核对的话。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "look-at-the-other-shelf",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0052",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "只找喜欢恐龙的同学，能知道全班想看什么吗？",
+        "hook": "当你已经很想买恐龙书，还愿意去问谁？",
+        "story": "小乐想给班级书架选一本书，认定大家都最爱恐龙。他问了恐龙兴趣组三个朋友，三个人都说「买恐龙书」。桌上还有一本本周的借阅簿。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "如果要检查「全班都最爱恐龙」，下一步先看哪边？",
+          "options": [
+            {
+              "label": "只去找明确讨厌恐龙的人。",
+              "feedback": "如果只找另一边，结果同样偏向一个小群体。"
+            },
+            {
+              "label": "请每位同学都写下最想借的一种书。",
+              "feedback": "把有机会表示不同意见的人也包括进来。"
+            },
+            {
+              "label": "再问恐龙组另外三位同学。",
+              "feedback": "能更了解这个小组，却还没听到其他人的意见。"
+            }
+          ],
+          "clue": "全班二十人交了纸条。其中八人选恐龙，七人选谜题，五人选故事。",
+          "nextCheck": "恐龙票数最多，但「最多」和「所有人」含义不同。可以定轮换规则。"
+        },
+        "transfer": {
+          "story": "小岚以为纸船都只能装两块橡皮。她只保留了两条装两块就沉的记录。",
+          "prompt": "还应该找哪条记录？",
+          "options": [
+            {
+              "label": "只再找一次装两块就沉的记录。",
+              "feedback": "能补充例子，但难以检验有没有例外。"
+            },
+            {
+              "label": "能装三块的船，以及当时用了什么纸。",
+              "feedback": "这样的记录能检验「都只能装两块」，条件也要记。"
+            }
+          ]
+        },
+        "reflection": "给自己喜欢的一种说法想一个问题：看到什么，我会愿意再想一想？",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "which-timetable",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0053",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "老师说三点开场，节目单却写两点半？",
+        "hook": "两个可靠的人说法冲突，怎样查今天的安排？",
+        "story": "老师记得去年木偶剧三点开场。今年的纸节目单写两点半，但没有日期。今天值班的舞台管理员旁边贴着带日期的排练和演出表。你想约同学一起去。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "expression-negotiation",
+          "prompt": "遇到时间不一致，你会怎样向管理员开口？",
+          "options": [
+            {
+              "label": "老师说三点，你们照着改吧。",
+              "feedback": "老师的记忆值得听，但她说的是去年。",
+              "otherView": "管理员需要先确认今天是哪一场。"
+            },
+            {
+              "label": "这两张信息写的时间不同，请帮我看看今天带日期的安排。",
+              "feedback": "指出差异和要核实的范围，方便一起查。",
+              "otherView": "管理员可以指出今天正式演出的那一行。"
+            },
+            {
+              "label": "谁说话最大声，我就听谁的。",
+              "feedback": "声音大小没有告诉你是哪天的活动。",
+              "otherView": "另一位同学仍然不知道该几点来。"
+            }
+          ]
+        },
+        "transfer": {
+          "story": "一位哥哥说展厅周一总开门。门边贴着本周有日期的检修通知。",
+          "prompt": "怎样跟同行的朋友说明？",
+          "options": [
+            {
+              "label": "先看通知上受影响的日期、展厅，再向工作人员确认。",
+              "feedback": "可以判断哥哥说的常规时间是否适用于这一次。"
+            },
+            {
+              "label": "哥哥以前去过，今天一定也能进。",
+              "feedback": "以前的经历没有包含本周的临时安排。"
+            }
+          ]
+        },
+        "reflection": "练习一句有礼貌的追问，说清你想确认的日期、地点或依据。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "revise-the-map",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0054",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "看见两扇门，原来的结论该改到哪里？",
+        "hook": "新发现推翻了哪一句，又留下了哪一句？",
+        "story": "小亓从走廊看图书室，只看见一扇门，在导览卡上写了「图书室只有一扇门」。午后老师带全班走进院子，大家看见图书室还有一扇朝院子的门。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "你打算怎样改导览卡？",
+          "options": [
+            {
+              "label": "至少有两扇门，一扇朝走廊，一扇朝院子。",
+              "feedback": "两扇门的位置都能由这两次观察指出。"
+            },
+            {
+              "label": "第一次看错了，所以走廊那扇肯定也不存在。",
+              "feedback": "第二次观察没有否定走廊那扇门。"
+            },
+            {
+              "label": "有两扇，所以整栋楼每间屋肯定都有两扇。",
+              "feedback": "两次观察都只涉及图书室。"
+            }
+          ],
+          "clue": "管理员拿出图书室平面图，标出两个出入口。你和老师沿着房间外侧逐一核对，确实只有这两处。",
+          "nextCheck": "现在可以把「至少两扇」进一步写为「据平面图和今天的现场核对，共两扇」。"
+        },
+        "transfer": {
+          "story": "你记下「花坛里全是黄色花」。第二天看见同一花坛里开出一朵白花。",
+          "prompt": "怎样改今天的记录？",
+          "options": [
+            {
+              "label": "这个花坛以后永远只有两种颜色。",
+              "feedback": "明天还有什么花开放，没有证据。"
+            },
+            {
+              "label": "今天看到了黄花，也看到一朵白花。",
+              "feedback": "把颜色和时间交代清楚，也没有否认昨天看见的黄花。"
+            }
+          ]
+        },
+        "reflection": "说说你曾经改过的一个猜想，是哪条新线索帮了你？",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "prepare-for-two-weather-plans",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0055",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "明天一定会下雨吗？",
+        "hook": "明天一定会下雨吗？",
+        "story": "全班想去小花园量影子。预报说可能有阵雨，今天还看不出明午哪一个小时会下。室内还有窗边能观察光线。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎样安排明天的活动？",
+          "options": [
+            {
+              "label": "今天只选一种，明天也绝不能改变。",
+              "feedback": "新信息出现时保留调整机会更好。"
+            },
+            {
+              "label": "保留室外计划，同时约好下雨时转到窗边。",
+              "feedback": "两种有可能出现的情况都有行动办法。"
+            }
+          ],
+          "followup": "明早看更新预报，再决定是否调整，不必猜出百分之百的结果。"
+        },
+        "transfer": {
+          "story": "小组还没收到材料送达时间，两份海报午后都能开始。",
+          "prompt": "如何减少等空的时间？",
+          "options": [
+            {
+              "label": "先画草稿，材料到了做立体版，没到先做平面版。",
+              "feedback": "不同结果都有能推进的工作。"
+            },
+            {
+              "label": "谁都不能确定，所以什么也不做。",
+              "feedback": "可以先做不依赖材料的部分。"
+            }
+          ]
+        },
+        "reflection": "给一个暂时不知道的问题写下两种下一步。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "count-the-colored-counters",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0056",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "箱里有蓝片，两种颜色机会就一样吗？",
+        "hook": "有三片蓝色圆片和一片黄色圆片。",
+        "story": "有三片蓝色圆片和一片黄色圆片。形状和大小相同。看不到颜色，每次混匀后摸一片。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "第一次摸哪种颜色的机会更大？",
+          "options": [
+            {
+              "label": "蓝色，四片有三片蓝。",
+              "feedback": "在这组条件下，蓝有三份机会，黄有一份。"
+            },
+            {
+              "label": "两种颜色，所以各一半。",
+              "feedback": "要数每种颜色有几片，而不只是数颜色种数。"
+            }
+          ],
+          "followup": "想想第一轮摸出黄片且不放回，下一轮会怎样。"
+        },
+        "transfer": {
+          "story": "一袋有两片绿、两片橙，抽走一片绿又不放回。",
+          "prompt": "接下来哪色机会更大？",
+          "options": [
+            {
+              "label": "还是一样，因为起初都两片。",
+              "feedback": "那是抽走以前的情况。"
+            },
+            {
+              "label": "橙色，两片橙对一片绿。",
+              "feedback": "袋里内容改变了，要重新数。"
+            }
+          ]
+        },
+        "reflection": "自己摆一组纸圆片，说明哪种颜色容易被摸到和条件是什么。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ],
+        "math": {
+          "lessonId": "G3-L05-B01",
+          "contentVersion": "2026-10-02.1",
+          "label": "到数学课练习记录抽取结果"
+        }
+      },
+      {
+        "id": "good-choice-wet-shoes",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0057",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "走有屋檐的路也淋湿了，选错了吗？",
+        "hook": "走有屋檐的路也淋湿了，选错了吗？",
+        "story": "放学下大雨。两条路都能到家，一条大部分路有屋檐，另一条全程露天。你走有屋檐的路，风却把雨吹进来。同伴走露天路，刚好遇到雨停。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎样评价这两个选择？",
+          "options": [
+            {
+              "label": "回到出发前，比较可用信息，再记录突然变化。",
+              "feedback": "能把决策和运气分开讨论。"
+            },
+            {
+              "label": "谁没淋湿，谁当时就一定更会选择。",
+              "feedback": "用事后才知道的信息代替了当时的条件。"
+            }
+          ],
+          "followup": "风向是新发现。下次可以同时看看横吹的雨。"
+        },
+        "transfer": {
+          "story": "你为室外演出带了备份纸谱，没下雨，也没停电。",
+          "prompt": "备份白带了吗？",
+          "options": [
+            {
+              "label": "用不上仍可能是合理准备，要看带它的麻烦和原先的风险。",
+              "feedback": "一次顺利不等于未来每次顺利。"
+            },
+            {
+              "label": "没有用到就证明当初判断错。",
+              "feedback": "只看结果忽略了预先能知道什么。"
+            }
+          ]
+        },
+        "reflection": "分别说一件你在决定前和决定后才知道的事。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "switch-the-puzzle-plan",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0058",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "拼错了二十分钟，还要沿着旧办法拼吗？",
+        "hook": "小禾拼拼图二十分钟，发现一直把两个相似的蓝块混在一起。",
+        "story": "小禾拼拼图二十分钟，发现一直把两个相似的蓝块混在一起。若继续用旧办法，剩下半小时也可能卡住。另一个分颜色和形状的办法可以现在开始。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎样比较接下来两种办法？",
+          "options": [
+            {
+              "label": "因为花了二十分钟，必须用旧方法到底。",
+              "feedback": "再投入要看未来效果，不能让过去单独决定。"
+            },
+            {
+              "label": "问哪种从现在起更可能解决卡住的问题。",
+              "feedback": "前二十分钟收不回来，但可以用来发现蓝块的区别。"
+            }
+          ],
+          "followup": "给新法一个短时间试拼，根据结果再定。"
+        },
+        "transfer": {
+          "story": "纸船底漏水，补好需要五分钟，重做要十五分钟。",
+          "prompt": "应比较什么？",
+          "options": [
+            {
+              "label": "只能重做，停用旧法才算懂取舍。",
+              "feedback": "能否修好才是决定理由的一部分。"
+            },
+            {
+              "label": "看两种办法从现在起各要多久、是否能修好。",
+              "feedback": "修补可能合理，已经用掉的纸不能单独决定。"
+            }
+          ]
+        },
+        "reflection": "找一件自己做了一半的事，说说继续和换方法各需什么。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "leave-room-for-the-bus",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0059",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "车程二十分钟，为什么要提前出门？",
+        "hook": "车程二十分钟，为什么要提前出门？",
+        "story": "活动十点开始。顺利时坐车二十分钟，最近有两次等车要多六分钟。到了还需要找房间。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "哪种计划为故事里的延误留了空间？",
+          "options": [
+            {
+              "label": "九点半前出门，并记一下房间号。",
+              "feedback": "比二十分钟早十分钟，能缓冲等车，也减少找房时间。"
+            },
+            {
+              "label": "九点四十准时出发。",
+              "feedback": "这只够顺利那次的车程。"
+            }
+          ],
+          "followup": "合适的余量可以从几次记录中估计。"
+        },
+        "transfer": {
+          "story": "你要做六张贺卡，纸有七张。",
+          "prompt": "多出来的一张有什么用？",
+          "options": [
+            {
+              "label": "遇到一张画坏时可以补用。",
+              "feedback": "预留一张降低单次失误的影响。"
+            },
+            {
+              "label": "拿走多的纸没有差别。",
+              "feedback": "顺利时没差别，有失误时就不同。"
+            }
+          ]
+        },
+        "reflection": "给一个你今天的计划添上合适的余量，说出你防的是什么。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "try-in-pencil-first",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0060",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "先画铅笔线还是直接用记号笔？",
+        "hook": "小帆要把三张纸拼成长图，没定好标题位置。",
+        "story": "小帆要把三张纸拼成长图，没定好标题位置。铅笔线可以擦，记号笔渗透以后很难除掉。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "想比较两个位置，先做什么？",
+          "options": [
+            {
+              "label": "用铅笔或便签试两处。",
+              "feedback": "可以挪动，也能看整张图是否顺眼。"
+            },
+            {
+              "label": "两个位置都直接用记号笔写，再选其中一个。",
+              "feedback": "落笔后难恢复，失去试验的好处。"
+            }
+          ],
+          "followup": "想一想哪一步开始变得不容易改。"
+        },
+        "transfer": {
+          "story": "小作文可能要公开，你正想把同学全名写进去。",
+          "prompt": "怎样先试？",
+          "options": [
+            {
+              "label": "先发出去再问行不行。",
+              "feedback": "别人可能已看到或转发。"
+            },
+            {
+              "label": "先用虚构名字写草稿，再请老师帮确认可以公开什么。",
+              "feedback": "草稿可改，公开的私人信息收回困难。"
+            }
+          ]
+        },
+        "reflection": "给一个计划画条线，标出最后一个还容易反悔的步骤。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "twenty-minutes-today",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0061",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "今天的二十分钟能留到明天用吗？",
+        "hook": "今天的二十分钟能留到明天用吗？",
+        "story": "晚饭前有二十分钟。订正作业的截止时间在今晚，搭积木明天也可以接着做。两个都要二十分钟。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "两项都想完成，今天先怎么排？",
+          "options": [
+            {
+              "label": "把这二十分钟留着明天再加到钟表上。",
+              "feedback": "今天和明天各有自己的时间。"
+            },
+            {
+              "label": "先安排今晚到期的订正，给积木约一个明天时段。",
+              "feedback": "两项都留在计划里，同时照顾截止。"
+            }
+          ],
+          "followup": "把事情写进具体时段，比只写待办更容易发现冲突。"
+        },
+        "transfer": {
+          "story": "手工包要在明早带到学校，视频周末仍然能看。",
+          "prompt": "现在怎么选？",
+          "options": [
+            {
+              "label": "先确认材料放入书包，再看还有多少空闲。",
+              "feedback": "避免错过明早的时点，空闲也可用于休息。"
+            },
+            {
+              "label": "只做最先看到的事。",
+              "feedback": "看到的先后不等于时间要求。"
+            }
+          ]
+        },
+        "reflection": "用两个小格表示今天和明天各一件能放进去的事。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "ten-squares-of-practice",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0062",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "每次只练两个动作，能练成什么？",
+        "hook": "怎样判断一周有没有积累？",
+        "story": "雨伞想学跳绳，从连续两个开始。她每天用三分钟练习，把每次站稳、甩绳、过绳的进步记在纸上。今天只比昨天多连续一下。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "real-life-practice",
+          "prompt": "选一个一周小练习，先记录起点。",
+          "options": [
+            {
+              "label": "折纸记号",
+              "change": "每天只花几分钟练同一段折纸。第一天和一周后尽量用相似的纸。",
+              "record": "比较能独立记住哪几步，也记哪天休息。"
+            },
+            {
+              "label": "记忆小卡",
+              "change": "挑自己想练的三个词，每天回想其中两个。",
+              "record": "一周后遮住答案，写下还记得哪些。"
+            }
+          ],
+          "safety": "按自己舒服的速度练，可以暂停，不必为了打卡继续。"
+        },
+        "transfer": {
+          "story": "每天记一个英文词，一周后有些忘了。",
+          "prompt": "下周怎么办？",
+          "options": [
+            {
+              "label": "把登记数量写大，觉得已经积累。",
+              "feedback": "记号应对应能回想和使用的结果。"
+            },
+            {
+              "label": "复习旧词、练使用，再添加一点新词。",
+              "feedback": "留在记忆里的变化才是进步，记过不等于记住。"
+            }
+          ]
+        },
+        "reflection": "说一项你想拆成十次小练习的本领。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "two-stickers-or-one-kit",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0063",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "想现在买贴纸，也想下周买材料包，怎么办？",
+        "hook": "你有六枚练习筹码，本周可以花掉换贴纸，再努力一周可能攒到做反光风筝所需的十枚。",
+        "story": "你有六枚练习筹码，本周可以花掉换贴纸，再努力一周可能攒到做反光风筝所需的十枚。规则事先说明，可以自愿决定。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "你准备和自己定什么条件？",
+          "options": [
+            {
+              "label": "先选更想要的目标，确认下周是否有机会，再把差的筹码写下来。",
+              "feedback": "等待和达成条件都看得见。"
+            },
+            {
+              "label": "听别人说等待一定好，不问等什么。",
+              "feedback": "目标不清就难判断等待是否值得。"
+            }
+          ],
+          "followup": "可以计划花一小部分，也可以全攒，前提是重新算一算。"
+        },
+        "transfer": {
+          "story": "晚上想继续玩十五分钟，明早想精神好地参赛。",
+          "prompt": "如何给明早的目标留机会？",
+          "options": [
+            {
+              "label": "先商量合适的收尾时间，然后停下来休息。",
+              "feedback": "照顾喜欢玩的感受，也保留睡眠时间。"
+            },
+            {
+              "label": "比赛重要，以后所有玩耍都应取消。",
+              "feedback": "一次取舍不能推成永远的禁令。"
+            }
+          ]
+        },
+        "reflection": "挑一个自己真心想等的目标，给等待写一个复查时间。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "put-the-shoes-by-the-door",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0065",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "鞋放到门口，会更容易记得晨练吗？",
+        "hook": "想知道鞋的位置有没有帮忙，怎样试？",
+        "story": "青禾常想晨练，醒后先找鞋，找不到便开始做别的事。她试着前一晚把鞋和水放在门旁。星期四也有人约她一起走。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "real-life-practice",
+          "prompt": "只改一个提示，再看看开始这件事是否容易。",
+          "options": [
+            {
+              "label": "移动书签",
+              "change": "把书签放在读书位置可见处，每天其余阅读安排尽量相近。",
+              "record": "用记号记录有没有较快开始，天气或作息变动可另记。"
+            },
+            {
+              "label": "准备一支笔",
+              "change": "把练习本放原处，只把笔放手边。",
+              "record": "隔天比较开始前找东西的次数。"
+            }
+          ],
+          "safety": "只调整自己的物品，避免影响共用通道。"
+        },
+        "transfer": {
+          "story": "坐在书桌旁，玩具比铅笔还容易拿到。",
+          "prompt": "可以试试什么？",
+          "options": [
+            {
+              "label": "把需要用的铅笔放手边，玩具等结束后再取。",
+              "feedback": "改变眼前的方便程度。"
+            },
+            {
+              "label": "骂自己没自制力。",
+              "feedback": "责备没有改变开始书写的条件。"
+            }
+          ]
+        },
+        "reflection": "调整一个桌面物品的位置，明天观察是否更容易开始。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "a-path-through-the-block-town",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0066",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "先把桥搭在哪里，会影响后面吗？",
+        "hook": "先把桥搭在哪里，会影响后面吗？",
+        "story": "地毯上用积木搭镇。最早的桥接到左岸，后来的路和房子都沿着左岸铺开。现在想把最大的市场放右岸。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎样比较是否改路？",
+          "options": [
+            {
+              "label": "画出加桥与搬桥两种办法，看要挪哪些房子和路。",
+              "feedback": "能看见早先安排如何影响今天的成本。"
+            },
+            {
+              "label": "既然以前搭在左边，只有左边永远对。",
+              "feedback": "过去说明建设顺序，不能决定未来目标。"
+            }
+          ],
+          "followup": "找一个积木少、便于改变的步骤先试。"
+        },
+        "transfer": {
+          "story": "你以第一种指法练会一小段曲子，却发现接第二段有点难。",
+          "prompt": "可以考虑什么？",
+          "options": [
+            {
+              "label": "以前练过，就永远只能这样弹。",
+              "feedback": "改法需要练习，但不是不可能。"
+            },
+            {
+              "label": "试试改单个接点或练另一版，再比较需要练多久。",
+              "feedback": "旧经验仍有用，新路径也有可能。"
+            }
+          ]
+        },
+        "reflection": "说一件开始时好改、做多了就要花更多时间调整的事。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "more-than-a-score",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0067",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "考卷少了五分，我就少了什么吗？",
+        "hook": "数学测验发下来，小沫没拿到自己想要的分。",
+        "story": "数学测验发下来，小沫没拿到自己想要的分。后来，同桌向她请教折纸，她还能认真教三步。她也发现那道错题是没看清单位。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "怎样对待这份成绩？",
+          "options": [
+            {
+              "label": "这次少五分，就说以后所有事情都不行。",
+              "feedback": "一次结果不能支持这样的结论。"
+            },
+            {
+              "label": "看看哪题要重新练，也写下一件你愿意继续做的事。",
+              "feedback": "把可改的表现和对自己的整体评价区分开。"
+            }
+          ],
+          "followup": "找一个确实能帮助下次的具体反馈。"
+        },
+        "transfer": {
+          "story": "跑步比赛得了最后一名，有人帮受伤同伴叫来老师。",
+          "prompt": "名次告诉我们什么？",
+          "options": [
+            {
+              "label": "名次讲比赛结果，叫老师是另一件值得描述的行动。",
+              "feedback": "同一个人可以用许多具体事实来认识。"
+            },
+            {
+              "label": "最后一名的人不能算有贡献。",
+              "feedback": "名次不评估帮助行为。"
+            }
+          ]
+        },
+        "reflection": "写两句话，一句说想练习的事，一句说你已经能做的事。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "check-the-shortcut-yourself",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0068",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "最会算的同学说有捷径，我该直接记下吗？",
+        "hook": "同学教你把任意两个两位数相加时「把个位相加写在后面」。",
+        "story": "同学教你把任意两个两位数相加时「把个位相加写在后面」。对十二和十三算成二十五刚好成立。你想知道有没有别的情况。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "information-detective",
+          "prompt": "哪一组更能检验捷径的范围？",
+          "options": [
+            {
+              "label": "十八加十七。",
+              "feedback": "个位和超过九，正好挑战原先方法。"
+            },
+            {
+              "label": "二十二加二十三。",
+              "feedback": "它仍没有进位，没碰到可能出错的条件。"
+            }
+          ],
+          "clue": "同桌核对后说他的办法原本只想用于不进位题。",
+          "nextCheck": "写下这个条件，再检查有进位和无进位的各一个例子。"
+        },
+        "transfer": {
+          "story": "纸模型说明书说任何纸都能立起来。你试过厚卡纸。",
+          "prompt": "接下来试哪种？",
+          "options": [
+            {
+              "label": "换一张同样厚的卡纸。",
+              "feedback": "还没有测试疑问里的条件。"
+            },
+            {
+              "label": "试一张薄纸，并尽量保留折法一样。",
+              "feedback": "不同厚度能检验「任何纸」是否成立。"
+            }
+          ]
+        },
+        "reflection": "从别人教的一个方法里找一条需要写出来的适用条件。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "anger-and-the-next-move",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0069",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "我生气了，下一步一定要推回去吗？",
+        "hook": "我生气了，下一步一定要推回去吗？",
+        "story": "搭好的小塔被人碰倒。你一下很生气，发现手想伸出去推他。老师就在附近，旁边有空位可以先退一步。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "哪个动作能保留说清楚的机会？",
+          "options": [
+            {
+              "label": "先退一步，告诉老师我很生气，想问塔怎么倒了。",
+              "feedback": "把身体停下来，让别人知道发生了什么。"
+            },
+            {
+              "label": "立刻把他的小塔也推倒。",
+              "feedback": "这增加受伤和误会的机会。"
+            }
+          ],
+          "followup": "等能说话时用「我看到……我想……」说一次。"
+        },
+        "transfer": {
+          "story": "排队时有人撞到你的书，书掉了。",
+          "prompt": "怎样回应？",
+          "options": [
+            {
+              "label": "先把书捡到安全处，再问是怎么撞到的。",
+              "feedback": "照顾感受、物品和事实，可以同时做。"
+            },
+            {
+              "label": "因为不舒服，所以一定要用同样动作还回去。",
+              "feedback": "感受到不舒服，仍然可以选安全的回应。"
+            }
+          ]
+        },
+        "reflection": "想一句你紧张或生气时能先说出来的话。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "work-with-the-wind",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0070",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "风太大，我能改变哪件事？",
+        "hook": "风太大，我能改变哪件事？",
+        "story": "纸风车活动遇到大风。你不能定风速，但可以改选室内电扇、找有挡风墙的地方，或询问老师能不能改时间。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "此时最直接可以做哪件？",
+          "options": [
+            {
+              "label": "在一张纸上写明必须让风停止。",
+              "feedback": "愿望不会改变天气。"
+            },
+            {
+              "label": "确认教室是否能做小风车试转，和老师确认办法。",
+              "feedback": "行动会受到条件影响，却能马上问和准备。"
+            }
+          ],
+          "followup": "留出一个需要与伙伴商量的选项。"
+        },
+        "transfer": {
+          "story": "同学还没有回复小组约的时间。",
+          "prompt": "你能做什么？",
+          "options": [
+            {
+              "label": "一直猜他什么时候回复。",
+              "feedback": "猜测本身没有推动工作。"
+            },
+            {
+              "label": "发一次清楚的确认消息，同时准备自己能先做的事。",
+              "feedback": "你可以沟通，回复什么时候到由对方和条件决定。"
+            }
+          ]
+        },
+        "reflection": "找一件烦恼，写下其中一件你明天能做的小事。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "choose-the-club-day",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0071",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "我可以自己选，也要自己记得什么？",
+        "hook": "小楷可以选周三做陶艺，或周五下棋。",
+        "story": "小楷可以选周三做陶艺，或周五下棋。选陶艺就要周四前把围裙洗好归还，也会错过这周和哥哥一起下棋。两个活动都有下一次。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "scenario-choice",
+          "prompt": "如果选陶艺，还要安排哪两件？",
+          "options": [
+            {
+              "label": "记下围裙归还，并和哥哥商量另一个下棋时间。",
+              "feedback": "行动照顾到了资源和另一个人。"
+            },
+            {
+              "label": "只要活动是自己选的，归还不用再管。",
+              "feedback": "选择带来事先知道的约定。"
+            }
+          ],
+          "followup": "先说最看重的好处，再说自己愿意处理的结果。"
+        },
+        "transfer": {
+          "story": "你决定借一本大书带回家，书包可能装不下。",
+          "prompt": "借之前可以怎么做？",
+          "options": [
+            {
+              "label": "量一下书包或问能否隔日借，归还方法也先确认。",
+              "feedback": "把能预测的后果纳入选择。"
+            },
+            {
+              "label": "只听别人决定，从此自己不用问条件。",
+              "feedback": "他人建议有用，实际安排还要由你看清。"
+            }
+          ]
+        },
+        "reflection": "讲一件你自己决定过的小事，以及怎样负责地收尾。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "id": "what-makes-a-good-week",
+        "contentVersion": "1.0.0",
+        "engineVersion": "1.0.0",
+        "conceptId": "WC-0072",
+        "status": "trial",
+        "ages": [
+          8,
+          10
+        ],
+        "title": "怎样的一周，会让你觉得值得？",
+        "hook": "怎样找出你看重什么？",
+        "story": "周末有三件小事。小海可以做一张想画的动物图，陪外公走一段路，或参赛争取奖牌。他只有半天，却觉得三件事都有理由。",
+        "art": "notebook",
+        "interaction": {
+          "engine": "real-life-practice",
+          "prompt": "挑一个让你想做的小行动，再回头看看原因。",
+          "options": [
+            {
+              "label": "一起做一件喜欢的事",
+              "change": "和愿意参加的家人一起画一小张图或玩一局棋。",
+              "record": "做完后各说一个最想留下的片段。"
+            },
+            {
+              "label": "给自己留安静的一小段时间",
+              "change": "看一本喜欢的书、写几行，或到安全的地方散步。",
+              "record": "想想最值得的是发现、陪伴、休息，还是别的理由。"
+            }
+          ],
+          "safety": "可选、可暂停。参与者可以有不同答案。"
+        },
+        "transfer": {
+          "story": "小柯发现自己很喜欢把麻烦的拼法讲给妹妹听，虽然从未获奖。",
+          "prompt": "这可以说明什么？",
+          "options": [
+            {
+              "label": "没有奖就没有任何意义。",
+              "feedback": "奖牌只能告诉我们某一种结果。"
+            },
+            {
+              "label": "帮助别人理解也可能是她珍惜的事。",
+              "feedback": "意义可以来自自己理解的价值和关系。"
+            }
+          ]
+        },
+        "reflection": "把「我觉得值得，因为……」说给愿意听的人，也听听他的答案。",
+        "blocks": [
+          "story",
+          "activity",
+          "idea",
+          "transfer",
+          "reflection"
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "WC-0002",
+        "to": "WC-0009",
+        "type": "related"
+      },
+      {
+        "from": "WC-0020",
+        "to": "WC-0046",
+        "type": "applies-to"
+      },
+      {
+        "from": "WC-0051",
+        "to": "WC-0064",
+        "type": "related"
+      },
+      {
+        "from": "WC-0013",
+        "to": "WC-0064",
+        "type": "prerequisite"
+      },
+      {
+        "from": "WC-0032",
+        "to": "WC-0046",
+        "type": "contrasts"
+      }
+    ],
+    "redirects": []
+  }
+}

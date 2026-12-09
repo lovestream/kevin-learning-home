@@ -40,6 +40,12 @@ function readableAnswer(task: PublicTask, answer: Answer) {
       .join("；");
   return `${answer.value ?? ""}${task.unit ?? ""}`;
 }
+const resultLabels = {
+  correct: "已核对正确",
+  incorrect: "待订正",
+  pendingReview: "待家长核对",
+  invalidInput: "待补充",
+} as const;
 const empty = (): Attempt => ({ answer: {}, checks: [false, false, false] });
 function AnswerInput({
   task,
@@ -243,10 +249,37 @@ export default function Practice({
   const tasks = lesson.taskSets[group],
     task = tasks[index],
     attempt = task ? (attempts[task.id] ?? empty()) : empty();
+  const source =
+    apiPrefix === "/preview-api/v1/practice" ? "primary" : "library";
+  const past = new Map(
+    pageLearning.attempts
+      .filter(
+        (row) =>
+          row.lessonId === lessonId &&
+          row.source === source &&
+          row.group === group,
+      )
+      .map((row) => [row.taskId, row]),
+  );
+  const previous = task ? past.get(task.id) : undefined;
+  const statuses = tasks.map(
+    (item) => attempts[item.id]?.result?.status ?? past.get(item.id)?.status,
+  );
+  const checkedCount = statuses.filter(
+    (status) => status && status !== "invalidInput",
+  ).length;
+  const corrections = statuses.filter(
+    (status) => status === "incorrect",
+  ).length;
+  const nextCorrection = statuses.findIndex(
+    (status, i) => i !== index && status === "incorrect",
+  );
+  const navigationDisabled = busy || externalBusy;
   function update(a: Attempt) {
     if (task) setAttempts((prev) => ({ ...prev, [task.id]: a }));
   }
   function navigate(g: typeof group, n: number) {
+    if (navigationDisabled) return;
     pending.current?.abort();
     generation.current++;
     setBusy(false);
@@ -305,8 +338,7 @@ export default function Practice({
           answerText: readableAnswer(task, attempt.answer),
           status: result.status,
           message: result.message,
-          source:
-            apiPrefix === "/preview-api/v1/practice" ? "primary" : "library",
+          source,
         });
       }
     } catch {
@@ -321,13 +353,21 @@ export default function Practice({
       <p className="practice-notice">
         {withdrawn
           ? "撤去教具五题 · 先留首答再自查，解释由家长核对"
-          : "本页临时作答，刷新清空 · 不记成绩或积分"}
+          : journey.durable
+            ? "作答保存在家庭档案。符合条件的首答会计入成长积分。"
+            : "本页临时作答，刷新清空 · 不记成绩或积分"}
       </p>
+      {journey.points > 0 && (
+        <p role="status">
+          获得 {journey.points} 成长积分。 <a href="/growth">去成长家园</a>
+        </p>
+      )}
       <nav aria-label="五组练习" className="practice-groups">
         {groupsShown.map((g) => (
           <button
             key={g}
             data-practice-group={g}
+            disabled={navigationDisabled}
             aria-pressed={g === group}
             onClick={() => navigate(g, 0)}
           >
@@ -342,15 +382,48 @@ export default function Practice({
           <h3 ref={heading} tabIndex={-1}>
             {groupNames[group]} · 第 {index + 1} / {tasks.length} 题
           </h3>
+          <div className="practice-group-overview">
+            <p>
+              已核对 {checkedCount} / {tasks.length} 题
+              {corrections > 0 && <> · {corrections} 题待订正</>}
+            </p>
+            {nextCorrection >= 0 && (
+              <button
+                type="button"
+                disabled={navigationDisabled}
+                onClick={() => navigate(group, nextCorrection)}
+              >
+                跳到待订正题
+              </button>
+            )}
+          </div>
           <nav aria-label="本组题目" className="practice-numbers">
             {tasks.map((t, i) => (
               <button
                 key={t.id}
                 data-practice-task={t.id}
+                data-task-result={statuses[i]}
+                aria-label={
+                  `第 ${i + 1} 题` +
+                  (statuses[i] ? " · " + resultLabels[statuses[i]] : "")
+                }
+                disabled={navigationDisabled}
                 aria-current={i === index ? "step" : undefined}
                 onClick={() => navigate(group, i)}
               >
                 {i + 1}
+                {statuses[i] === "correct" && (
+                  <span aria-hidden="true"> ✓</span>
+                )}
+                {statuses[i] === "incorrect" && (
+                  <span aria-hidden="true"> !</span>
+                )}
+                {statuses[i] === "pendingReview" && (
+                  <span aria-hidden="true"> …</span>
+                )}
+                {statuses[i] === "invalidInput" && (
+                  <span aria-hidden="true"> ?</span>
+                )}
               </button>
             ))}
           </nav>
@@ -371,6 +444,16 @@ export default function Practice({
                 task.diagram?.type === "joined-perimeters") && (
                 <InverseTaskFigure diagram={task.diagram} />
               )}
+            {previous && !attempt.first && (
+              <details className="practice-past">
+                <summary>回看上次怎么答</summary>
+                <p>最初的答案：{previous.firstText}</p>
+                {previous.answerText !== previous.firstText && (
+                  <p>最近提交的答案：{previous.answerText}</p>
+                )}
+                <p>{previous.message}</p>
+              </details>
+            )}
             <fieldset
               disabled={busy || externalBusy || finalized}
               className="practice-answer"
@@ -427,7 +510,11 @@ export default function Practice({
             ) : (
               <section className="practice-self-check">
                 <h4>先当一次自己的小老师</h4>
-                <p>首答仅在本页保留。可以修改上面的答案，再提交终答。</p>
+                <p>
+                  {journey.durable
+                    ? "首答已存入家庭档案，可以修改答案再提交。"
+                    : "首答仅在本页保留。可以修改上面的答案，再提交终答。"}
+                </p>
                 <details>
                   <summary>看看我的独立首答</summary>
                   <p>{readableAnswer(task, attempt.first)}</p>
@@ -546,13 +633,13 @@ export default function Practice({
                 重做本题
               </button>
               <button
-                disabled={index === 0}
+                disabled={navigationDisabled || index === 0}
                 onClick={() => navigate(group, index - 1)}
               >
                 上一题
               </button>
               <button
-                disabled={index === tasks.length - 1}
+                disabled={navigationDisabled || index === tasks.length - 1}
                 onClick={() => navigate(group, index + 1)}
               >
                 下一题

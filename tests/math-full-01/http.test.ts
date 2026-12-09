@@ -81,6 +81,10 @@ test("preview requires explicit enable; 70 real anonymous GETs have no cookies o
     assert(csp.includes("script-src 'self'") && !csp.includes("unsafe-"));
     assert.equal(page.headers.get("x-frame-options"), "DENY");
     assert.equal(page.headers.get("access-control-allow-origin"), null);
+    assert.deepEqual(await (await fetch(origin + "/pet-media/index.json")).json(), {
+      available: false,
+    });
+    assert.equal((await fetch(origin + "/pet-media/dongdong.png")).status, 404);
     assert.deepEqual(await (await fetch(origin + "/health/ready")).json(), {
       status: "content-only-ready",
       lessons: 70,
