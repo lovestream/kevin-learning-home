@@ -61,6 +61,15 @@ export type EnglishCatalog = {
   mediaCount: number;
   reviewPersistence: false;
 };
+export type EnglishSearchHit = {
+  id: string;
+  word: string;
+  meaning: string;
+  bankId: string;
+  bankTitle: string;
+  groupId: string;
+  book: number | null;
+};
 export type EnglishBundle = {
   schemaVersion: 1;
   notices?: string;

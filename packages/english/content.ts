@@ -7,14 +7,19 @@ import {
   type EnglishBundle,
   type EnglishCard,
   type EnglishCatalog,
+  type EnglishGroup,
+  type EnglishSearchHit,
 } from "./contract.ts";
 export const englishHash = (x: Buffer | string) =>
   createHash("sha256").update(x).digest("hex");
+const searchText = (text: string) =>
+  text.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
 export class EnglishContent {
   readonly bundle: EnglishBundle;
   readonly cards: Map<string, EnglishCard>;
   readonly catalog: EnglishCatalog;
   readonly directory: string;
+  private readonly groupsByWord = new Map<string, EnglishGroup>();
   constructor(directory: string) {
     this.directory = resolve(directory);
     const bytes = readFileSync(join(directory, "bundle.json")),
@@ -45,6 +50,9 @@ export class EnglishContent {
       b.groups.some((g) => g.wordIds.some((id) => !this.cards.has(id)))
     )
       throw Error("ENGLISH_MEMBERSHIP_INVALID");
+    for (const group of b.groups)
+      for (const id of group.wordIds)
+        if (!this.groupsByWord.has(id)) this.groupsByWord.set(id, group);
     for (const [url, m] of Object.entries(b.media))
       if (
         url !== "/preview-api/v1/english/media/" + m.sha256 + ".webp" ||
@@ -84,6 +92,47 @@ export class EnglishContent {
       reviewPersistence: false,
     };
   }
+  search(query: string): EnglishSearchHit[] {
+    const term = searchText(query);
+    if (!term || term.length > 100) return [];
+    const looksChinese = /\p{Script=Han}/u.test(term);
+    const exactOnly = term.length === 1 && !looksChinese;
+    const exact: EnglishCard[] = [];
+    const starts: EnglishCard[] = [];
+    const meanings: EnglishCard[] = [];
+    const phraseWords = new RegExp("[^a-z0-9 ]+", "g");
+    for (const card of this.cards.values()) {
+      if (!this.groupsByWord.has(card.id)) continue;
+      const headword = searchText(card.word);
+      if (headword === term) exact.push(card);
+      else if (exactOnly) continue;
+      else if (
+        headword.startsWith(term) ||
+        headword.replace(phraseWords, " ").split(" ").includes(term)
+      )
+        starts.push(card);
+      else if (
+        /\p{Script=Han}/u.test(term) &&
+        searchText(card.zh).includes(term)
+      )
+        meanings.push(card);
+    }
+    const titles = new Map(
+      this.catalog.banks.map(({ id, title }) => [id, title]),
+    );
+    return [...exact, ...starts, ...meanings].slice(0, 8).map((card) => {
+      const group = this.groupsByWord.get(card.id)!;
+      return {
+        id: card.id,
+        word: card.word,
+        meaning: card.zh || card.en,
+        bankId: group.bankId,
+        bankTitle: titles.get(group.bankId) ?? group.bankId,
+        groupId: group.id,
+        book: group.book,
+      };
+    });
+  }
   sprint(bankId: string) {
     return sprintBatches([...this.cards.values()], bankId).map(
       ({ wordIds, ...x }, i) => ({ ...x, day: i + 1, count: wordIds.length }),
@@ -112,7 +161,7 @@ export class EnglishContent {
       imageStatus: c.imageStatus,
       attribution: c.attribution,
       contentVersion: c.contentVersion,
-      groupId: this.bundle.groups.find((g) => g.wordIds.includes(c.id))!.id,
+      groupId: this.groupsByWord.get(c.id)!.id,
     };
   }
   group(id: string) {

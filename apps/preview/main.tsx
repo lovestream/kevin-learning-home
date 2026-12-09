@@ -434,6 +434,21 @@ function Lesson({
 }
 function App() {
   const [route, setRoute] = useState(location.href);
+  const [familyMode, setFamilyMode] = useState<boolean | null>(null);
+  useEffect(() => {
+    const request = new AbortController();
+    void fetch("/preview-api/v1/family-mode", {
+      credentials: "omit",
+      signal: request.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((status) => {
+        if (!request.signal.aborted && typeof status?.family === "boolean")
+          setFamilyMode(status.family);
+      })
+      .catch(() => {});
+    return () => request.abort();
+  }, []);
   useEffect(() => {
     const update = () => {
       setRoute(location.href);
@@ -544,7 +559,7 @@ function App() {
     };
   }, [requested]);
   return (
-    <DesignShell>
+    <DesignShell recordMode={familyMode ? "family-content" : "preview"}>
       <main id="main-content" className="reading-area" tabIndex={-1}>
         {learningMap &&
           location.pathname !== "/" &&
@@ -575,7 +590,11 @@ function App() {
           <p role="status">正在摆好课堂…</p>
         ) : location.pathname === "/" ? (
           <Suspense fallback={<p role="status">正在打开家园…</p>}>
-            <HomePage catalog={catalog} map={learningMap} />
+            <HomePage
+              catalog={catalog}
+              map={learningMap}
+              familyMode={familyMode}
+            />
           </Suspense>
         ) : location.pathname === "/explore" ||
           location.pathname.startsWith("/explore/") ? (

@@ -382,6 +382,11 @@ export async function startPreview({
           send(200, JSON.stringify(english.catalog));
           return;
         }
+        if (pathname === "/preview-api/v1/english/search") {
+          const term = new URL(req.url!, "http://localhost").searchParams.get("q") ?? "";
+          send(200, JSON.stringify(english.search(term)));
+          return;
+        }
         if (pathname === "/preview-api/v1/english/sprint") {
           send(
             200,

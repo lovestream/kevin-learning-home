@@ -256,7 +256,7 @@ export default function DesignShell({
   recordMode = "preview",
 }: {
   children: ReactNode;
-  recordMode?: "preview" | "synthetic-private" | "private";
+  recordMode?: "preview" | "family-content" | "synthetic-private" | "private";
 }) {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [search, setSearch] = useState(location.search);
@@ -351,7 +351,9 @@ export default function DesignShell({
         ) : english ? (
           <EnglishNavigation
             search={search}
-            persistent={recordMode !== "preview"}
+            persistent={
+              recordMode === "private" || recordMode === "synthetic-private"
+            }
           />
         ) : explore ? (
           <nav className="pathways" aria-label="探索路径">
@@ -442,7 +444,9 @@ export default function DesignShell({
               ? "免登录体验"
               : recordMode === "synthetic-private"
                 ? "合成隔离测试"
-                : "家庭学习"}
+                : recordMode === "family-content"
+                  ? "家庭学习入口"
+                  : "家庭学习"}
           </span>
         </header>
         <aside
@@ -496,7 +500,9 @@ export default function DesignShell({
               <p className="panel-label">英语学习</p>
               <EnglishNavigation
                 search={search}
-                persistent={recordMode !== "preview"}
+                persistent={
+                  recordMode === "private" || recordMode === "synthetic-private"
+                }
               />
             </>
           ) : (
@@ -517,12 +523,16 @@ export default function DesignShell({
                 ? "本页体验与学习记录"
                 : recordMode === "synthetic-private"
                   ? "仅合成资料：探索项目会保存，原站数据不接入"
-                  : "探索项目保存在家园，不发送给外部 AI"}
+                  : recordMode === "family-content"
+                    ? "家庭设备授权与存档"
+                    : "探索项目保存在家园，不发送给外部 AI"}
             </summary>
             <p>
               {recordMode === "preview"
                 ? "无需孩子账号。课堂实验和本页手记会在刷新时清空。已授权的家庭档案设备会在练习区标明保存方式；解释可和家长一起核对。"
-                : "孩子使用家长授权过的设备自动进入；家长查看时才登录，不设孩子密码或第二个 PIN。保存失败会保留输入并提示重试；图片和语音不会发送给外部 AI。"}
+                : recordMode === "family-content"
+                  ? "孩子使用家长授权过的设备可以保存作答和学习记录。各练习页面会标明本次是否保存。"
+                  : "孩子使用家长授权过的设备自动进入；家长查看时才登录，不设孩子密码或第二个 PIN。保存失败会保留输入并提示重试；图片和语音不会发送给外部 AI。"}
             </p>
           </details>
         )}
@@ -533,7 +543,18 @@ export default function DesignShell({
           <details>
             <summary>关于本次体验</summary>
             <p>
-              原数学与英语网站继续独立运行。此入口不记录真实成绩、积分或宠物状态。
+              {recordMode === "preview"
+                ? "这里是免登录体验，练习和宠物互动只保留在本次页面。"
+                : recordMode === "synthetic-private"
+                  ? "当前使用合成资料验证家庭档案和成长积分。"
+                  : "家长可以管理设备授权、备份和成长积分。"}
+              {(recordMode === "private" ||
+                recordMode === "family-content") && (
+                <>
+                  {" "}
+                  <a href="/parent">打开家长中心</a>
+                </>
+              )}
             </p>
           </details>
         </footer>

@@ -52,7 +52,7 @@ function App() {
     const verify=async()=>{try{const r=await fetch("/private-api/v1/access/"+(route.startsWith("/parent")?"parent":"child"),{credentials:"same-origin",cache:"no-store"});if(!r.ok&&active)denied();}catch{if(active)denied();}};
     const timer=setInterval(()=>void verify(),5000);return()=>{active=false;clearInterval(timer);};
   },[!!child,!!parent,route.startsWith("/parent"),denied]);
-  const mode=(child??parent)?.synthetic===false?"private":"synthetic-private";
+  const mode=!(child??parent)?"family-content":(child??parent)?.synthetic?"synthetic-private":"private";
   if(location.pathname==="/growth") return <DesignShell recordMode={mode}>
     <main id="main-content" className="reading-area" tabIndex={-1}>
       <Suspense fallback={<p role="status">正在打开蛋仔家园…</p>}>

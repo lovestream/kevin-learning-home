@@ -48,6 +48,21 @@ try {
   await page.goto(ORIGIN);
   await expect(page.locator("[data-home-page]")).toBeVisible();
   await page.screenshot({ path: out + "/home-1440.png", fullPage: true });
+  const firstCoreGroup = content.bundle.groups.find(
+    ({ bankId }) => bankId === "core2000",
+  );
+  const sampleWord = content.card(firstCoreGroup.wordIds[0]);
+  await page
+    .getByRole("searchbox", { name: "在家园找一找" })
+    .fill(sampleWord.word);
+  const wordLink = page
+    .locator(".home-results a")
+    .filter({
+      has: page.locator("b").getByText(sampleWord.word, { exact: true }),
+    })
+    .first();
+  await wordLink.click();
+  await expect(page.locator("[data-word-card] h2")).toHaveText(sampleWord.word);
   await page.goto(ORIGIN + "/subjects/math/lessons/G3-U01-B01");
   const article = page.locator('[data-lesson-id="G3-U01-B01"]');
   await expect(article).toBeVisible();

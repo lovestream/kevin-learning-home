@@ -27,6 +27,11 @@ try {
   for(const width of [360,390,768,1280,1440]) {
     const context=await browser.newContext({viewport:{width,height:960},reducedMotion:"reduce"}),page=await context.newPage();page.setDefaultTimeout(12000);
     page.on("pageerror",e=>errors.push(e.message));const external=[];page.on("request",r=>{if(new URL(r.url()).origin!==app.origin)external.push(r.url());});
+    if(width===1440){
+      await page.goto(app.origin+"/");
+      await expect(page.locator(".experience-chip")).toHaveText("家庭学习入口");
+      await expect(page.locator(".home-preview-note")).toContainText("设备经家长授权后可保存学习记录");
+    }
     await page.goto(app.origin+"/explore");await expect(page.getByRole("heading",{name:"请家长允许这台设备"})).toBeVisible();assert.equal(await page.locator('input[type="password"]').count(),0);
     await enroll(page);
     if(width===1440){

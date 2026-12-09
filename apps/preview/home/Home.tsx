@@ -1,3 +1,4 @@
+import type { EnglishSearchHit } from "../../../packages/english/contract.ts";
 import { useEffect, useRef, useState } from "react";
 import type { Catalog } from "../contract.ts";
 import {
@@ -131,16 +132,56 @@ function DeskPicture() {
 export default function Home({
   catalog,
   map,
+  familyMode,
 }: {
   catalog: Catalog;
   map: LearningMap;
+  familyMode: boolean | null;
 }) {
   const [query, setQuery] = useState(""),
     search = useRef<HTMLInputElement>(null);
   const [worldIndex, setWorldIndex] = useState<
     typeof import("virtual:world-search").default | null
   >(null);
+  const [englishSearch, setEnglishSearch] = useState<{
+    query: string;
+    matches: EnglishSearchHit[];
+    unavailable?: boolean;
+  } | null>(null);
   const keyword = query.trim().toLowerCase();
+  const searchesWords = !!keyword;
+  const foundEnglish =
+    englishSearch?.query === keyword ? englishSearch.matches : null;
+  useEffect(() => {
+    if (!searchesWords) return;
+    const request = new AbortController();
+    const timer = setTimeout(() => {
+      void fetch(
+        "/preview-api/v1/english/search?" + new URLSearchParams({ q: keyword }),
+        { credentials: "omit", signal: request.signal },
+      )
+        .then((response) => {
+          if (!response.ok) throw Error("ENGLISH_SEARCH_UNAVAILABLE");
+          return response.json() as Promise<EnglishSearchHit[]>;
+        })
+        .then((matches) => {
+          if (!request.signal.aborted)
+            setEnglishSearch({ query: keyword, matches });
+        })
+        .catch(() => {
+          if (!request.signal.aborted)
+            setEnglishSearch({
+              query: keyword,
+              matches: [],
+              unavailable: true,
+            });
+        });
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      request.abort();
+    };
+  }, [keyword, searchesWords]);
   const wantsIndex = !!keyword;
   useEffect(() => {
     if (!wantsIndex || worldIndex) return;
@@ -213,7 +254,7 @@ export default function Home({
           id="home-search"
           ref={search}
           type="search"
-          placeholder="找课程、知识点或学习空间"
+          placeholder="找课程、知识点、单词或学习空间"
           maxLength={100}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -231,7 +272,7 @@ export default function Home({
       </section>
       {searching ? (
         <section className="home-results" aria-label="家园搜索结果">
-          <h2>找到了这些线索</h2>
+          <h2>搜索结果</h2>
           {spaces.map((s) =>
             s.available && s.href ? (
               <a className="home-result" key={s.id} href={s.href}>
@@ -248,6 +289,26 @@ export default function Home({
               </div>
             ),
           )}
+          {foundEnglish?.map((entry) => (
+            <a
+              className="home-result"
+              key={entry.id}
+              href={
+                "/subjects/english?" +
+                new URLSearchParams({
+                  bank: entry.bankId,
+                  group: entry.groupId,
+                  word: entry.id,
+                  ...(entry.book ? { book: String(entry.book) } : {}),
+                })
+              }
+            >
+              <span>英语词卡 / {entry.bankTitle}</span>
+              <b lang="en">{entry.word}</b>
+              <p>{entry.meaning}</p>
+              <MathIcon name="arrow" />
+            </a>
+          ))}
           {worldResults.slice(0, 6).map((entry) => (
             <a
               className="home-result"
@@ -282,13 +343,22 @@ export default function Home({
               </a>
             </p>
           )}
+          {searchesWords &&
+            !foundEnglish &&
+            !worldResults.length &&
+            !results.length &&
+            !spaces.length && <p role="status">正在找课程和词卡…</p>}
           {worldIndex &&
+            (!searchesWords || foundEnglish?.length === 0) &&
             !worldResults.length &&
             !results.length &&
             !spaces.length && (
               <div role="status">
                 <p>
-                  还没找到这个内容。可以换一个关键词，或从下面的学习空间找起。
+                  还没找到这个内容。可以换一个关键词，或回到学习空间。
+                  {englishSearch?.query === keyword &&
+                    englishSearch.unavailable &&
+                    "英语词卡暂时无法搜索。"}
                 </p>
                 <button
                   onClick={() => {
@@ -521,9 +591,17 @@ export default function Home({
           </section>
         </>
       )}
-      <p className="home-preview-note">
-        免登录内容体验。当前操作刷新后清空，尚未接入真实学习记录。
-      </p>
+      {familyMode !== null && (
+        <p className="home-preview-note">
+          {familyMode ? (
+            <>
+              设备经家长授权后可保存学习记录。<a href="/parent">家长查看</a>
+            </>
+          ) : (
+            "当前为免登录体验，刷新后清空本次操作。"
+          )}
+        </p>
+      )}
     </div>
   );
 }
