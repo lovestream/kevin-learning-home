@@ -1,9 +1,9 @@
 name: Private records (synthetic only)
 on:
   push:
-    branches: [codex/explore-02-records, codex/english-full]
+    branches: [codex/explore-02-records, codex/english-full, codex/growth-bank-v2]
   pull_request:
-    branches: [main, codex/home-navigation, codex/explore-02-records]
+    branches: [main, codex/home-navigation, codex/explore-02-records, codex/english-full]
 permissions:
   contents: read
 jobs:
@@ -56,6 +56,10 @@ jobs:
         run: |
           set -o pipefail
           node tests/records/english-browser.mjs 2>&1 | tee .evidence/records/english-browser.log
+      - name: Growth Bank child, parent, redeem and responsive flow
+        run: |
+          set -o pipefail
+          node tests/records/bank-browser.mjs 2>&1 | tee .evidence/records/bank-browser.log
       - name: Synthetic evidence only (no private database or backup)
         if: always()
         uses: actions/upload-artifact@v4
@@ -70,5 +74,6 @@ jobs:
             .evidence/records/english-browser/*.json
             .evidence/records/english-browser/*.txt
             .evidence/records/english-browser/*.zip
+            .evidence/records/bank-browser/*.png
           include-hidden-files: true
           retention-days: 14

@@ -2,7 +2,7 @@ import { worldPath } from "../../packages/world/rules.ts";
 import { lazy, Suspense } from "react";
 const ExplorePage = lazy(() => import("./explore/Explore.tsx"));
 const HomePage = lazy(() => import("./home/Home.tsx"));
-const GrowthPage = lazy(() => import("./growth/Garden.tsx"));
+const GrowthPage = lazy(() => import("./growth/GrowthPreview.tsx"));
 const WorldPage = lazy(() => import("./world/World.tsx"));
 import { ExploreProvider } from "./explore/memory.tsx";
 const ReadingArticle = lazy(() => import("./reading/Article.tsx"));

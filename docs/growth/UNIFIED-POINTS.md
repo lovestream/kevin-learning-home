@@ -34,3 +34,9 @@ node scripts/local/service.mjs restart
 
 - `node --test tests/records/growth.test.ts tests/records/http.test.ts` 覆盖四类证据、奖励去重、上海日界、失败回滚、家庭权限及加密备份。
 - 构建后运行 `npm run test:records:browser`，走从家庭启用、课堂核对和数学作答，到兑换、喂养及刷新恢复的路径。
+
+## 家庭成长银行 V2 分支（2026-12-19）
+
+详见 [V2 需求](../implementation/GROWTH-BANK-ROADMAP.md) 和 [实现验收报告](../implementation/GROWTH-BANK-IMPLEMENTATION.md)。在同一 `/growth` 入口与同一个账户中提供今日任务、成长奖励、商城、报告、家长设置。**旧规则不会被静默覆盖**。只有受保护的家长明确开启 V2 后，数学、英语独立正确证据才由自动积分改为无额外积分的家长参考证据；认识世界、探索仍须家长核对，稳定来源防重。既有积分余额、伙伴、背包与历史流水继续有效。V2 家庭任务的上限取自适用任务，普通成长奖由新规则控制，不再把旧学科每日24分上限套在家庭任务上。
+
+匿名体验为纯内存合成样例，不写私人库。真实部署默认禁止 V2 写入；在独立安全审查、备份和明确授权之后，维护者才可向已有受信家庭服务显式提供 `KLH_GROWTH_BANK_AUTHORIZED=1`，再由家长界面核对规则并确认试行。不要将其设为默认值，不要重放旧钱包或通过匿名 HTTP 开放保存。

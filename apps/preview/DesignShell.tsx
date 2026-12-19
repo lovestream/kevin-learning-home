@@ -377,6 +377,10 @@ export default function DesignShell({
           </nav>
         ) : growth ? (
           <nav className="pathways" aria-label="蛋仔家园导航">
+            <a href="#growth-bank">
+              <MathIcon name="book" />
+              <span>成长银行</span>
+            </a>
             <a href="#garden-friends">
               <MathIcon name="heart" />
               <span>小屋和背包</span>

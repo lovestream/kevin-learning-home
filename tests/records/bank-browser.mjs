@@ -1,0 +1,91 @@
+// Real Chromium + existing private gateway + SQLite, synthetic family only.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import assert from "node:assert/strict";
+import { chromium, expect } from "@playwright/test";
+import { startFamily } from "../../apps/family/server.ts";
+process.env.NODE_ENV="test";
+const password="Synthetic growth browser phrase 2026!";
+const root=fs.mkdtempSync(path.join(os.tmpdir(),"klh-bank-browser-"));
+const out=".evidence/records/bank-browser";fs.mkdirSync(out,{recursive:true});
+const app=await startFamily({directory:path.join(root,"records"),synthetic:true,growthNow:()=>Date.parse("2026-12-19T03:00:00Z")});
+const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"]}:{});
+const child=await browser.newPage({viewport:{width:390,height:844}});
+const parent=await browser.newPage({viewport:{width:1440,height:1000}});
+const anonymous=await browser.newPage({viewport:{width:820,height:1180}});
+const errors=[];for(const p of [child,parent,anonymous])p.on("pageerror",e=>errors.push(e.message));
+const login=async p=>{
+  await p.goto(app.origin+"/parent");
+  await p.getByLabel("家长账号",{exact:true}).fill("synthetic-parent");
+  await p.getByLabel("家长密码",{exact:true}).fill(password);
+  await p.getByRole("button",{name:"家长登录",exact:true}).click();
+  await expect(p.getByRole("region",{name:"成长积分管理"})).toBeVisible();
+};
+const bank=p=>p.getByRole("region",{name:"成长银行",exact:true});
+const button=(p,n)=>bank(p).getByRole("button",{name:n,exact:true});
+const tile=(p,n)=>bank(p).locator(".bank-task").filter({has:p.getByRole("heading",{name:n,exact:true})});
+const balance=async(p,n)=>expect(bank(p).locator(".bank-balance strong")).toHaveText(new RegExp("^"+n+"\\s*分$"));
+try {
+  await app.records.access.setup("synthetic-parent",password,"合成学习者");
+  await anonymous.goto(app.origin+"/growth");
+  await expect(anonymous.getByText("体验不计真实积分",{exact:true})).toBeVisible();
+  await anonymous.getByRole("button",{name:"我完成了"}).first().click();
+  await expect(anonymous.getByText("申报完成", {exact:false}).last()).toBeVisible();
+  assert.equal(Number(app.store.db.prepare("SELECT count(*) n FROM private_events WHERE module_id='growth'").get().n),0);
+  await anonymous.reload();await expect(anonymous.getByText("体验不计真实积分",{exact:true})).toBeVisible();
+  await login(child);
+  await child.getByRole("button",{name:"允许这台设备学习"}).click();
+  await expect(child.getByText("这台设备已获允许，孩子下次可直接进入。")).toBeVisible();
+  await child.getByRole("button",{name:"退出家长查看"}).click();
+  await login(parent);
+  await parent.getByText("配置并开启家庭成长银行 V2",{exact:true}).click();
+  await parent.getByRole("button",{name:"确认试行配置并开启成长银行"}).click();
+  await balance(parent,0);
+  await child.goto(app.origin+"/growth");
+  await balance(child,0);
+  await expect(bank(child).getByRole("button",{name:"规则设置"})).toHaveCount(0);
+  const math="认真完成数学作业/练习";
+  await tile(child,math).getByRole("button",{name:"我完成了"}).click();
+  await expect(tile(child,math)).toContainText("待确认");
+  await balance(child,0);
+  await parent.reload();
+  await expect(tile(parent,math)).toContainText("待确认");
+  await tile(parent,math).getByRole("button",{name:"确认完成"}).click();
+  await balance(parent,2);
+  // Remaining ten slots can be parent-entered, no fictitious child claim.
+  for(const x of await bank(parent).locator(".bank-task").all()){
+    const b=x.getByRole("button",{name:"确认完成",exact:true});
+    if(await b.count()){await b.click();await expect(x).toContainText("已获得");}
+  }
+  await balance(parent,12);
+  await child.reload();await balance(child,12);
+  await child.screenshot({path:out+"/child-390.png",fullPage:true});
+  await button(child,"奖励商城").click();
+  await bank(child).getByRole("button",{name:"申请兑换 10 分"}).click();
+  await expect(bank(child)).toContainText("待确认");
+  await balance(child,12);
+  await parent.reload();await button(parent,"奖励商城").click();
+  await bank(parent).getByRole("button",{name:"批准并扣分"}).click();
+  await balance(parent,2);
+  await child.reload();await balance(child,2);
+  await button(child,"奖励商城").click();
+  await expect(bank(child)).toContainText("已批准");
+  await expect(bank(child)).toContainText("今日额外剩 4 分钟");
+  await button(parent,"确认履约").click();
+  await expect(bank(parent)).toContainText("已履约");
+  await button(parent,"成长报告").click();
+  await expect(bank(parent)).toContainText("12/10");
+  await parent.screenshot({path:out+"/parent-1440.png",fullPage:false});
+  await button(parent,"规则设置").click();
+  await parent.getByLabel("每分钟积分",{exact:true}).fill("5");
+  await parent.getByRole("button",{name:"保存下一版规则"}).click();
+  await expect(parent.getByText("V2 · 2026-12-20 · 5分/分钟")).toHaveCount(1);
+  await button(parent,"奖励商城").click();
+  await expect(bank(parent)).toContainText("10 分 / 分钟");
+  await child.setViewportSize({width:820,height:1180});await child.reload();await balance(child,2);
+  await child.screenshot({path:out+"/child-820.png",fullPage:false});
+  for(const p of [child,parent,anonymous])assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepEqual(errors,[]);
+  console.log("PASS browser: anonymous isolation, 390/820/1440 widths, child claims, parent confirms, redemption, fulfillment, reload, rule version");
+} finally {await browser.close();await app.close();fs.rmSync(root,{recursive:true,force:true});}

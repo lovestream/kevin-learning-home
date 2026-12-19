@@ -1,3 +1,4 @@
+import type { Bank } from "./bank.ts";
 export const pets = {
   dongdong: {
     name: "咚咚羊",
@@ -96,6 +97,7 @@ export type GrowthState = {
   decoration: DecorationId | null;
   placed?: DecorationId[];
   scene?: SceneId;
+  bank?: Bank;
 };
 export function placedDecorations(state: GrowthState): DecorationId[] {
   return state.placed ?? (state.decoration ? [state.decoration] : []);
@@ -127,6 +129,11 @@ export type GrowthEntry = {
   at: string;
   source?: GrowthSource;
   reversalOf?: string;
+  day?: string;
+  policyVersion?: number;
+  actor?: "parent" | "child" | "system";
+  balanceAfter?: number;
+  factKey?: string;
 };
 export type GrowthCandidate = {
   source: "world" | "explore";
@@ -139,6 +146,13 @@ export type GrowthView = {
   entries: GrowthEntry[];
   earnedToday: number;
   candidates: GrowthCandidate[];
+  businessDay?: string;
+  bankAvailable?: boolean;
+  bankCashflow?: Record<
+    "week" | "month",
+    { income: number; spent: number; refunds: number; corrections: number }
+  >;
+  bankEvidence?: { day: string; source: string; count: number }[];
 };
 
 export type GrowthLedgerPage = {

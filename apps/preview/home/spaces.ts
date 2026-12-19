@@ -58,8 +58,8 @@ export const learningSpaces: LearningSpace[] = [
   {
     id: "growth",
     title: "蛋仔家园",
-    description: "看看伙伴、兑换点心，用自己的学习积分照顾它。",
-    keywords: ["成长", "蛋仔", "积分"],
+    description: "成长银行、每日任务、积分商城与伙伴小屋。",
+    keywords: ["成长", "蛋仔", "积分", "成长银行", "家庭任务", "奖励商城"],
     href: "/growth",
     available: true,
   },

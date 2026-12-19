@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BankPanel,
+  BankDemo,
+  PolicyEditor,
+  bankErrorMessage,
+} from "../preview/growth/Bank.tsx";
+import { defaultPolicy, type BankCommand } from "../../packages/growth/bank.ts";
 import Garden, { type GardenAction } from "../preview/growth/Garden.tsx";
 import {
   rewardValues,
@@ -10,6 +17,7 @@ import {
 import { PrivateAPIError, request, type FamilySession } from "./client.ts";
 
 type Action =
+  | BankCommand
   | GardenAction
   | { kind: "enable" }
   | { kind: "review"; source: "world" | "explore"; id: string }
@@ -89,7 +97,9 @@ function useGrowth(
       if (error instanceof PrivateAPIError) {
         if (error.status !== 408 && error.status < 500) pending.current = null;
         if (error.status === 401) onDenied();
-        if (error.message === "GROWTH_DAILY_LIMIT")
+        if (bankErrorMessage(error.message))
+          setMessage(bankErrorMessage(error.message)!);
+        else if (error.message === "GROWTH_DAILY_LIMIT")
           setMessage("今天已达到积分上限，可以改天再核对这项成果。");
         else if (error.message === "GROWTH_BALANCE")
           setMessage("当前积分不足。请核对积分余额。");
@@ -193,6 +203,12 @@ function PointsLedger({
                 {entry.source ? sources[entry.source] + " · " : ""}
                 {entry.label}
                 {entry.reversed ? "（已更正）" : ""}
+                {entry.day && entry.day !== entry.at.slice(0, 10)
+                  ? " · 行为日 " + entry.day
+                  : ""}
+                {entry.balanceAfter !== undefined
+                  ? " · 余额 " + entry.balanceAfter + "分"
+                  : ""}
               </span>
               <strong>
                 {entry.delta > 0 ? "+" : "−"}
@@ -243,24 +259,59 @@ export function ChildGrowth({
 }) {
   const g = useGrowth(session, session?.learners[0]?.id ?? "", onDenied);
   return (
-    <Garden
-      familyAvailable
-      view={g.view}
-      manage={g.manage}
-      message={g.message}
-      busy={g.busy}
-      retry={g.retry}
-      ledger={
-        g.view?.state.enabled && session ? (
-          <PointsLedger
-            key={g.view.state.revision}
-            path={g.ledgerPath}
-            session={session}
-            onDenied={onDenied}
-          />
-        ) : undefined
-      }
-    />
+    <>
+      {g.view?.state.bank && g.view.businessDay && session ? (
+        <BankPanel
+          bank={g.view.state.bank}
+          balance={g.view.state.balance}
+          today={g.view.businessDay}
+          role="child"
+          manage={g.manage}
+          busy={g.busy}
+          earnedToday={g.view.earnedToday}
+          cashflow={g.view.bankCashflow}
+          ledger={
+            <PointsLedger
+              key={g.view.state.revision}
+              path={g.ledgerPath}
+              session={session}
+              onDenied={onDenied}
+            />
+          }
+        />
+      ) : !session ? (
+        <BankDemo />
+      ) : (
+        <section className="bank-feedback">
+          <b>成长银行</b> · 请家长核对试行规则后开启。已有积分与伙伴不受影响。{" "}
+          <a href="/parent">家长查看</a>
+        </section>
+      )}
+      {g.message && (
+        <p role="status" className="bank-feedback">
+          {g.message}
+        </p>
+      )}
+      <Garden
+        bankDemo={!session}
+        familyAvailable
+        view={g.view}
+        manage={g.manage}
+        message={g.message}
+        busy={g.busy}
+        retry={g.retry}
+        ledger={
+          g.view?.state.enabled && session ? (
+            <PointsLedger
+              key={g.view.state.revision}
+              path={g.ledgerPath}
+              session={session}
+              onDenied={onDenied}
+            />
+          ) : undefined
+        }
+      />
+    </>
   );
 }
 
@@ -284,10 +335,39 @@ export function ParentGrowth({
         data.state.enabled ? (
           <>
             <p>
-              余额 {data.state.balance} 分，今日获得 {data.earnedToday} /{" "}
-              {dailyLimit} 分。
+              余额 {data.state.balance} 分，今日获得 {data.earnedToday}
+              {data.state.bank ? "" : " / " + dailyLimit} 分。
             </p>
-            <a href="/growth">打开蛋仔家园</a>
+            <a href="/growth">打开成长银行与蛋仔家园</a>
+            {data.state.bank && data.businessDay ? (
+              <BankPanel
+                bank={data.state.bank}
+                today={data.businessDay}
+                balance={data.state.balance}
+                role="parent"
+                busy={g.busy}
+                manage={g.manage}
+                earnedToday={data.earnedToday}
+                cashflow={data.bankCashflow}
+                evidence={data.bankEvidence}
+              />
+            ) : data.bankAvailable && data.businessDay ? (
+              <details className="bank-panel">
+                <summary>配置并开启家庭成长银行 V2</summary>
+                <div className="bank-content">
+                  <PolicyEditor
+                    initial={defaultPolicy()}
+                    today={data.businessDay}
+                    busy={g.busy}
+                    activate
+                    save={(policy) => g.manage({ kind: "bank-enable", policy })}
+                  />
+                </div>
+              </details>
+            ) : (
+              <p>家庭成长银行仍待正式启用授权；既有积分和学习服务保持原状。</p>
+            )}
+
             <PointsLedger
               key={learner + "/" + data.state.revision}
               path={g.ledgerPath}
@@ -322,6 +402,7 @@ export function ParentGrowth({
                     }
                   >
                     确认过程，记 {rewardValues[candidate.source]} 分
+                    {data.state.bank ? "（独立里程碑，不重复奖励）" : ""}
                   </button>
                 </details>
               ))
@@ -374,6 +455,20 @@ export function ParentGrowth({
               为当前孩子开启统一积分。账户从 0
               分起算，咚咚羊会加入家园，之后的新学习证据按规则计分。
             </p>
+            {data.bankAvailable && data.businessDay && (
+              <details className="bank-panel">
+                <summary>配置并开启家庭成长银行 V2</summary>
+                <div className="bank-content">
+                  <PolicyEditor
+                    initial={defaultPolicy()}
+                    today={data.businessDay}
+                    busy={g.busy}
+                    activate
+                    save={(policy) => g.manage({ kind: "bank-enable", policy })}
+                  />
+                </div>
+              </details>
+            )}
             <button
               type="button"
               disabled={g.busy}
