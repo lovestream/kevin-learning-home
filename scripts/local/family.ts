@@ -125,6 +125,10 @@ else {
       port,
       mode: "loopback-development",
       requireConfigured: background,
+      // A verified, explicitly started local family service offers V2 to its
+      // authenticated parent. The parent still confirms the policy in the UI;
+      // starting/restarting is not a wallet mutation or automatic activation.
+      localGrowthBankAuthorized: background,
       localBuildSha,
     });
     console.log(

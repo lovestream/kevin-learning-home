@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import http from "node:http";
-import { startFamily } from "../../apps/family/server.ts";
+import { startFamily, growthBankAvailable } from "../../apps/family/server.ts";
 import { PASSWORD } from "./helpers.ts";
 test("real HTTP family/device authorization, CSRF, parent role, no anonymous writes and no identity self-report",async()=>{
   const root=realpathSync(mkdtempSync(join(tmpdir(),"klh-records-http-"))),worldDirectory=join(root,"world");
@@ -89,4 +89,16 @@ test("real HTTP family/device authorization, CSRF, parent role, no anonymous wri
 test("no private production startup without explicit reviewed transport/deployment",async()=>{
   await assert.rejects(startFamily({directory:"/unused-private-path",synthetic:false}),/PRIVATE_DEPLOYMENT_REVIEW_REQUIRED/);
   await assert.rejects(startFamily({directory:"/unused-private-path",synthetic:true,mode:"production",origin:"https://family.invalid"}),/EXPLICIT_TRUSTED_TLS_PROXY_REQUIRED/);
+});
+
+test("local verified family release exposes bank opt-in without automatically enabling any wallet",()=>{
+  const local={synthetic:false,deploymentAuthorized:true,localGrowthBankAuthorized:true,requireConfigured:true,localBuildSha:"a".repeat(40)};
+  assert.equal(growthBankAvailable(local,"loopback-development",false),true);
+  assert.equal(growthBankAvailable({...local,deploymentAuthorized:false},"loopback-development",false),false);
+  assert.equal(growthBankAvailable({...local,requireConfigured:false},"loopback-development",false),false);
+  assert.equal(growthBankAvailable({...local,localBuildSha:"invalid"},"loopback-development",false),false);
+  assert.equal(growthBankAvailable({...local,localGrowthBankAuthorized:false},"loopback-development",false),false);
+  assert.equal(growthBankAvailable(local,"production",false),false);
+  assert.equal(growthBankAvailable(local,"production",true),true);
+  assert.equal(growthBankAvailable({synthetic:true},"loopback-development",false),true);
 });
