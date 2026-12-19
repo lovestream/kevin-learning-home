@@ -177,6 +177,7 @@ export default function Garden({
   retry,
   ledger,
   familyAvailable = false,
+  bankDemo = false,
 }: {
   view?: GrowthView;
   manage?: (action: GardenAction) => Promise<boolean>;
@@ -185,6 +186,7 @@ export default function Garden({
   retry?: () => void;
   ledger?: ReactNode;
   familyAvailable?: boolean;
+  bankDemo?: boolean;
 }) {
   const state = view?.state ?? initialGrowth();
   const enabled = !!view?.state.enabled && !!manage;
@@ -771,36 +773,46 @@ export default function Garden({
           )}
         </div>
       )}
-      <section className="pet-promises" id="garden-rules">
-        <div className="pet-section-title">
-          <div>
-            <h2>今天的小约定</h2>
-            <p>做一点喜欢的事，再回来陪陪伙伴。</p>
+      {state.bank || bankDemo ? (
+        <section className="pet-promises" id="garden-rules">
+          <h2>积分来自成长银行</h2>
+          <p>
+            家庭任务由家长确认，学习证据不再额外自动计分。伙伴与商城使用同一余额。
+          </p>
+          <a href="#growth-bank">返回成长银行</a>
+        </section>
+      ) : (
+        <section className="pet-promises" id="garden-rules">
+          <div className="pet-section-title">
+            <div>
+              <h2>今天的小约定</h2>
+              <p>做一点喜欢的事，再回来陪陪伙伴。</p>
+            </div>
+            <span>
+              {enabled
+                ? `今天已得 ${view.earnedToday} / ${dailyLimit} 分`
+                : `每天最多 ${dailyLimit} 分`}
+            </span>
           </div>
-          <span>
-            {enabled
-              ? `今天已得 ${view.earnedToday} / ${dailyLimit} 分`
-              : `每天最多 ${dailyLimit} 分`}
-          </span>
-        </div>
-        <div className="promise-grid">
-          {(Object.keys(routes) as GrowthSource[]).map((id) => (
-            <article key={id}>
-              <span className="promise-icon" aria-hidden="true">
-                {routes[id].icon}
-              </span>
-              <div>
-                <h3>{sources[id]}</h3>
-                <p>{routes[id].description}</p>
-                <small>+{rewardValues[id]} 积分</small>
-              </div>
-              <a href={routes[id].href} aria-label={`去${sources[id]}`}>
-                去发现 <ArrowRight size={14} />
-              </a>
-            </article>
-          ))}
-        </div>
-      </section>
+          <div className="promise-grid">
+            {(Object.keys(routes) as GrowthSource[]).map((id) => (
+              <article key={id}>
+                <span className="promise-icon" aria-hidden="true">
+                  {routes[id].icon}
+                </span>
+                <div>
+                  <h3>{sources[id]}</h3>
+                  <p>{routes[id].description}</p>
+                  <small>+{rewardValues[id]} 积分</small>
+                </div>
+                <a href={routes[id].href} aria-label={`去${sources[id]}`}>
+                  去发现 <ArrowRight size={14} />
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       <section ref={pantry} className="pet-inventory" id="garden-friends">
         <div className="companion-tabs">
           <div

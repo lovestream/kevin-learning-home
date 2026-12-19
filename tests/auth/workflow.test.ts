@@ -44,6 +44,7 @@ test("R1-02 main push and development push/PR share the unconditional complete v
     "codex/explore-01-preview",
     "codex/home-navigation",
     "codex/explore-02-records",
+    "codex/english-full",
   ]);
   assert(
     !/^    (?:if|continue-on-error):/m.test(workflow),

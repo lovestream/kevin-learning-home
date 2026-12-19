@@ -39,9 +39,17 @@ async function body(req:IncomingMessage,max=16384,json=true):Promise<unknown> {
   try{return JSON.parse(data.toString());}catch{throw new AppError("JSON_INVALID",400);}
 }
 function cookie(req:IncomingMessage,name:string){const rows=(req.headers.cookie??"").split(";").map(s=>s.trim()).filter(s=>s.startsWith(name+"="));if(rows.length!==1)throw new AppError("SESSION_REQUIRED",401);return rows[0].slice(name.length+1);}
-export async function startFamily(options:{root?:string;directory:string;synthetic:boolean;port?:number;origin?:string;mode?:AuthConfig["mode"];deploymentAuthorized?:boolean;trustedLocalTLSProxy?:boolean;englishContent?:EnglishContent;englishNow?:()=>number;worldDirectory?:string;requireConfigured?:boolean;localBuildSha?:string}) {
+/** Local release authorization only exposes the authenticated parent opt-in.
+ * Never activates a learner account at service startup. */
+export function growthBankAvailable(options:{synthetic:boolean;deploymentAuthorized?:boolean;localGrowthBankAuthorized?:boolean;requireConfigured?:boolean;localBuildSha?:string},mode:AuthConfig["mode"],explicitAuthorization:boolean):boolean {
+  return options.synthetic || (options.deploymentAuthorized===true && (explicitAuthorization || (
+    options.localGrowthBankAuthorized===true && mode==="loopback-development" &&
+    options.requireConfigured===true && /^[a-f0-9]{40}$/.test(options.localBuildSha??"")
+  )));
+}
+export async function startFamily(options:{root?:string;directory:string;synthetic:boolean;port?:number;origin?:string;mode?:AuthConfig["mode"];deploymentAuthorized?:boolean;trustedLocalTLSProxy?:boolean;englishContent?:EnglishContent;englishNow?:()=>number;growthNow?:()=>number;localGrowthBankAuthorized?:boolean;worldDirectory?:string;requireConfigured?:boolean;localBuildSha?:string}) {
   if(!options.synthetic&&!options.deploymentAuthorized)throw new AppError("PRIVATE_DEPLOYMENT_REVIEW_REQUIRED",403);
-  if((options.englishContent||options.englishNow||options.worldDirectory)&&!options.synthetic)throw new AppError("SYNTHETIC_CONTENT_ONLY",403);
+  if((options.englishContent||options.englishNow||options.growthNow||options.worldDirectory)&&!options.synthetic)throw new AppError("SYNTHETIC_CONTENT_ONLY",403);
   const mode=options.mode??"loopback-development";
   if(mode==="production"&&(!options.origin||!options.trustedLocalTLSProxy))throw new AppError("EXPLICIT_TRUSTED_TLS_PROXY_REQUIRED",503);
   let config:AuthConfig|undefined=options.origin?authConfig(options.origin,mode):undefined;
@@ -50,7 +58,7 @@ export async function startFamily(options:{root?:string;directory:string;synthet
   const worldRoot=options.worldDirectory??join(root,"content/world");
   const worldCatalog=readWorldRelease(worldRoot);
   const store=new RecordsDatabase(options.directory,options.synthetic),records=new PrivateRecords(store),media=new PrivateMedia(records);
-  const growth=new PrivateGrowth(records),math=new PrivateMath(records,growth);
+  const growth=new PrivateGrowth(records,options.growthNow??Date.now,growthBankAvailable(options,mode,process.env.KLH_GROWTH_BANK_AUTHORIZED==="1")),math=new PrivateMath(records,growth);
   const world=new PrivateWorld(records,worldCatalog);
   const english=englishContent?new PrivateEnglish(records,englishContent,options.englishNow,"Asia/Shanghai",growth):null;
   let preview:Awaited<ReturnType<typeof startPreview>>;
@@ -152,7 +160,7 @@ export async function startFamily(options:{root?:string;directory:string;synthet
         if(ledger&&req.method==="GET"){send(200,growth.ledger(p,ledger[1],ledger[2]?Number(ledger[2]):undefined));return;}
         const garden=/^\/(?:parent\/)?learners\/([a-f0-9-]{36})\/growth$/.exec(api);
         if(garden&&req.method==="GET"){send(200,growth.view(p,garden[1]));return;}
-        if(garden&&req.method==="POST"){send(200,growth.dispatch(p,garden[1],await body(req)));return;}
+        if(garden&&req.method==="POST"){send(200,growth.dispatch(p,garden[1],await body(req,262144)));return;}
         const worldMatch=/^\/(?:parent\/)?learners\/([a-f0-9-]{36})\/world\/records$/.exec(api);
         if(worldMatch&&req.method==="GET"){send(200,{observations:world.list(p,worldMatch[1])});return;}
         if(worldMatch&&req.method==="POST"){send(200,world.save(p,worldMatch[1],await body(req)));return;}

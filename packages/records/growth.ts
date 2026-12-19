@@ -1,5 +1,14 @@
 import { z } from "zod";
 import { AppError, sha256, canonical } from "../contracts/index.ts";
+import {
+  applyBank,
+  BankError,
+  bankCommandSchema,
+  isParentBank,
+  reverseBankAward,
+  type Bank,
+  weekStart,
+} from "../growth/bank.ts";
 import { recognitionCandidate } from "../explore/domain.ts";
 import { localDay } from "../english/review.ts";
 import {
@@ -71,12 +80,18 @@ const requireCondition = (condition: unknown, code: string, status = 409) => {
 };
 
 export class PrivateGrowth {
-  constructor(privateRecords: PrivateRecords, now = Date.now) {
+  constructor(
+    privateRecords: PrivateRecords,
+    now = Date.now,
+    privateBankAuthorized = privateRecords.store.synthetic,
+  ) {
+    this.bankAuthorized = privateBankAuthorized;
     this.records = privateRecords;
     this.now = now;
   }
   private readonly records: PrivateRecords;
   private readonly now: () => number;
+  private readonly bankAuthorized: boolean;
 
   private state(learner: string): GrowthState {
     const row = this.records.store.db
@@ -84,9 +99,24 @@ export class PrivateGrowth {
         "SELECT fact FROM private_events WHERE learner_id=? AND module_id='growth' ORDER BY rowid DESC LIMIT 1",
       )
       .get(learner);
-    return row
+    const state = row
       ? (JSON.parse(String(row.fact)) as Entry).state
       : initialGrowth();
+    const projection = this.records.store.db
+      .prepare(
+        "SELECT payload FROM private_subject_state WHERE learner_id=? AND subject_id='growth-bank'",
+      )
+      .get(learner);
+    if (projection) state.bank = JSON.parse(String(projection.payload)) as Bank;
+    else if (
+      this.records.store.db
+        .prepare(
+          "SELECT 1 FROM private_events WHERE learner_id=? AND module_id='growth' AND json_extract(fact,'$.kind')='bank-enable' LIMIT 1",
+        )
+        .get(learner)
+    )
+      requireCondition(false, "BANK_PROJECTION_MISSING", 503);
+    return state;
   }
 
   private record(
@@ -99,6 +129,58 @@ export class PrivateGrowth {
     requireCondition(state.balance >= 0, "GROWTH_BALANCE");
     state.revision++;
     const now = this.now();
+    // The existing pet/wallet snapshot stays small. Family history has its own
+    // projection in the same database and only changed fields in immutable facts.
+    const { bank, ...wallet } = state;
+    let bankPatch: Record<string, unknown> | undefined;
+    if (bank) {
+      const previous = this.records.store.db
+        .prepare(
+          "SELECT payload FROM private_subject_state WHERE learner_id=? AND subject_id='growth-bank'",
+        )
+        .get(learner);
+      const old = previous
+        ? (JSON.parse(String(previous.payload)) as Bank)
+        : undefined;
+      if (!old || canonical(old) !== canonical(bank)) {
+        bankPatch = old ? {} : { start: bank.start };
+        const versions = bank.versions.slice(old?.versions.length ?? 0);
+        if (versions.length) bankPatch.versions = versions;
+        for (const key of [
+          "dayOverrides",
+          "tasks",
+          "extras",
+          "redemptions",
+          "base",
+          "corrections",
+        ] as const) {
+          const before = old?.[key] ?? {},
+            after = bank[key];
+          const differences = Object.fromEntries(
+            [...new Set([...Object.keys(before), ...Object.keys(after)])]
+              .filter(
+                (k) =>
+                  canonical((before as Record<string, unknown>)[k]) !==
+                  canonical((after as Record<string, unknown>)[k]),
+              )
+              .map((k) => [k, (after as Record<string, unknown>)[k] ?? null]),
+          );
+          if (Object.keys(differences).length) bankPatch[key] = differences;
+        }
+        this.records.store.db
+          .prepare(
+            "INSERT INTO private_subject_state VALUES(?,?,?,?,?,?,NULL) ON CONFLICT(learner_id,subject_id) DO UPDATE SET revision=excluded.revision,payload=excluded.payload",
+          )
+          .run(
+            learner,
+            "growth-bank",
+            state.revision,
+            "bank-v2",
+            "bank-v2",
+            JSON.stringify(bank),
+          );
+      }
+    }
     this.records.fact(
       "growth:" + entry.id,
       learner,
@@ -108,8 +190,10 @@ export class PrivateGrowth {
       {
         ...entry,
         evidence,
-        state,
-        day: localDay(now, "Asia/Shanghai"),
+        state: wallet,
+        bankPatch,
+        day: entry.day ?? localDay(now, "Asia/Shanghai"),
+        balanceAfter: state.balance,
         at: new Date(now).toISOString(),
       },
       new Date(now).toISOString(),
@@ -150,6 +234,29 @@ export class PrivateGrowth {
   ) {
     const state = this.state(learner);
     if (!state.enabled) return 0;
+    if (state.bank) {
+      if (qualifies) {
+        const day = localDay(this.now(), "Asia/Shanghai"),
+          key = sha256(canonical(["bank-evidence", day, source, unit]));
+        if (
+          !this.records.store.db
+            .prepare(
+              "SELECT 1 FROM private_events WHERE learner_id=? AND module_id='bank-learning-evidence' AND entity_id=?",
+            )
+            .get(learner, key)
+        )
+          this.records.fact(
+            "bank-learning-evidence:" + requestId,
+            learner,
+            "bank-learning-evidence",
+            key,
+            0,
+            { source, day, unit, qualified: true },
+            new Date(this.now()).toISOString(),
+          );
+      }
+      return 0; // No parallel point award for the same household study.
+    }
     const key = this.sourceKey(source, unit);
     if (this.consumed(learner, key)) return 0;
     const points =
@@ -161,7 +268,14 @@ export class PrivateGrowth {
       this.record(
         learner,
         state,
-        { id: requestId, kind: "award", source, label, delta: points },
+        {
+          id: requestId,
+          kind: "award",
+          source,
+          label,
+          delta: points,
+          actor: "system",
+        },
         key,
       );
     return points;
@@ -214,11 +328,12 @@ export class PrivateGrowth {
   }
 
   private candidates(principal: Principal, learner: string): GrowthCandidate[] {
+    const bank = this.state(learner).bank;
     const enabledAt = this.records.store.db
       .prepare(
-        "SELECT at FROM private_events WHERE learner_id=? AND module_id='growth' AND json_extract(fact,'$.kind')='enable' ORDER BY rowid LIMIT 1",
+        "SELECT at FROM private_events WHERE learner_id=? AND module_id='growth' AND json_extract(fact,'$.kind')=? ORDER BY rowid LIMIT 1",
       )
-      .get(learner)?.at;
+      .get(learner, bank ? "bank-enable" : "enable")?.at;
     if (typeof enabledAt !== "string") return [];
     const result: GrowthCandidate[] = [];
     for (const project of this.records.list(principal, learner)) {
@@ -282,6 +397,25 @@ export class PrivateGrowth {
     return result;
   }
 
+  private cashflow(learner: string, from: string, to: string) {
+    const row = this.records.store.db
+      .prepare(
+        `SELECT
+      coalesce(sum(CASE WHEN json_extract(fact,'$.kind')='award' THEN json_extract(fact,'$.delta') ELSE 0 END),0) income,
+      coalesce(sum(CASE WHEN json_extract(fact,'$.delta')<0 AND json_extract(fact,'$.kind')<>'reverse' THEN -json_extract(fact,'$.delta') ELSE 0 END),0) spent,
+      coalesce(sum(CASE WHEN json_extract(fact,'$.kind')='refund' THEN json_extract(fact,'$.delta') ELSE 0 END),0) refunds,
+      coalesce(sum(CASE WHEN json_extract(fact,'$.kind')='reverse' THEN -json_extract(fact,'$.delta') ELSE 0 END),0) corrections
+      FROM private_events WHERE learner_id=? AND module_id='growth' AND json_extract(fact,'$.day') BETWEEN ? AND ?`,
+      )
+      .get(learner, from, to)!;
+    return {
+      income: Number(row.income),
+      spent: Number(row.spent),
+      refunds: Number(row.refunds),
+      corrections: Number(row.corrections),
+    };
+  }
+
   view(principal: Principal, learner: string): GrowthView {
     const live = this.records.access.authorize(principal, learner);
     const state = this.state(learner);
@@ -291,10 +425,34 @@ export class PrivateGrowth {
       )
       .all(learner)
       .map(({ fact }) => publicEntry(String(fact)));
+    const today = localDay(this.now(), "Asia/Shanghai");
     return {
       state,
       entries,
+      ...(state.bank
+        ? {
+            bankCashflow: {
+              week: this.cashflow(learner, weekStart(today), today),
+              month: this.cashflow(learner, today.slice(0, 7) + "-01", today),
+            },
+          }
+        : {}),
       earnedToday: this.today(learner),
+      businessDay: localDay(this.now(), "Asia/Shanghai"),
+      bankAvailable: this.bankAuthorized,
+      bankEvidence:
+        live.role === "parent" && state.bank
+          ? this.records.store.db
+              .prepare(
+                "SELECT json_extract(fact,'$.day') AS day,json_extract(fact,'$.source') AS source,count(*) AS count FROM private_events WHERE learner_id=? AND module_id='bank-learning-evidence' GROUP BY day,source ORDER BY day DESC LIMIT 62",
+              )
+              .all(learner)
+              .map((x) => ({
+                day: String(x.day),
+                source: String(x.source),
+                count: Number(x.count),
+              }))
+          : [],
       candidates:
         live.role === "parent" && state.enabled
           ? this.candidates(live, learner)
@@ -340,7 +498,85 @@ export class PrivateGrowth {
     };
   }
 
+  private dispatchBank(principal: Principal, learner: string, raw: object) {
+    const { requestId, expectedRevision, ...input } = raw as Record<
+      string,
+      unknown
+    >;
+    const envelope = z
+      .strictObject(base)
+      .parse({ requestId, expectedRevision });
+    const action = bankCommandSchema.parse(input);
+    const live = this.records.access.authorize(
+      principal,
+      learner,
+      isParentBank(action) ? "parent" : undefined,
+    );
+    requireCondition(
+      this.bankAuthorized,
+      "BANK_ACTIVATION_REVIEW_REQUIRED",
+      403,
+    );
+    this.records.receipt(
+      learner,
+      envelope.requestId,
+      { module: "growth-bank", actor: live.role, ...envelope, ...action },
+      () => {
+        const state = this.state(learner);
+        requireCondition(
+          state.enabled || action.kind === "bank-enable",
+          "GROWTH_DISABLED",
+          403,
+        );
+        if (state.revision !== envelope.expectedRevision)
+          throw new AppError("STALE_REVISION", 409, state.revision);
+        const today = localDay(this.now(), "Asia/Shanghai");
+        const day = "day" in action ? action.day : today;
+        const legacySubjects = this.records.store.db
+          .prepare(
+            "SELECT DISTINCT json_extract(fact,'$.source') AS source FROM private_events WHERE learner_id=? AND module_id='growth' AND json_extract(fact,'$.kind')='award' AND json_extract(fact,'$.day')=? AND json_extract(fact,'$.source') IN ('math','english')",
+          )
+          .all(learner, day)
+          .map((x) => String(x.source));
+        let result;
+        try {
+          result = applyBank(state.bank, action, {
+            today,
+            role: live.role,
+            balance: state.balance,
+            requestId: envelope.requestId,
+            legacySubjects,
+          });
+        } catch (error) {
+          if (error instanceof BankError)
+            throw new AppError(error.message, error.status);
+          throw error;
+        }
+        if (!state.enabled && action.kind === "bank-enable") {
+          state.enabled = true;
+          if (state.active === "dongdong") state.pantry.icecream = 1;
+        }
+        state.bank = result.bank;
+        this.record(learner, state, {
+          id: envelope.requestId,
+          ...result.effect,
+          actor: live.role,
+        });
+        return { committedRevision: state.revision };
+      },
+    );
+    return this.view(principal, learner);
+  }
+
   dispatch(principal: Principal, learner: string, input: unknown) {
+    if (
+      input &&
+      typeof input === "object" &&
+      "kind" in input &&
+      typeof input.kind === "string" &&
+      input.kind.startsWith("bank-")
+    )
+      return this.dispatchBank(principal, learner, input);
     const c = command.parse(input);
     const parentAction =
       c.kind === "enable" || c.kind === "review" || c.kind === "reverse";
@@ -349,7 +585,7 @@ export class PrivateGrowth {
       learner,
       parentAction ? "parent" : "child",
     );
-    return this.records.receipt(
+    const result = this.records.receipt<GrowthView | { bankCommitted: true }>(
       learner,
       c.requestId,
       { module: "growth", ...c },
@@ -440,6 +676,12 @@ export class PrivateGrowth {
             entry.label = "换到" + scenes[c.sceneId].name;
             break;
           case "review": {
+            if (s.bank)
+              requireCondition(
+                this.bankAuthorized,
+                "BANK_ACTIVATION_REVIEW_REQUIRED",
+                403,
+              );
             const candidate = this.candidates(principal, learner).find(
               (row) => row.source === c.source && row.id === c.id,
             );
@@ -456,10 +698,40 @@ export class PrivateGrowth {
             }
             evidence = this.sourceKey(c.source, unit);
             entry.delta = rewardValues[c.source];
-            requireCondition(
-              this.today(learner) + entry.delta <= dailyLimit,
-              "GROWTH_DAILY_LIMIT",
-            );
+            if (s.bank) {
+              const day = localDay(this.now(), "Asia/Shanghai");
+              const version = s.bank.versions
+                .filter((v) => v.effective <= day)
+                .at(-1)!;
+              requireCondition(
+                !Object.values(s.bank.extras).some(
+                  (x) =>
+                    x.day === day &&
+                    ["approved", "reversed"].includes(x.status) &&
+                    ["extra.question", "extra.project", "extra.ai"].includes(
+                      x.typeId,
+                    ),
+                ),
+                "BANK_EXPLORATION_OVERLAP",
+              );
+              s.bank.extras[c.requestId] = {
+                id: c.requestId,
+                day,
+                typeId: "digital." + c.source,
+                description: candidate!.title,
+                status: "approved",
+                version: version.version,
+                points: entry.delta,
+                awardId: c.requestId,
+                milestone: true,
+              };
+              entry.policyVersion = version.version;
+              entry.factKey = evidence;
+            } else
+              requireCondition(
+                this.today(learner) + entry.delta <= dailyLimit,
+                "GROWTH_DAILY_LIMIT",
+              );
             this.consume(
               learner,
               evidence,
@@ -494,23 +766,59 @@ export class PrivateGrowth {
               awarded?.kind === "award" && !reversed,
               "GROWTH_REVERSAL_UNAVAILABLE",
             );
+            if (s.bank) {
+              requireCondition(
+                this.bankAuthorized,
+                "BANK_ACTIVATION_REVIEW_REQUIRED",
+                403,
+              );
+              reverseBankAward(
+                s.bank,
+                c.id,
+                c.reason,
+                s.balance >= awarded!.delta,
+              );
+              if (s.balance < awarded!.delta) {
+                entry.kind = "correction-pending";
+                entry.factKey = c.id;
+                entry.label = "余额不足，待处理更正 · " + c.reason;
+                break;
+              }
+            }
             entry.delta = -awarded!.delta;
             entry.reversalOf = c.id;
             entry.label = "更正积分 · " + c.reason;
             break;
           }
         }
-        this.record(learner, s, entry, evidence);
-        return this.view(principal, learner);
+        this.record(
+          learner,
+          s,
+          { ...entry, actor: parentAction ? "parent" : "child" },
+          evidence,
+        );
+        return s.bank ? { bankCommitted: true } : this.view(principal, learner);
       },
     );
+    return "bankCommitted" in result ? this.view(principal, learner) : result;
   }
 }
 
 function publicEntry(fact: string): GrowthEntry {
-  const { id, kind, label, delta, at, source, reversalOf } = JSON.parse(
-    fact,
-  ) as Entry;
+  const {
+    id,
+    kind,
+    label,
+    delta,
+    at,
+    source,
+    reversalOf,
+    day,
+    policyVersion,
+    actor,
+    balanceAfter,
+    factKey,
+  } = JSON.parse(fact) as Entry;
   return {
     id,
     kind,
@@ -519,5 +827,10 @@ function publicEntry(fact: string): GrowthEntry {
     at,
     ...(source ? { source } : {}),
     ...(reversalOf ? { reversalOf } : {}),
+    ...(day !== undefined ? { day } : {}),
+    ...(policyVersion !== undefined ? { policyVersion } : {}),
+    ...(actor !== undefined ? { actor } : {}),
+    ...(balanceAfter !== undefined ? { balanceAfter } : {}),
+    ...(factKey !== undefined ? { factKey } : {}),
   };
 }

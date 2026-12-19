@@ -29,6 +29,7 @@ on:
         codex/explore-01-preview,
         codex/home-navigation,
         codex/explore-02-records,
+        codex/english-full,
       ]
 permissions:
   contents: read
